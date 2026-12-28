@@ -2,6 +2,7 @@
 
 init python:
     config.overlay_screens.append("top_status")
+    config.overlay_screens.append("rm_top_cassette")
     config.overlay_screens.append("story_hud_buttons")
     config.overlay_screens.append("rm_test_status_overlay")
 
@@ -26,8 +27,8 @@ init python:
         return (minutes % 720) / 720.0 * 360.0
 
     def story_hud_mood_cursor_offset(value):
-        clamped = story_hud_clamp(value, -200, 200)
-        return 297 + int(((clamped + 200) / 400.0) * 652)
+        clamped = story_hud_clamp(value, -100, 100)
+        return 297 + int(((clamped + 100) / 200.0) * 652)
 
     def story_hud_energy_fill_width(points, maximum):
         if maximum <= 0:
@@ -121,25 +122,31 @@ screen rm_test_console():
                     style "rm_test_console_button"
                     action Function(rm_test_console_adjust_mood, 10)
 
-            grid 5 1:
+            hbox:
                 spacing 11
                 xfill True
 
-                textbutton "进入高涨情绪":
+                textbutton "躁狂I":
                     style "rm_test_console_small_button"
-                    action Function(rm_test_console_set_mood_state, "high")
-                textbutton "进入低落情绪":
+                    action Function(rm_test_console_set_mood_state, "mania_i")
+                textbutton "抑郁I":
                     style "rm_test_console_small_button"
-                    action Function(rm_test_console_set_mood_state, "low")
+                    action Function(rm_test_console_set_mood_state, "depression_i")
                 textbutton "正常状态":
                     style "rm_test_console_small_button"
                     action Function(rm_test_console_set_mood_state, "stable")
-                textbutton "抑郁状态":
+                textbutton "抑郁II":
                     style "rm_test_console_small_button"
-                    action Function(rm_test_console_set_mood_state, "depression")
-                textbutton "躁狂状态":
+                    action Function(rm_test_console_set_mood_state, "depression_ii")
+                textbutton "躁狂II":
                     style "rm_test_console_small_button"
-                    action Function(rm_test_console_set_mood_state, "mania")
+                    action Function(rm_test_console_set_mood_state, "mania_ii")
+                textbutton "抑郁III":
+                    style "rm_test_console_small_button"
+                    action Function(rm_test_console_set_mood_state, "depression_iii")
+                textbutton "躁狂III":
+                    style "rm_test_console_small_button"
+                    action Function(rm_test_console_set_mood_state, "mania_iii")
 
             hbox:
                 spacing 24
@@ -201,6 +208,12 @@ screen character_panel(start_tab="summary"):
     default case_filter = "all"
     default case_status = None
     default case_page = 0
+    # The case-file keeps a local ink state while the panel stays open. It is
+    # presentation state only and never changes the player or save data.
+    default case_motion = rm_case_proto_motion()
+    default hover_attribute = None
+    default case_metric = None
+    default nav_hover = None
     default dice_mode = "collection"
     default dice_filter = "all"
     default dice_order = "attribute"
@@ -208,6 +221,7 @@ screen character_panel(start_tab="summary"):
     default dice_selected = None
     default dice_page = 0
     default dice_face = 0
+    default dice_rotation = None
     default dice_offset = 0
     default dice_menu = None
     default dice_growth_attribute = "str"
@@ -217,9 +231,9 @@ screen character_panel(start_tab="summary"):
     key "game_menu" action Hide("character_panel")
 
     if panel_tab == "dice":
-        use rm_dice_content(dice_mode, dice_filter, dice_order, dice_enchantment, dice_selected, dice_page, dice_face, dice_offset, dice_menu, dice_growth_attribute, dice_opened, dice_origin, dice_scroll)
+        use rm_dice_content(dice_mode, dice_filter, dice_order, dice_enchantment, dice_selected, dice_page, dice_face, dice_offset, dice_menu, dice_growth_attribute, dice_opened, dice_origin, dice_scroll, dice_rotation)
     else:
-        use rm_case_content(panel_tab, case_attribute, case_filter, case_status, case_page)
+        use rm_case_ink_content(panel_tab, case_attribute, case_filter, case_status, case_page, case_motion, hover_attribute, case_metric, nav_hover)
 
 
 screen rm_legacy_character_panel(start_tab="dice"):

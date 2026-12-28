@@ -47,12 +47,16 @@ class OpeningRMIntegrationTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("opening_stats_logic", text, str(path))
 
-    def test_attribute_dice_select_uses_scrollable_grid_for_full_rm_pool(self):
+    def test_attribute_dice_select_paginates_the_full_rm_pool(self):
         attribute_screen = (GAME_DIR / "screens_attribute_checks.rpy").read_text(encoding="utf-8")
 
         self.assertNotIn("grid 3 2:", attribute_screen)
-        self.assertIn("vpgrid:", attribute_screen)
-        self.assertIn("cols min(6,max(1,len(options)))", attribute_screen)
+        self.assertIn('$ pages = max(1,(len(options)+3)//4)', attribute_screen)
+        self.assertIn('$ shelf = options[page*4:page*4+4]', attribute_screen)
+        self.assertIn('SetScreenVariable("pool_page",max(0,page-1))', attribute_screen)
+        self.assertIn('SetScreenVariable("pool_page",min(pages-1,page+1))', attribute_screen)
+        self.assertIn('for i, option in enumerate(shelf):', attribute_screen)
+        self.assertIn('drag_name ("hand",die.id,px)', attribute_screen)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 label rm_debug_create_character:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     $ summary = rm_attribute_summary()
     "RM Debug: 初始角色已创建。"
     "属性：[summary]"
@@ -16,33 +16,34 @@ label rm_debug_mock_check:
 
 label rm_debug_mood_check:
     $ rm_ensure_player()
+    $ rm_core.test_console_set_mood_state(rm_player, rm_core.MOOD_DEPRESSION_II)
     $ rm_player.mood = -80
     $ result = rm_perform_mock_check("dex", 5)
-    "RM Debug: Mood=-80 的检定修正。"
+    "RM Debug: 抑郁II、Mood=-80的检定修正。"
     "心境：[result.mood_state]  属性修正：[result.attribute_modifier]  骰面倍率：[result.dice_multiplier]  总值：[result.total]"
     return
 
 label rm_debug_turn_end:
     $ rm_ensure_player()
-    $ rm_player.mood = 200
+    $ rm_player.mood = 100
     $ settlement = rm_end_action_round(0)
     "RM Debug: 行动轮结束结算。"
     "Mood：[settlement['mood']]  病程：[settlement['disease_state']]  事件：[settlement['events']]"
     return
 
 label test_mood_disease_system:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     $ rm_player.mood = 100
-    "Mood=100 POW=6 enter probability: [calculate_enter_disease_probability(rm_player)]"
-    $ rm_player.mood = 150
-    "Mood=150 POW=6 enter probability: [calculate_enter_disease_probability(rm_player)]"
-    $ rm_player.disease_state = rm_core.DISEASE_MANIA
+    "Mood=100 POW=10 enter probability: [calculate_enter_disease_probability(rm_player)]"
+    $ rm_player.mood = 90
+    "Mood=90 POW=10 enter probability: [calculate_enter_disease_probability(rm_player)]"
+    $ rm_core.test_console_set_mood_state(rm_player, rm_core.MOOD_MANIA_II)
     $ rm_player.mood = 50
     $ rm_player.man = 100
     $ rm_player.dep = 20
     $ stable_event = apply_stable_return(rm_player)
     "Stable test: [stable_event] mood=[rm_player.mood] disease=[rm_player.disease_state]"
-    $ rm_player.disease_state = rm_core.DISEASE_DEPRESSION
+    $ rm_core.test_console_set_mood_state(rm_player, rm_core.MOOD_DEPRESSION_II)
     $ rm_player.mood = -100
     $ rm_player.dep = 120
     $ rm_player.man = 0
@@ -50,7 +51,7 @@ label test_mood_disease_system:
     return
 
 label test_rest_growth_system:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     $ add_attribute_bonus(rm_player, "str", 3)
     "Before small rest bonuses: [rm_player.attribute_bonuses['str']]"
     $ small_events = process_small_rest(rm_player)
@@ -63,18 +64,18 @@ label test_rest_growth_system:
     return
 
 label test_strength_training_bonus_rule:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     "Strength training STR bonus rule test."
     python:
         strength_training_debug = []
-        for str_value in (1, 6, 7, 12, 13, 20):
+        for str_value in (5, 30, 35, 60, 65, 100):
             success_plan = rm_core.calculate_strength_training_bonus_plan(str_value, rm_core.RESULT_SUCCESS)
             hard_plan = rm_core.calculate_strength_training_bonus_plan(str_value, rm_core.RESULT_HARD_SUCCESS)
             critical_plan = rm_core.calculate_strength_training_bonus_plan(str_value, "critical_success")
             total_gained = 0
             rng = rm_core.random.Random(str_value)
             for _ in range(20):
-                sample = rm_core.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=rng)
+                sample = rm_core.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=rng)
                 sample.formal_attributes["str"] = str_value
                 result = rm_core.CheckResult(available=True, attribute="str", rank=rm_core.RESULT_SUCCESS, success=True)
                 total_gained += rm_core.apply_strength_training_str_bonus(sample, result, rng=rng)["success_count"]
@@ -100,8 +101,8 @@ label test_strength_training_bonus_rule:
     return
 
 label test_growth_reward_system:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
-    $ add_dice_growth_progress(rm_player, "int", 6)
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
+    $ add_dice_growth_progress(rm_player, "int", 18)
     $ growth_events = process_dice_growth_progress_on_small_rest(rm_player)
     $ growth_cards = draw_growth_reward_cards(rm_player, "int", 3)
     $ growth_result = apply_growth_reward(rm_player, "int", growth_cards[0]) if growth_cards else None
@@ -112,7 +113,7 @@ label test_growth_reward_system:
     return
 
 label test_degradation_penalty_system:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     $ add_degradation_progress(rm_player, "dex", 6)
     $ penalty_cards = draw_degradation_penalty_cards(rm_player, "dex", 3)
     $ penalty_result = apply_degradation_penalty(rm_player, "dex", penalty_cards[0]) if penalty_cards else None
@@ -122,7 +123,7 @@ label test_degradation_penalty_system:
     return
 
 label test_fog_cards:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     $ cards = draw_growth_reward_cards(rm_player, "str", 3)
     $ fogged = apply_fog_to_cards(cards)
     $ fog_result = resolve_fog_reward(rm_player, "str", fogged[0]) if fogged else None
@@ -131,7 +132,7 @@ label test_fog_cards:
     return
 
 label test_full_turn_second_stage:
-    $ rm_reset_player({"str": 3, "dex": 3, "int": 2})
+    $ rm_reset_player({"str": 10, "dex": 10, "int": 10})
     $ start_turn(rm_player, "morning_1")
     $ mock = rm_core.ScheduleSpec("mock_study", "Mock Study", mood_delta=5)
     $ turn_result = resolve_action(rm_player, mock)

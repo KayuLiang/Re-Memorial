@@ -3,7 +3,7 @@ label rm_case_visual_preview:
     $ opening_active = False
     $ story_hud_hidden = False
     $ story_hud_character_panel_unlocked = True
-    $ rm_player = rm_core.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=renpy.random)
+    $ rm_player = rm_core.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=renpy.random)
     $ rm_player.attribute_values["str"] = 1
     $ rm_player.training_fatigue["test_jogging"] = 1
     $ story_hud_effects = []
@@ -15,7 +15,7 @@ label rm_case_visual_preview:
 
 label rm_case_archive_preview:
     $ opening_active = False
-    $ rm_player = rm_core.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=renpy.random)
+    $ rm_player = rm_core.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=renpy.random)
     $ story_hud_effects = []
     scene bg doctor_office
     "状态记录前。"
@@ -49,35 +49,44 @@ testcase case_ui.pages:
     pause .4
     assert eval renpy.get_physical_size() == (case_width, case_height)
     assert screen "character_panel"
-    assert id "case_radar"
-    assert id "case_slip_0"
+    assert id "proto_metric_0"
+    assert id "proto_slip_0"
     assert eval not rm_hud_visible()
     screenshot ("../../tmp/case_ui/%dx%d/overview.png" % (case_width, case_height))
-    click id "case_radar"
-    assert id "case_attribute_str"
+    click id "case_tab_attributes"
+    assert id "proto_attribute_str"
     assert eval renpy.get_screen_variable("panel_tab", "character_panel") == "attributes"
+    pause .65
     screenshot ("../../tmp/case_ui/%dx%d/attributes.png" % (case_width, case_height))
-    click id "case_attribute_int"
+    click id "proto_attribute_int"
+    screenshot ("../../tmp/case_ui/%dx%d/attribute-detail.png" % (case_width, case_height))
     assert eval renpy.get_screen_variable("case_attribute", "character_panel") == "int"
     click id "case_tab_summary"
-    click id "case_slip_1"
+    click id "proto_slip_1"
     assert eval renpy.get_screen_variable("case_status", "character_panel") == "attr_value_str_1"
-    assert id "case_status_description"
+    assert id "proto_status_description"
     screenshot ("../../tmp/case_ui/%dx%d/status-owned.png" % (case_width, case_height))
-    click id "case_filter_locked"
+    click id "proto_filter_locked"
     assert "未解锁"
-    assert id "case_page_next"
-    click id "case_page_next"
+    assert id "proto_page_next"
+    click id "proto_page_next"
     assert eval renpy.get_screen_variable("case_page", "character_panel") == 1
-    click id "case_filter_all"
+    click id "proto_filter_all"
     screenshot ("../../tmp/case_ui/%dx%d/status-all.png" % (case_width, case_height))
     python:
         rm_player.attribute_values["str"] = 0
         rm_case_sync()
-    click id "case_filter_unlocked"
+    click id "proto_filter_unlocked"
     assert eval "attr_value_str_1" in rm_case_history
     assert eval not any(row["id"] == "attr_value_str_1" for row in rm_case_snapshot['statuses'])
-    click id "case_status_row_2"
+    # Resolve the retired strength-value row from the actual archive. Mood
+    # records can appear before it, so a numeric card position is unstable.
+    python:
+        case_archive_rows = rm_case.dictionary_rows(rm_case_snapshot['statuses'], rm_case_history, 'unlocked')
+        case_archive_index = next(index for index, row in enumerate(case_archive_rows) if row['id'] == 'attr_value_str_1')
+    click id ("proto_status_row_%d" % case_archive_index)
+    assert eval renpy.get_screen_variable("case_status", "character_panel") == "attr_value_str_1"
+    assert id "proto_status_description"
     screenshot ("../../tmp/case_ui/%dx%d/status-archive.png" % (case_width, case_height))
     click id "case_tab_skills"
     assert id "case_empty"
@@ -94,7 +103,7 @@ testcase case_ui.pages:
     assert eval len(rm_status_dice_pool_summary()) > 0
     click id "dice_close"
     run Show("character_panel")
-    assert id "case_radar"
+    assert id "proto_metric_0"
     run Hide("character_panel")
     run Show("character_panel")
     click id "case_back"
@@ -126,16 +135,17 @@ testcase case_ui.archive:
 testcase case_ui.dense:
     run Start("rm_case_visual_preview")
     python:
-        rm_player.mood = -200
+        rm_player.mood = -100
+        rm_core.test_console_set_mood_state(rm_player, rm_core.MOOD_DEPRESSION_III)
         story_hud_effects = [{"id": "case_dense_%d" % i, "label": "用于检查长名称显示的状态测试第%d项" % i, "tooltip": "排版测试说明。" * 65} for i in range(12)]
         rm_case_sync()
     click id "case_tab_summary"
     screenshot ("../../tmp/case_ui/%dx%d/overview-dense.png" % (case_width, case_height))
-    click id "case_status_link"
-    click id "case_status_row_3"
+    click id "proto_status_link"
+    click id "proto_status_row_3"
     screenshot ("../../tmp/case_ui/%dx%d/status-dense.png" % (case_width, case_height))
-    assert id "case_page_next"
-    click id "case_page_next"
+    assert id "proto_page_next"
+    click id "proto_page_next"
     assert eval renpy.get_screen_variable("case_page", "character_panel") == 1
-    click id "case_status_row_5"
-    assert id "case_status_description"
+    click id "proto_status_row_5"
+    assert id "proto_status_description"

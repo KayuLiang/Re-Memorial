@@ -1,6 +1,9 @@
 # Opening audio targets
 
-These stable target filenames are optional placeholders for the opening sequence:
+Keep dialogue unvoiced. Use only non-AI recordings from sound effects libraries.
+Document the library, source link and license when adding a recording.
+
+These filenames are optional placeholders for the opening sequence.
 
 - `electrical_burst.ogg`
 - `water_drop_primary.ogg`
@@ -13,7 +16,6 @@ These stable target filenames are optional placeholders for the opening sequence
 - `metal_scrape.ogg`
 - `handoff_shout.ogg`
 - `isolation_door.ogg`
-- `keyboard_fast.ogg`
 - `paper_flip.ogg`
 - `electronic_low.ogg`
 

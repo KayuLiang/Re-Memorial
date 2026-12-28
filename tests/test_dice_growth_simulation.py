@@ -1,5 +1,6 @@
 import copy
 from itertools import product
+import math
 import random
 import unittest
 
@@ -14,9 +15,11 @@ class GrowthSimulationTests(unittest.TestCase):
         state = sim.initial_state('pow', 6, 1)
         pmf = sim.pool_pmf(state.dice_for('pow'))
         shift = rm.attribute_modifier(state, 'pow', rm.mood_check_profile(rm.get_mood_state(state)))
-        self.assertEqual(shift, 3)
-        self.assertAlmostEqual(float(pmf[15-shift:].sum()), .725)
-        self.assertAlmostEqual(float(pmf @ np.arange(61))+shift, 19.)
+        self.assertEqual(shift, .6)
+        # With the current fractional modifier (+0.6), total >= 15 still
+        # needs a raw 15; the old +3 prototype reached it from raw 12.
+        self.assertAlmostEqual(float(pmf[math.ceil(15-shift):].sum()), .575)
+        self.assertAlmostEqual(float(pmf @ np.arange(61))+shift, 16.6)
 
     def test_exact_pmf_and_mean_match_exhaustive_bonus_rolls(self):
         faces = [1, 1, 3, 4]
@@ -78,7 +81,7 @@ class GrowthSimulationTests(unittest.TestCase):
         clone = copy.deepcopy(state)
         rm.apply_growth_reward(clone, 'str', card, random.Random(1))
         self.assertAlmostEqual(expected, sum(sim.roll_mean(d.faces) for d in clone.dice_for('str')))
-        replace = {'type':'replace_random_face_random_die','new_face_values':{'6':2,'12':9}}
+        replace = {'type':'replace_random_face_random_die','new_face_value':9}
         _, expected = sim.greedy_choice(state, 'str', [replace])
         scores = []
         for die in state.dice_for('str'):
@@ -95,10 +98,10 @@ class GrowthSimulationTests(unittest.TestCase):
         for scenario in (('pow','pow',6), ('allocated_1','str',1)):
             r = sim.simulate(scenario, 'random', 4, 10, 100)
             np.testing.assert_array_equal(r['attributes'], np.arange(scenario[2], 11))
-            np.testing.assert_array_equal(r['modifiers'], r['attributes']//2)
+            np.testing.assert_allclose(r['modifiers'], r['attributes']/10.0)
             self.assertEqual(r['pmf'].shape[0], 11-scenario[2])
             settled = sum(n for key,n in r['outcomes'].items() if key.startswith('selected:'))
-            self.assertEqual(settled, 4*(10-scenario[2]))
+            self.assertEqual(settled, 4*((10-scenario[2])//3))
 
     def test_reproducibility_probability_order_and_legal_long_growth(self):
         for policy in sim.POLICIES:

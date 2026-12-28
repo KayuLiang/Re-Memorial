@@ -15,3 +15,5 @@
 *.zip binary
 *.7z binary
 *.rpa binary
+*.glb binary
+*.blend binary

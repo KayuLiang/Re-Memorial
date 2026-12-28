@@ -5,13 +5,9 @@ from . import rm_core
 ATTRIBUTES = ("str", "dex", "con", "int", "pow")
 LABELS = dict(zip(ATTRIBUTES, ("力量", "敏捷", "体质", "智力", "意志")))
 FILTERS = (("all", "全部"), ("owned", "当前拥有"), ("unlocked", "已解锁"), ("locked", "未解锁"))
-MOOD_DESCRIPTIONS = {
-    "stable": "没有病程时，Mood 在 −60 至 60 之间显示为平稳。",
-    "high": "没有病程时，Mood 高于 60 显示为高涨。",
-    "low": "没有病程时，Mood 低于 −60 显示为低落。",
-    "mania": "处于躁狂病程。病程状态优先于 Mood 区间显示。",
-    "depression": "处于抑郁病程。病程状态优先于 Mood 区间显示。",
-}
+MOOD_DESCRIPTIONS = {state: label+'；病程阶段不会随Mood回落自动降低。' for state,label in rm_core.MOOD_LABELS.items()}
+MOOD_DESCRIPTIONS.update(mania='躁狂病程，包含I、II、III阶段。',depression='抑郁病程，包含I、II、III阶段。')
+
 
 
 def snapshot(character, extra_rows=()):
@@ -52,8 +48,8 @@ def catalog_ids():
     for attribute in ATTRIBUTES:
         ids.extend(prefix + attribute for prefix in ("dice_growth_", "growth_reward_pending_", "degradation_", "degradation_penalty_pending_"))
         ids.append("attr_value_{}_1".format(attribute))
-    ids.extend("test_growth_" + attribute for attribute in rm_core.TEST_TRAINING_ATTRIBUTES)
-    ids.extend("training_fatigue_" + schedule for schedule in rm_core.TEST_TRAINING_SCHEDULE_ATTRIBUTES)
+    ids.extend("training_compensation_" + attribute for attribute in ('con','str','dex'))
+    ids.extend(('training_load','reading_fatigue','home_environment'))
     return ids
 
 
@@ -86,4 +82,4 @@ def page_rows(rows, page, size=8):
 
 
 def radar_fractions(attributes):
-    return [max(0.0, min(1.0, attributes[key]["effective"] / 20.0)) for key in ATTRIBUTES]
+    return [max(0.0, min(1.0, attributes[key]["effective"] / 100.0)) for key in ATTRIBUTES]

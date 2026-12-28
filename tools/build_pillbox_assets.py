@@ -1,4 +1,4 @@
-"""Cut supplied art into runtime layers. No generated or repainted artwork.
+"""Rebuild the old wheel and its archived sheet art. Current tablets are Blender renders.
 
 Usage: python tools/build_pillbox_assets.py EMPTY_BOX.png PILL_SHEET.png
 """
@@ -10,7 +10,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 BOX = ROOT / "game/gui/pillbox"
-PILLS = ROOT / "game/gui/pills"
+PILLS = ROOT / "art_exports/pillbox_20260923/sheet_art"
 
 
 def component(mask, seed):

@@ -148,7 +148,7 @@ style rm_status_slip is button:
     hover_background "#625849"
 
 style rm_status_name is gui_text:
-    font rememorial_ui_font
+    font RM_STICKER_BOLD
     size 26
     color "#292923"
     bold False

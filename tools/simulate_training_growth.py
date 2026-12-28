@@ -53,7 +53,12 @@ def total_pmf(state, attr):
     modifier = rm.attribute_modifier(state, attr, rm.mood_check_profile(rm.MOOD_STABLE))
     total = np.zeros(MAX_TOTAL+1)
     if available:
-        total[modifier:modifier+61] = raw
+        # Dice totals are integral while the current core's attribute modifier
+        # is fractional. Index each mass by floor(total): for an integer
+        # threshold T, floor(raw + modifier) >= T is exactly equivalent to
+        # raw + modifier >= T, so survival queries keep the core semantics.
+        start = int(np.floor(modifier))
+        total[start:start+61] = raw
     return total, modifier, available
 
 
@@ -85,7 +90,8 @@ def card_score(state, attr, card):
         return pool_mean(dice + [new])
     if kind in ('add_light_enchant', 'add_swift_enchant', 'seal_die', 'shackle_die',
                 'add_heavy_enchant', 'add_sluggish_enchant'):
-        candidates = [d for d in dice if d.enchantment is None]
+        # Every one of these core effects replaces a die's existing enchant.
+        candidates = list(dice)
     elif kind.startswith('upgrade_') or kind == 'downgrade_die_type':
         candidates = rm.dice_type_change_candidates(state, attr, upgrade=kind != 'downgrade_die_type')
     else:
@@ -158,10 +164,7 @@ def settle_cards(state, policy, rng, counts):
 
 
 def initial_state(attr, initial, seed):
-    allocation = None
-    if attr in ('str', 'dex'):
-        allocation = {attr:initial, ('dex' if attr == 'str' else 'str'):1, 'int':7-initial}
-    return rm.create_initial_character(allocation, random.Random(seed))
+    return base.initial_state(attr, initial, seed)
 
 
 def training_dice(state, attr):

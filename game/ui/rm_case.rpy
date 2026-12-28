@@ -21,6 +21,8 @@ init -10 python:
             store.rm_case_owner = player
             store.rm_case_history = {}
         snapshot = rm_case.snapshot(player, getattr(store, "story_hud_effects", []))
+        snapshot["health"] = dict(current=player.health,
+                                  maximum=rm_case.rm_core.health_max(player))
         history = rm_case.remember(store.rm_case_history, snapshot["statuses"])
         if history != store.rm_case_history:
             store.rm_case_history = history
@@ -146,8 +148,9 @@ screen rm_case_overview(data):
     add Solid(RM_CASE_INK) xpos 368 ypos 368 xysize (75, 4)
     text "概览" xpos 366 ypos 396 size 72
     text "Mood" xpos 368 ypos 603 size 37
-    text "[data['mood']['value']]" xpos 366 ypos 638 size 87
-    text "[data['mood']['label']]" xpos (366 + max(120, len(str(data['mood']['value'])) * 43 + 20)) ypos 678 size 43
+    $ mood_text = "{:.1f}".format(data['mood']['value']).rstrip('0').rstrip('.')
+    text mood_text xpos 366 ypos 638 size 87
+    text "[data['mood']['label']]" xpos (366 + max(120, len(mood_text) * 43 + 20)) ypos 678 size 43
     text "精力" xpos 368 ypos 795 size 43
     text "[data['energy']['current']]/[data['energy']['maximum']]" xpos 366 ypos 844 size 79
     add Solid(RM_CASE_RULE) xpos 1435 ypos 156 xysize (2, 1170)
@@ -219,7 +222,7 @@ screen rm_case_attributes(data, selected_attribute):
                 add Solid(RM_CASE_RULE) ypos 162 xysize (1096, 1)
             add rm_case_icon(key, 130, chosen) xpos 58 yalign .5
             text rm_case.LABELS[key] xpos 270 yalign .5 size 69 color (RM_CASE_PAPER if chosen else RM_CASE_INK)
-            text str(row['current']) xpos 1030 xanchor 1.0 yalign .5 size 89 color (RM_CASE_PAPER if chosen else RM_CASE_INK)
+            text str(row['effective']) xpos 1030 xanchor 1.0 yalign .5 size 89 color (RM_CASE_PAPER if chosen else RM_CASE_INK)
 
     $ selected = data['attributes'][selected_attribute]
     add rm_case_icon(selected_attribute, 196) xpos 1555 ypos 165
@@ -227,7 +230,7 @@ screen rm_case_attributes(data, selected_attribute):
     add Solid(RM_CASE_RULE) xpos 1560 ypos 386 xysize (892, 2)
     text "左侧数值由基础值、属性加值与临时加成相加。" xpos 1560 ypos 422 xsize 892 size 36
 
-    $ details = (("基础值", selected['formal']), ("属性加值", selected['value']), ("临时加成", selected['bonus']), ("生效上限", 20))
+    $ details = (("基础值", selected['formal']), ("属性加值", selected['value']), ("临时加成", selected['bonus']), ("生效上限", 100))
     for index, (label, number) in enumerate(details):
         fixed:
             xpos 1560 ypos (484 + index * 171) xysize (892, 163)
@@ -327,3 +330,66 @@ style rm_case_vscrollbar is vscrollbar:
     thumb Solid("#777366")
     hover_thumb Solid("#22241f")
     unscrollable "hide"
+
+
+# The live case-file uses the approved ink navigation and the same snapshot
+# consumed by the existing case pages. The separate prototype screen remains
+# available to the UI test menu.
+screen rm_case_ink_content(tab, attribute, filter_key, selected_status, page, motion, hovered_attribute, metric, nav_hover):
+    style_prefix "rm_case_proto"
+    $ data = rm_case_snapshot
+    $ history = rm_case_history
+    $ dark = tab == "attributes"
+    use rm_case_proto_paper
+    use rm_case_ink_panel(motion)
+
+    fixed:
+        xysize (2560, 1440)
+        at rm_case_proto_nav_ink(motion)
+        for index, (key, caption) in enumerate(RM_CASE_TABS):
+            button:
+                id ("case_tab_" + key)
+                pos (213 + index * 256, 88) xysize (256, 112)
+                background Transform(RMCaseProtoTab(tab == key, False, index in (1, 3)), zoom=.25, nearest=False)
+                hover_background Transform(RMCaseProtoTab(tab == key, True, index in (1, 3)), zoom=.25, nearest=False)
+                hovered SetScreenVariable("nav_hover", key)
+                unhovered SetScreenVariable("nav_hover", None)
+                action rm_case_proto_tab_action(motion, key)
+                text caption xalign .5 ycenter (56 if tab == key else 60 if nav_hover == key else 64) size 50 font RM_CASE_PROTO_BOLD color (RM_CASE_PROTO_LIGHT if tab == key else RM_CASE_PROTO_INK)
+        button:
+            id "case_close"
+            pos (2320, 88) xysize (112, 112)
+            action Hide("character_panel")
+            alt "关闭人物界面"
+            add Transform("gui/case/prototype/close.png", xysize=(88, 88), matrixcolor=TintMatrix(RM_CASE_PROTO_INK)) align (.5, .5)
+        button:
+            id "case_back"
+            pos (112, 88) xysize (88, 112)
+            action Hide("character_panel")
+            alt "返回剧情"
+            add RMCaseMark("back", RM_CASE_PROTO_INK) align (.5, .5)
+
+    if data:
+        if tab == "summary":
+            use rm_case_proto_overview(data, motion, formal=True)
+        elif tab == "attributes":
+            use rm_case_proto_attributes(data, attribute, hovered_attribute, motion, formal=True)
+        elif tab == "statuses":
+            use rm_case_proto_statuses(data, history, filter_key, page, selected_status, motion, formal=True)
+        else:
+            text ("技能" if tab == "skills" else "法术") pos (128, 330) size 80 font RM_CASE_PROTO_BOLD
+            text "暂无内容" id "case_empty" pos (128, 484) size 40
+
+    if metric and tab == "summary":
+        frame:
+            pos (128, 1170) xysize (1340, 138)
+            background Solid(RM_CASE_PROTO_LIGHT)
+            padding (24, 18)
+            text metric size 40 xsize 1270
+
+    if selected_status and tab == "statuses":
+        key "game_menu" action [SetScreenVariable("case_status", None), Function(rm_case_proto_move, motion, "statuses")]
+    elif attribute and tab == "attributes":
+        key "game_menu" action [SetScreenVariable("case_attribute", None), SetScreenVariable("hover_attribute", None)]
+    else:
+        key "game_menu" action Hide("character_panel")

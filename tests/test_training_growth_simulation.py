@@ -51,28 +51,28 @@ class TrainingGrowthTests(unittest.TestCase):
         state = sim.initial_state('pow',6,1)
         pmf, modifier, available = sim.total_pmf(state,'pow')
         self.assertTrue(available)
-        self.assertEqual(modifier,3)
-        self.assertAlmostEqual(pmf[15:].sum(),.725)
+        self.assertEqual(modifier,.6)
+        self.assertAlmostEqual(pmf[15:].sum(),.575)
         rm.add_attribute_bonus(state,'pow',2)
         rm.add_attribute_value(state,'pow',2)
         changed, modifier, _ = sim.total_pmf(state,'pow')
-        self.assertEqual(modifier,5)
-        self.assertAlmostEqual(changed[17:].sum(),.725)
+        self.assertEqual(modifier,1.)
+        self.assertAlmostEqual(changed[16:].sum(),.575)
 
     def test_all_three_counters_and_weekly_reward_delay(self):
         state = sim.initial_state('pow',6,1)
         rm.add_attribute_bonus(state,'pow',4)
         self.assertEqual(state.dice_growth_progress['pow'],0)
-        self.assertEqual(state.growth_reward_pending['pow'],1)
+        self.assertEqual(state.growth_reward_pending['pow'],0)
         rm.process_small_rest(state,FixedRandom(.99))
         self.assertEqual(state.attribute_values['pow'],4)
-        self.assertEqual(state.growth_reward_pending['pow'],3)
+        self.assertEqual(state.growth_reward_pending['pow'],0)
         rm.process_large_rest(state,FixedRandom(0.))
         self.assertEqual(state.formal_attributes['pow'],10)
-        self.assertEqual(state.growth_reward_pending['pow'],7)
+        self.assertEqual(state.growth_reward_pending['pow'],1)
         self.assertEqual(state.dice_growth_progress['pow'],0)
         rm.process_small_rest(state,FixedRandom(.5))
-        self.assertEqual(state.growth_reward_pending['pow'],7)
+        self.assertEqual(state.growth_reward_pending['pow'],1)
 
     def test_sealed_and_forced_dice_change_exact_pmf(self):
         state = sim.initial_state('pow',6,1)
@@ -126,8 +126,11 @@ class TrainingGrowthTests(unittest.TestCase):
         for kind in ('seal_die','add_sluggish_enchant','decrease_random_face'):
             card={'type':kind}
             outcomes=[]
-            for die in state.dice_for('str'):
-                indices=range(len(die.faces)) if kind=='decrease_random_face' else (None,)
+            candidates=(rm.growth_reward_dice_candidates(state,'str',card)
+                        if kind=='decrease_random_face' else state.dice_for('str'))
+            for die in candidates:
+                indices=(rm.growth_reward_face_indices(die,card)
+                         if kind=='decrease_random_face' else (None,))
                 means=[]
                 for i in indices:
                     clone=copy.deepcopy(state)
@@ -143,24 +146,25 @@ class TrainingGrowthTests(unittest.TestCase):
     def test_random_player_choice_selects_die_before_face(self):
         state=sim.initial_state('str',3,1)
         state.dice_pool.append(rm.RMDice('large','str',[1]*12))
-        card={'type':'replace_chosen_face_chosen_die','new_face_values':{'6':3,'12':6}}
+        card={'type':'replace_chosen_face_chosen_die','new_face_value':9}
         rng=random.Random(83)
         large=sum(sim.choose_card(state,'str',[card],'random',rng)['die_id']=='large' for _ in range(4000))
         self.assertLess(abs(large/4000-.5),.03)
 
-    def test_training_progress_not_direct_dice_reward_and_sleep_conversion(self):
+    def test_big_success_adds_pending_reward_and_core_bonus_layers(self):
         state=sim.initial_state('dex',1,1)
-        result=rm.CheckResult(available=True,rank=rm.RESULT_BIG_SUCCESS)
+        result=rm.CheckResult(available=True,rank=rm.RESULT_BIG_SUCCESS,success=True)
         rm.apply_test_training_result(state,'dex',result,random.Random(1))
-        self.assertEqual(state.test_growth_progress['dex'],6)
-        self.assertEqual(state.dice_growth_progress['dex'],6)
+        self.assertEqual(state.test_growth_progress['dex'],0)
+        self.assertEqual(state.dice_growth_progress['dex'],0)
         self.assertEqual(state.growth_reward_pending['dex'],1)
         rm.start_turn(state,'sleep_decision')
         sleep=rm.begin_sleep(state,FixedRandom(.5))
-        self.assertEqual(sleep['events'].count('test_training_bonus:dex'),1)
+        self.assertNotIn('test_training_bonus:dex',sleep['events'])
         self.assertEqual(state.test_growth_progress['dex'],0)
-        self.assertEqual(len(state.attribute_bonuses['dex']),1)
-        self.assertEqual(state.attribute_bonus_gain_counters['dex'],1)
+        self.assertEqual(len(state.attribute_bonuses['dex']),3)
+        self.assertEqual(state.attribute_bonus_gain_counters['dex'],3)
+        self.assertEqual(state.growth_reward_pending['dex'],1)
 
     def test_skipped_formal_values_are_not_filled_and_day_limit_is_reported(self):
         def jump(state, attr, policy, rng, counts):
@@ -202,7 +206,7 @@ class TrainingGrowthTests(unittest.TestCase):
             repeated=sim.simulate(('pow','pow',6),policy,6,10,90,100)
             self.assertEqual(result,repeated)
             self.assertEqual(sum(result['stopped'].values()),6)
-            self.assertGreater(result['outcomes']['reward:pow'],6*(10-6))
+            self.assertGreaterEqual(result['outcomes']['reward:pow'],6)
             for row in result['rows']:
                 self.assertEqual(row['n'],len(result['samples'][row['formal_attribute']]))
                 if row['n']:
@@ -218,7 +222,7 @@ class TrainingGrowthTests(unittest.TestCase):
                 sim.write_results(Path(folder),[result],{'max_attribute':10})
                 with closing(sqlite3.connect(str(Path(folder)/'dice-growth.sqlite'))) as db:
                     self.assertEqual(db.execute('SELECT count(*) FROM samples').fetchone()[0],sum(r['n'] for r in result['rows']))
-                    self.assertAlmostEqual(db.execute('SELECT pass_probability FROM distribution WHERE formal_attribute=6 AND total_score=15').fetchone()[0],.725)
+                    self.assertAlmostEqual(db.execute('SELECT pass_probability FROM distribution WHERE formal_attribute=6 AND total_score=15').fetchone()[0],.575)
 
 
 if __name__=='__main__':

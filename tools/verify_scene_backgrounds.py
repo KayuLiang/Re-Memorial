@@ -4,13 +4,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED_ASSETS = [
-    "game/images/bg/bg_doctor_office.jpg",
-    "game/images/bg/bg_nurse_station.jpg",
-    "game/images/bg/bg_bathroom.jpg",
+    "game/images/bg/bg_doctor_office.png",
+    "game/images/bg/bg_nurse_station.png",
+    "game/images/bg/bg_bathroom.png",
     "game/images/bg/bg_hospital_corridor.png",
     "game/images/bg/bg_hospital_entrance.png",
-    "game/images/bg/bg_train_station.jpg",
-    "game/images/bg/bg_train_platform.jpg",
+    "game/images/bg/bg_train_station.png",
+    "game/images/bg/bg_train_platform.png",
     "game/images/bg/bg_train_carriage.png",
 ]
 
@@ -31,7 +31,6 @@ REQUIRED_LABELS = [
 
 REQUIRED_SCENES = {
     "game/story/1-1-1.rpy": [
-        "scene bg mountain_station_placeholder",
         "scene bg mountain_inn_placeholder",
         "scene bg snow_forest_placeholder",
         "scene bg mountain_shrine_placeholder",

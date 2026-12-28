@@ -79,10 +79,10 @@ class NumericManualTests(unittest.TestCase):
 
     def test_growth_thresholds_and_direct_formal_change(self):
         state = self.player()
-        rm.add_attribute_bonus(state, "str", 3)
+        rm.add_attribute_bonus(state, "str", 12)
         self.assertEqual(state.growth_reward_pending["str"], 1)
         self.assertEqual(state.dice_growth_progress["str"], 0)
-        rm.add_attribute_value(state, "dex", 2)
+        rm.add_attribute_value(state, "dex", 6)
         self.assertEqual(state.growth_reward_pending["dex"], 1)
         rm.add_formal_attribute(state, "pow", -1)
         self.assertEqual(state.degradation_penalty_pending["pow"], 1)
@@ -157,7 +157,7 @@ class NumericManualTests(unittest.TestCase):
         state.mood = 100
         expected_delta = rm.adjusted_mood_delta(state, 5)
         rm.consume_alcohol(state, FixedRandom())
-        self.assertEqual(state.mood, int(100 + expected_delta))
+        self.assertEqual(state.mood, 100)
         self.assertEqual(state.intoxication, 1)
         state.emotions[rm.EMOTION_CALM] = 0
         ordinary = rm.CheckSpec("str", 5, ["str_1"])
@@ -286,32 +286,26 @@ class NumericManualTests(unittest.TestCase):
         expected = rm.adjusted_mood_delta(state, -5)
         before = state.mood
         rm.apply_withdrawal(state, "venlafaxine")
-        self.assertEqual(state.mood, int(before + expected))
+        self.assertAlmostEqual(state.mood, before + expected)
         k = rm.calculate_k_pow(state)
         rm.apply_withdrawal(state, "lithium")
         self.assertAlmostEqual(state.withdrawal_ember_multipliers["lithium"][0],
-                               1 + .075 / k)
+                               1 + .075)
         rm.apply_withdrawal(state, "trazodone")
         state.dice_pool = [rm.RMDice("con", "con", [2, 4])]
         result = rm.perform_sleep_quality_check(state, FixedRandom(choices=[2]))
-        self.assertAlmostEqual(result.dice_multiplier, 1 - .075 / k)
+        self.assertAlmostEqual(result.dice_multiplier, 1 - .075)
 
     def test_patch01_sport_factor_uses_pow_baseline_and_fixed_offsets(self):
-        state = self.player()
-        state.formal_attributes["pow"] = 6
-        for rank, expected in ((rm.RESULT_SUCCESS, 190),
-                               (rm.RESULT_HARD_SUCCESS, 185),
-                               (rm.RESULT_BIG_SUCCESS, 180)):
-            state.mood = 200
-            rm.apply_exercise_mood_return(state, rank)
-            self.assertEqual(state.mood, expected)
-        state.mood = 200
-        rm.apply_exercise_mood_return(state, rm.RESULT_FAILURE)
-        self.assertEqual(state.mood, 200)
-        state.formal_attributes["pow"] = 12
-        state.mood = 200
-        rm.apply_exercise_mood_return(state, rm.RESULT_HARD_SUCCESS)
-        self.assertEqual(state.mood, 175)
+        state=self.player();state.formal_attributes['pow']=10
+        base=1-(1+.153711*10-.000131982*100)/100
+        for rank,offset in ((rm.RESULT_SUCCESS,0),(rm.RESULT_HARD_SUCCESS,-.025),(rm.RESULT_BIG_SUCCESS,-.05)):
+            state.mood=100
+            rm.apply_exercise_mood_return(state,rank)
+            self.assertAlmostEqual(state.mood,100*(base+offset))
+        state.mood=100
+        rm.apply_exercise_mood_return(state,rm.RESULT_FAILURE)
+        self.assertEqual(state.mood,100)
 
 
 if __name__ == "__main__":

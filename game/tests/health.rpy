@@ -33,7 +33,9 @@ testcase health.hud_and_save:
     assert eval rm_status_health() == (30, 30)
     run Function(renpy.screenshot, "E:/ChatGPT/Temp/rememorial-health/hud-full.png")
     run Function(rm_damage_health, 15)
-    move pos (1205, 205)
+    # The sticker HUD meter hit areas occupy the top 128px of the native
+    # 2560x1440 canvas; hover the live energy gauge rather than its old slot.
+    move pos (1205, 64)
     pause .3
     assert id "hud_meter_tip"
     assert eval "15 / 30" in rm_status_health_tooltip()
@@ -64,7 +66,7 @@ testcase health.hud_and_save:
     assert eval rm_player.health == 15.75
     assert not id "health_death_title"
     run Function(rm_damage_health, 15.625)
-    move pos (1205, 205)
+    move pos (1205, 64)
     pause .3
     assert eval rm_player.health == .125
     run Function(renpy.screenshot, "E:/ChatGPT/Temp/rememorial-health/hud-low.png")
@@ -78,11 +80,11 @@ testcase health.rollback:
     assert eval rm_status_health() == (20, 30)
     click pos (1500, 1250)
     pause .2
-    assert eval rm_player.formal_attributes["con"] == 5
-    assert eval rm_status_health() == (15, 25)
+    assert eval rm_player.formal_attributes["con"] == 9
+    assert eval rm_status_health() == (18, 28)
     run Rollback(force=True)
     pause .2
-    assert eval rm_player.formal_attributes["con"] == 6
+    assert eval rm_player.formal_attributes["con"] == 10
     assert eval rm_status_health() == (20, 30)
 
 testcase health.sleep_death:
@@ -93,7 +95,7 @@ testcase health.sleep_death:
         rm_player.deep_fatigue['relapsed'] = True
         rm_player.day = rm_player.deep_fatigue['last_night']
         rm_player.weekday = 1
-        rm_damage_health(26)
+        rm_damage_health(29)
         rm_core.start_turn(rm_player, "sleep_decision")
     run Jump("rm_test_flow_loop")
     pause until screen "choice" timeout 5
@@ -110,7 +112,7 @@ testcase health.wake_death:
         rm_core.start_deep_fatigue(rm_player)
         rm_player.day = rm_player.deep_fatigue['last_night']
         rm_player.weekday = 1
-        rm_damage_health(22)
+        rm_damage_health(29)
         rm_core.start_turn(rm_player, "sleep_decision")
         rm_core.continue_night(rm_player)
         rm_core.advance_time_slot(rm_player)

@@ -53,7 +53,7 @@
 +                else "这七晚均按时睡觉可避免永久体质损失；康复不直接获得良好作息。"), "con", "disease"))
 +    if getattr(state, "good_routine", False):
 +        rows.append(_status_row("good_routine", "良好作息", "",
-+            "日程类：精力上限 +25%（向下取整），加强睡眠 Mood 恢复；抵消一次起床结算的全部新增疲劳后，整个状态消失。未产生疲劳则不消耗。",
++            "行动类：精力上限 +25%（向下取整），加强睡眠 Mood 恢复；抵消一次起床结算的全部新增疲劳后，整个状态消失。未产生疲劳则不消耗。",
 +            category="schedule"))
 +    return rows
  
@@ -97,8 +97,8 @@
 -                "疲劳：{}".format(label),
 +                "训练疲劳：{}".format(label),
                  "x{}".format(layers),
--                "疲劳：每层使下一次相同日程目标提高 1d4，并使可发生大失败时的大失败点数范围 +1；休息减少一层，睡觉清空。",
-+                "训练疲劳：每层使下一次相同日程目标提高 1d4，并使可发生大失败时的大失败点数范围 +1；休息减少一层，睡觉清空。与缺觉导致的生理疲劳分开计算。",
+-                "疲劳：每层使下一次相同行动目标提高 1d4，并使可发生大失败时的大失败点数范围 +1；休息减少一层，睡觉清空。",
++                "训练疲劳：每层使下一次相同行动目标提高 1d4，并使可发生大失败时的大失败点数范围 +1；休息减少一层，睡觉清空。与缺觉导致的生理疲劳分开计算。",
                  attribute,
 +                "schedule",
              ))
@@ -155,7 +155,7 @@
 +    "late_night_1": "night_break_1", "late_night_2": "night_break_2", "late_night_3": "forced_sleep",
 +}
 +STATUS_CATEGORIES = {"weather": "天气类", "emotion": "情绪类", "physiological": "生理类",
-+                     "medication": "药物类", "disease": "疾病类", "schedule": "日程类"}
++                     "medication": "药物类", "disease": "疾病类", "schedule": "行动类"}
 +WAKE_REQUIREMENT = 13  # Initial POW 6 + both starting dice: exactly 82% success.
  POSITIVE_ENCHANTMENTS = (ENCHANT_LIGHT, ENCHANT_SWIFT)
  NEGATIVE_ENCHANTMENTS = (ENCHANT_SEAL, ENCHANT_SHACKLE, ENCHANT_HEAVY, ENCHANT_SLUGGISH)
@@ -497,7 +497,7 @@
          if schedule_id == "test_sleep":
 -            return "睡觉（测试）只能在深夜使用。"
 +            return "晚上2结束后或深夜行动间可以睡觉。第三轮深夜结束会强制昏迷。"
-         return "当前时间不能使用该日程。"
+         return "当前时间不能使用该行动。"
  
      def rm_test_schedule_uses_check(schedule_id):
 @@
@@ -662,7 +662,7 @@
 +        if action_type == _rm_core.ACTION_WAKE:
 +            return "起床·免费"
          if action_type == _rm_core.ACTION_SCHEDULE:
-             return "日程"
+             return "行动"
          if action_type == _rm_core.ACTION_FORCED_SCHEDULE:
 @@
              6,

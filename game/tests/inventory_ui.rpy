@@ -54,7 +54,7 @@ testcase inventory_ui.browse:
     python:
         inv_before = list(inventory)
     assert not eval renpy.get_displayable('inventory_panel','inventory_use').is_sensitive()
-    screenshot ("../../tmp/inventory_ui/%dx%d/overview.png" % (inv_width,inv_height))
+    screenshot ("E:/ChatGPT/Temp/rememorial-flat-inventory/inventory/%dx%d/overview.png" % (inv_width,inv_height))
     click id "inventory_item_5"
     assert eval '西铁月票' in rm_inventory_seen
     assert not id "inventory_use"
@@ -71,7 +71,7 @@ testcase inventory_ui.browse:
     assert eval renpy.get_screen_variable('image_zoom','inventory_panel') == 1.25
     click id "inventory_zoom_reset"
     assert eval renpy.get_screen_variable('image_zoom','inventory_panel') == 1.0
-    screenshot ("../../tmp/inventory_ui/%dx%d/inspect.png" % (inv_width,inv_height))
+    screenshot ("E:/ChatGPT/Temp/rememorial-flat-inventory/inventory/%dx%d/inspect.png" % (inv_width,inv_height))
     keysym "K_ESCAPE"
     assert id "inventory_grid"
     assert eval renpy.get_screen_variable('current_category','inventory_panel') == 'food'
@@ -79,11 +79,17 @@ testcase inventory_ui.browse:
     assert id "inventory_empty"
     assert not id "inventory_name"
     assert not id "inventory_preview"
-    screenshot ("../../tmp/inventory_ui/%dx%d/empty.png" % (inv_width,inv_height))
+    screenshot ("E:/ChatGPT/Temp/rememorial-flat-inventory/inventory/%dx%d/empty.png" % (inv_width,inv_height))
     click id "inventory_category_important"
     assert eval renpy.get_screen_variable('selected_item','inventory_panel') == '药盒'
     assert not id "inventory_use"
-    screenshot ("../../tmp/inventory_ui/%dx%d/container.png" % (inv_width,inv_height))
+    screenshot ("E:/ChatGPT/Temp/rememorial-flat-inventory/inventory/%dx%d/container.png" % (inv_width,inv_height))
+    click id "inventory_preview"
+    assert id "inventory_image_viewport"
+    click id "inventory_zoom_in"
+    assert eval renpy.get_screen_variable("image_zoom","inventory_panel") == 1.25
+    keysym "K_ESCAPE"
+    assert eval renpy.get_screen_variable("selected_item","inventory_panel") == "药盒"
     click id "inventory_close"
     assert not screen "inventory_panel"
     run Show("medicine_panel")
@@ -102,15 +108,17 @@ testcase inventory_ui.edges:
     click id "inventory_item_2"
     assert not eval renpy.get_displayable('inventory_panel','inventory_preview').is_sensitive()
     assert not id "inventory_use"
-    screenshot ("../../tmp/inventory_ui/%dx%d/unknown.png" % (inv_width,inv_height))
+    screenshot ("E:/ChatGPT/Temp/rememorial-flat-inventory/inventory/%dx%d/unknown.png" % (inv_width,inv_height))
     run SetVariable("inventory",["排版测试物品%02d" % i for i in range(37)])
     click id "inventory_category_all"
     assert id "inventory_scrollbar"
-    run Function(renpy.get_screen_variable('grid_scroll','inventory_panel').change,450)
+    python:
+        grid_scroll = renpy.get_screen_variable('grid_scroll','inventory_panel')
+        grid_scroll.change(grid_scroll.range)
     pause .2
     click id "inventory_item_36"
     assert eval renpy.get_screen_variable('selected_item','inventory_panel') == '排版测试物品36'
-    screenshot ("../../tmp/inventory_ui/%dx%d/overflow.png" % (inv_width,inv_height))
+    screenshot ("E:/ChatGPT/Temp/rememorial-flat-inventory/inventory/%dx%d/overflow.png" % (inv_width,inv_height))
     run Hide("inventory_panel")
     run Jump("rm_inventory_save_checkpoint")
     advance until screen "inventory_panel"

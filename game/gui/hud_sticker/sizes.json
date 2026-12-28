@@ -1,0 +1,134 @@
+{
+  "mood": [
+    774,
+    190
+  ],
+  "mood-caption": [
+    774,
+    190
+  ],
+  "mood-pin": [
+    52,
+    78
+  ],
+  "energy": [
+    591,
+    149
+  ],
+  "energy-caption": [
+    591,
+    149
+  ],
+  "energy-fill": [
+    591,
+    149
+  ],
+  "energy-pin": [
+    41,
+    52
+  ],
+  "balance-empty": [
+    104,
+    138
+  ],
+  "health-empty": [
+    104,
+    138
+  ],
+  "magic-empty": [
+    104,
+    138
+  ],
+  "health-fill": [
+    104,
+    138
+  ],
+  "health-icon": [
+    104,
+    138
+  ],
+  "clock": [
+    485,
+    338
+  ],
+  "day-back-short": [
+    69,
+    69
+  ],
+  "day-back-long": [
+    69,
+    69
+  ],
+  "main-panel": [
+    424,
+    200
+  ],
+  "main-label": [
+    164,
+    86
+  ],
+  "side-panel": [
+    425,
+    319
+  ],
+  "side-label": [
+    164,
+    86
+  ],
+  "status-panel": [
+    428,
+    520
+  ],
+  "status-label": [
+    164,
+    86
+  ],
+  "flag-0": [
+    137,
+    215
+  ],
+  "flag-0-hover": [
+    137,
+    215
+  ],
+  "flag-1": [
+    136,
+    214
+  ],
+  "flag-1-hover": [
+    136,
+    214
+  ],
+  "flag-2": [
+    137,
+    215
+  ],
+  "flag-2-hover": [
+    137,
+    215
+  ],
+  "flag-3": [
+    137,
+    215
+  ],
+  "flag-3-hover": [
+    137,
+    215
+  ],
+  "flag-4": [
+    137,
+    215
+  ],
+  "flag-4-hover": [
+    137,
+    215
+  ],
+  "weather-badge": [
+    24,
+    24
+  ],
+  "unread-badge": [
+    46,
+    46
+  ]
+}

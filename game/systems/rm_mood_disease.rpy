@@ -61,19 +61,3 @@ init -14 python:
         state = state or rm_ensure_player()
         return rm_core.maybe_trigger_disease_random_event(state, rng=renpy.random)
 
-    def rm_mood_state(character=None):
-        character = character or rm_ensure_player()
-        return rm_core.mood_state(character)
-
-    def rm_adjusted_mood_delta(base_delta, character=None):
-        """Apply POW-based Mood delta correction without mutating Mood."""
-        character = character or rm_ensure_player()
-        return rm_core.adjusted_mood_delta(character, base_delta)
-
-    def rm_disease_enter_probability(character=None):
-        character = character or rm_ensure_player()
-        return rm_core.disease_enter_probability(character)
-
-    def rm_stable_probability(character=None):
-        character = character or rm_ensure_player()
-        return rm_core.stable_probability(character)

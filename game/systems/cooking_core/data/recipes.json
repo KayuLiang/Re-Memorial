@@ -953,11 +953,11 @@
     ],
     "limit": [],
     "anti": [],
-    "spec": null,
-    "Technique": null,
-    "R": null,
-    "Target": null,
-    "Budget": null,
+    "spec": "简餐",
+    "Technique": 0.0,
+    "R": 4.0,
+    "Target": 15,
+    "Budget": 4.0,
     "flavor_domain": "savory_rice_noodle",
     "flavor_allow": [],
     "flavor_tolerance_override": {},
@@ -966,7 +966,7 @@
     "filler_exclude": [],
     "accompaniment_exclude": [],
     "display_variants": {},
-    "status": "配置待补",
+    "status": "当前推导",
     "source_required": "米饭 + 条件池中任意满足3项",
     "source_limit": "条件池尚未最终列出；海鲜炒饭等更基础候选可被覆盖"
   },
@@ -1971,8 +1971,8 @@
   },
   {
     "id": "recipe_060",
-    "name": "熟XX",
-    "description": "单一蔬菜兜底。",
+    "name": "熟蔬菜／菌菇",
+    "description": "单一原始蔬菜或蘑菇的熟制变体，成品按原料分别命名。",
     "required": [
       "raw_vegetable_or_mushroom>=1",
       "raw_vegetable_or_mushroom_types==1"
@@ -1991,10 +1991,27 @@
     "overrides": [],
     "filler_exclude": [],
     "accompaniment_exclude": [],
-    "display_variants": {},
+    "display_variants": {
+      "青菜": "熟青菜",
+      "土豆": "熟土豆",
+      "番茄": "熟番茄",
+      "洋葱": "熟洋葱",
+      "茄子": "熟茄子",
+      "辣椒": "熟辣椒",
+      "胡萝卜": "熟胡萝卜",
+      "白萝卜": "熟白萝卜",
+      "南瓜": "熟南瓜",
+      "玉米": "熟玉米",
+      "普通蘑菇": "熟普通蘑菇",
+      "西兰花": "熟西兰花",
+      "莲藕": "熟莲藕",
+      "松茸": "熟松茸",
+      "松露": "熟松露"
+    },
     "status": "当前推导",
     "source_required": "单一原始蔬菜/蘑菇，无更具体菜",
-    "source_limit": "加工酱料不计入原始蔬菜种类"
+    "source_limit": "加工酱料不计入原始蔬菜种类",
+    "intermediate_output": true
   },
   {
     "id": "recipe_061",
@@ -2515,7 +2532,7 @@
     "flavor_domain": "savory_meat",
     "flavor_allow": [],
     "flavor_tolerance_override": {},
-    "parse_priority": 100,
+    "parse_priority": 110,
     "overrides": [],
     "filler_exclude": [],
     "accompaniment_exclude": [],
@@ -2927,8 +2944,7 @@
     "description": "高阶兽肉盛宴。",
     "required": [
       "兽肉",
-      "黄油",
-      "oneof(番茄|西兰花|洋葱)"
+      "黄油"
     ],
     "limit": [],
     "anti": [],
@@ -2946,8 +2962,8 @@
     "accompaniment_exclude": [],
     "display_variants": {},
     "status": "当前推导",
-    "source_required": "兽肉 + 黄油 +（番茄/西兰花/洋葱至少1）",
-    "source_limit": "缺侧菜则盛宴候选失效，回普通解析"
+    "source_required": "兽肉 + 黄油",
+    "source_limit": "无额外侧菜要求；用户已确认特殊组合"
   },
   {
     "id": "recipe_092",
@@ -2955,8 +2971,7 @@
     "description": "高阶兽肉盛宴。",
     "required": [
       "兽肉",
-      "松露",
-      "oneof(番茄|西兰花|洋葱)"
+      "松露"
     ],
     "limit": [],
     "anti": [],
@@ -2974,8 +2989,8 @@
     "accompaniment_exclude": [],
     "display_variants": {},
     "status": "当前推导",
-    "source_required": "兽肉 + 松露 +（番茄/西兰花/洋葱至少1）",
-    "source_limit": "缺侧菜则盛宴候选失效"
+    "source_required": "兽肉 + 松露",
+    "source_limit": "无额外侧菜要求；用户已确认特殊组合"
   },
   {
     "id": "recipe_093",
@@ -3177,7 +3192,7 @@
     "description": "通用时蔬海鲜。",
     "required": [
       "seafood>=1",
-      "vegetable>=1"
+      "other_vegetable(辣椒|熟辣椒)>=1"
     ],
     "limit": [],
     "anti": [],
@@ -3189,13 +3204,13 @@
     "flavor_domain": "savory_seafood",
     "flavor_allow": [],
     "flavor_tolerance_override": {},
-    "parse_priority": 100,
+    "parse_priority": 110,
     "overrides": [],
     "filler_exclude": [],
     "accompaniment_exclude": [],
     "display_variants": {},
     "status": "当前推导",
-    "source_required": "海鲜类 + 普通蔬菜类",
+    "source_required": "海鲜类 + 辣椒/熟辣椒之外的普通蔬菜类",
     "source_limit": "在纯蔬果沙拉限制下自然接管；普通海鲜主体优先"
   },
   {
@@ -3205,7 +3220,11 @@
     "required": [
       "鱼肉"
     ],
-    "limit": [],
+    "limit": [
+      "rice==0",
+      "noodle==0",
+      "flour==0"
+    ],
     "anti": [],
     "spec": "简餐",
     "Technique": -0.3,
@@ -3222,7 +3241,7 @@
     "display_variants": {},
     "status": "当前推导",
     "source_required": "鱼肉",
-    "source_limit": "允许额外其他海鲜存在，不自动降级"
+    "source_limit": "饭、面、面粉=0；允许额外其他海鲜存在，不自动降级"
   },
   {
     "id": "recipe_102",
@@ -3394,9 +3413,11 @@
     "description": "酸味渍鲜鱼。",
     "required": [
       "鱼肉",
-      "acid_degree>=1"
+      "oneof(橘子|柠檬)"
     ],
-    "limit": [],
+    "limit": [
+      "醋==0"
+    ],
     "anti": [],
     "spec": "简餐",
     "Technique": 0.15,
@@ -3414,8 +3435,8 @@
     "accompaniment_exclude": [],
     "display_variants": {},
     "status": "当前推导",
-    "source_required": "鱼肉 + 任一酸味来源（柠檬/橘子/醋）",
-    "source_limit": "精细生食/腌渍"
+    "source_required": "鱼肉 + 橘子或柠檬",
+    "source_limit": "不得加入醋；精细生食/腌渍"
   },
   {
     "id": "recipe_109",
@@ -3503,18 +3524,19 @@
   },
   {
     "id": "recipe_112",
-    "name": "芒果虾球",
-    "description": "芒果虾球。",
+    "name": "芒果鲜虾冷盏",
+    "description": "",
     "required": [
       "鲜虾",
-      "芒果"
+      "芒果",
+      "柠檬"
     ],
     "limit": [],
     "anti": [],
     "spec": "简餐",
-    "Technique": 0.15,
+    "Technique": -0.2,
     "R": 7.0,
-    "Target": 24,
+    "Target": 16,
     "Budget": 6.25,
     "flavor_domain": "savory_seafood",
     "flavor_allow": [],
@@ -3525,7 +3547,7 @@
     "accompaniment_exclude": [],
     "display_variants": {},
     "status": "当前推导",
-    "source_required": "鲜虾 + 芒果",
+    "source_required": "鲜虾 + 芒果 + 柠檬",
     "source_limit": "具名special"
   },
   {
@@ -3536,7 +3558,10 @@
       "螃蟹",
       "spicy_degree>=1"
     ],
-    "limit": [],
+    "limit": [
+      "seafood_types==1",
+      "other_vegetable(辣椒|熟辣椒)==0"
+    ],
     "anti": [],
     "spec": "简餐",
     "Technique": 0.0,
@@ -3546,14 +3571,14 @@
     "flavor_domain": "savory_seafood",
     "flavor_allow": [],
     "flavor_tolerance_override": {},
-    "parse_priority": 100,
+    "parse_priority": 310,
     "overrides": [],
     "filler_exclude": [],
     "accompaniment_exclude": [],
     "display_variants": {},
     "status": "当前推导",
     "source_required": "螃蟹 + spicy_degree>=1",
-    "source_limit": "辣味生态位，不计special"
+    "source_limit": "只有螃蟹一种海鲜、没有其他蔬菜时优先爆炒螃蟹；加入其他海鲜则回到海鲜正餐竞争。2026-10-01用户确认。"
   },
   {
     "id": "recipe_114",
@@ -4252,5 +4277,93 @@
     "status": "当前推导",
     "source_required": "葡萄 + 酒 + 冰",
     "source_limit": "冷冻酒渍甜品"
+  },
+  {
+    "id": "recipe_138",
+    "name": "穿过你的发丝我的手",
+    "description": "",
+    "required": [
+      "兽肉",
+      "海苔",
+      "水"
+    ],
+    "limit": [],
+    "anti": [],
+    "spec": "简餐",
+    "Technique": 0.0,
+    "R": 3.0,
+    "Target": 15,
+    "Budget": 3.25,
+    "flavor_domain": "savory_meat",
+    "flavor_allow": [],
+    "flavor_tolerance_override": {},
+    "parse_priority": 400,
+    "overrides": [],
+    "filler_exclude": [],
+    "accompaniment_exclude": [],
+    "display_variants": {},
+    "status": "当前推导",
+    "source_required": "兽肉 + 海苔 + 水",
+    "source_limit": "具名汤优先于通用炖肉汤"
+  },
+  {
+    "name": "地三鲜",
+    "spec": "简餐",
+    "dish_class": "特殊菜",
+    "Technique": 0.0,
+    "R": 6.0,
+    "Target": 19,
+    "Budget": 5.5,
+    "required": [
+      "土豆",
+      "茄子",
+      "辣椒"
+    ],
+    "limit": [
+      "meat==0",
+      "seafood==0",
+      "egg==0",
+      "rice==0",
+      "noodle==0",
+      "flour==0",
+      "water_degree==0"
+    ],
+    "flavor_domain": "savory_egg_tofu",
+    "flavor_allow": [],
+    "flavor_tolerance_override": {},
+    "parse_priority": 400,
+    "overrides": [
+      "recipe_063"
+    ],
+    "base_effect": {
+      "energy": 1,
+      "fullness": 3,
+      "mood": 10
+    },
+    "special_effects": [],
+    "id": "recipe_139",
+    "master_id": "di_san_xian",
+    "description": "",
+    "food_text": {
+      "description": ""
+    },
+    "anti": [
+      "meat",
+      "seafood",
+      "egg",
+      "rice",
+      "noodle",
+      "flour",
+      "水"
+    ],
+    "filler_exclude": [],
+    "accompaniment_exclude": [],
+    "display_variants": {},
+    "status": "已确认",
+    "source_required": "土豆＋茄子＋辣椒；不需要油",
+    "source_limit": "用户确认的纯蔬菜干式简餐；成品不辛辣",
+    "output_effect_policy": {
+      "SPICY": false
+    }
   }
 ]

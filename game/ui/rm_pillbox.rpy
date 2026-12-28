@@ -1,4 +1,4 @@
-# The plate and pills share one centre; the shell/latch never rotate.
+# Keep the prescription, selection and dose settlement independent of the artwork.
 init -5 python:
     def rm_pillbox_get(name):
         return renpy.get_screen_variable(name, "medicine_panel")
@@ -6,18 +6,11 @@ init -5 python:
     def rm_pillbox_set(name, value):
         renpy.set_screen_variable(name, value, "medicine_panel")
 
-    def rm_pillbox_rotate(direction=0, slot=None):
+    def rm_pillbox_select(slot):
         if rm_pillbox_get("busy") or rm_pillbox_get("repeat_confirmation"):
             return
-        player = rm_ensure_player()
-        step = player.current_rotation_step
-        delta = direction if slot is None else rm_pillbox.shortest_turn(step, slot)
-        if not delta:
-            return
-        rm_pillbox_set("angle_from", step * 45)
-        rm_pillbox_set("angle_to", (step + delta) * 45)
-        player.current_rotation_step = (step + delta) % 8
-        rm_pillbox_set("busy", "rotate")
+        # Old saves store the inverse of the selected slot.
+        rm_ensure_player().current_rotation_step = (-slot) % rm_pillbox.SLOT_COUNT
         rm_pillbox_set("message", "")
 
     def rm_pillbox_take(context, confirmed=False):
@@ -32,7 +25,6 @@ init -5 python:
         rm_pillbox_set("repeat_confirmation", False)
         if result.get("available"):
             # Commit exactly once before presentation; a save/load never reapplies a dose.
-            rm_pillbox_set("flying_drug", item["drug"])
             rm_pillbox_set("busy", "take")
             rm_pillbox_set("message", "已服用" + item["definition"]["display_name"])
 
@@ -46,190 +38,113 @@ init -5 python:
             renpy.hide_screen("medicine_panel")
             renpy.restart_interaction()
 
-transform rm_pillbox_appear:
-    on show:
-        alpha 0.0 zoom .975
-        ease .25 alpha 1.0 zoom 1.0
-
-transform rm_pillbox_turn(start_angle, end_angle):
-    rotate_pad False
-    rotate start_angle
-    ease .22 rotate end_angle
-
-transform rm_pillbox_swallow:
-    xpos 510 ypos 783
-    alpha 1.0 zoom 1.0
-    ease .42 xpos 510 ypos 515 zoom .55 alpha 0.0
 
 screen medicine_panel(context="manual", node=False):
     modal True
     zorder 200
     default busy = None
-    default angle_from = 0
-    default angle_to = 0
     default repeat_confirmation = False
-    default flying_drug = None
     default message = ""
     default before = dict(rm_ensure_player().medicine_taken_today)
     $ player = rm_ensure_player()
     $ item = rm_pillbox.selection(player, context)
+    $ selected = item["slot"]
+    $ drug_info = item["definition"]
+    $ dose = drug_info["dose"] if drug_info else 0
     $ unlocked = not busy and not repeat_confirmation
+    $ recommended = player.recommended_drugs.get(context, ())
     key "game_menu" action If(repeat_confirmation, SetScreenVariable("repeat_confirmation", False), Function(rm_pillbox_finish, context, before, node))
-    key "K_LEFT" action Function(rm_pillbox_rotate, -1)
-    key "K_RIGHT" action Function(rm_pillbox_rotate, 1)
+    if unlocked:
+        key "K_LEFT" action If(selected % 4 > 0, Function(rm_pillbox_select,selected-1), NullAction())
+        key "K_RIGHT" action If(selected % 4 < 3, Function(rm_pillbox_select,selected+1), NullAction())
+        key "K_UP" action If(selected >= 4, Function(rm_pillbox_select,selected-4), NullAction())
+        key "K_DOWN" action If(selected < 4, Function(rm_pillbox_select,selected+4), NullAction())
     if busy:
-        timer (.22 if busy == "rotate" else .42) action SetScreenVariable("busy", None)
+        timer .42 action SetScreenVariable("busy",None)
 
-    add Solid("#0b0b0be8")
-    text ({"morning":"晨间服药", "evening":"晚间服药", "manual":"药盒"}[context]):
-        xalign .5 ypos 26
-        style "rm_pillbox_caption"
-    fixed:
-        xysize (1020,1020)
-        pos (1280,565) anchor (.5,.5)
-        at rm_pillbox_appear
-        add "gui/pillbox/pillbox_outer.png" xysize (1020,1020)
-        if busy == "rotate":
-            fixed:
-                xysize (1020,1020) align (.5,.5)
-                at rm_pillbox_turn(angle_from, angle_to)
-                use rm_pillbox_tray(player, item, False, busy)
-        else:
-            fixed:
-                xysize (1020,1020) align (.5,.5)
-                at Transform(rotate=player.current_rotation_step*45, rotate_pad=False)
-                use rm_pillbox_tray(player, item, unlocked, busy)
-        add "gui/pillbox/pillbox_pointer.png" xysize (1020,1020)
-        if busy == "take" and flying_drug:
-            add rm_core.DRUG_DEFINITIONS[flying_drug]["sprite"]:
-                xysize (118,118) fit "contain" anchor (.5,.5)
-                at rm_pillbox_swallow
-
-    textbutton "‹":
-        id "pillbox_left"
-        pos (565,485) xysize (150,160)
-        style "rm_pillbox_arrow"
-        sensitive unlocked
-        action Function(rm_pillbox_rotate,-1)
-        alt "向左旋转药盘"
-    textbutton "›":
-        id "pillbox_right"
-        pos (1845,485) xysize (150,160)
-        style "rm_pillbox_arrow"
-        sensitive unlocked
-        action Function(rm_pillbox_rotate,1)
-        alt "向右旋转药盘"
-
-    vbox:
-        pos (1280,1085) xanchor .5 spacing 10
-        hbox:
-            xalign .5 spacing 22
-            text (item["definition"]["display_name"] if item["definition"] else "空槽"):
-                id "pillbox_name"
-                style "rm_pillbox_name"
-            if item["recommended"]:
-                text "推荐" id "pillbox_recommended" style "rm_pillbox_caption" yalign .7
-            if item["definition"] and item["definition"]["prn"]:
-                text "按需" style "rm_pillbox_caption" yalign .7
-        if item["definition"]:
-            hbox:
-                spacing 26 xalign .5
-                text ("库存 %d" % item["count"] if item["count"] else "缺药"):
-                    id "pillbox_stock"
-                    style "rm_pillbox_caption"
-                if item["definition"]["dose"] > 1:
-                    text (("一次 %d 片" if item["count"] >= item["definition"]["dose"] else "不足一次剂量（需 %d 片）") % item["definition"]["dose"]) style "rm_pillbox_caption"
-                if item["taken"]:
-                    text "今日已服用" id "pillbox_taken" style "rm_pillbox_caption"
-        else:
-            text "未放置药物" style "rm_pillbox_caption" xalign .5
-
-    button:
-        id "pillbox_take"
-        pos (1130,1218) xysize (300,76)
-        style "rm_pillbox_button"
-        sensitive unlocked and item["definition"] is not None and item["definition"]["enabled"] and item["count"] >= item["definition"]["dose"]
-        action Function(rm_pillbox_take, context)
-        text "服药" style "rm_pillbox_button_text"
-    text message id "pillbox_message" xalign .5 ypos 1302 style "rm_pillbox_caption" size 25
-    textbutton "完成":
-        id "pillbox_finish"
-        pos (1160,1350) xysize (240,65)
-        style "rm_pillbox_finish"
+    use rm_carry_stage("药盒","pill")
+    text ({"morning":"晨间服药","evening":"晚间服药","manual":"随身药物"}[context]) style "rm_carry_label" color RM_CARRY_INK pos (1026,138) yanchor .5
+    textbutton "完成" id "pillbox_finish" style "rm_carry_back":
         sensitive unlocked
         action Function(rm_pillbox_finish, context, before, node)
 
-    if repeat_confirmation:
-        # Screen-local confirmation: it cannot advance a called story node.
-        button:
-            xfill True yfill True background "#000b"
-            action NullAction()
-        frame:
-            xysize (900,350) align (.5,.5)
-            background "#f3f3ef" padding (58,46)
-            vbox:
-                spacing 22
-                text "今天已经服用过这种药。\n还要再吃吗？" color "#141414" size 38 font rememorial_ui_font
-                hbox:
-                    spacing 32 xalign .5
-                    textbutton "取消":
-                        id "pillbox_cancel_repeat"
-                        style "rm_pillbox_button"
-                        action SetScreenVariable("repeat_confirmation", False)
-                    textbutton "继续":
-                        id "pillbox_confirm_repeat"
-                        style "rm_pillbox_button"
-                        action Function(rm_pillbox_take, context, True)
-
-screen rm_pillbox_tray(player, item, enabled, busy):
-    add "gui/pillbox/pillbox_inner.png" xysize (1020,1020)
+    text "药物列表" style "rm_carry_label" color RM_CARRY_INK pos (1008,252)
+    text ("已放置  %d / 8" % sum(1 for drug in player.pillbox_slots if drug)) style "rm_carry_copy" color "#24544e" pos (2428,262) xanchor 1.0
     for slot, drug in enumerate(player.pillbox_slots):
-        $ chosen = slot == item["slot"]
+        $ chosen = selected == slot
         $ definition = rm_core.DRUG_DEFINITIONS.get(drug)
-        if definition and player.medicine_counts.get(drug,0) > 0 and not (chosen and busy == "take"):
-            $ point = rm_pillbox.slot_position(slot, 273 if chosen else 280)
-            add definition["sprite"]:
-                pos point anchor (.5,.5)
-                xysize (118,118) fit "contain"
-                rotate (slot*45)
-        imagebutton:
+        $ stock = player.medicine_counts.get(drug,0)
+        $ slot_name = definition["display_name"] if definition else "空槽"
+        button:
             id ("pillbox_slot_%d" % slot)
-            idle Transform("gui/pillbox/slot_%d.png" % slot, alpha=0.0)
-            hover Transform("gui/pillbox/slot_%d.png" % slot, alpha=.08)
-            focus_mask ("gui/pillbox/slot_%d.png" % slot)
-            sensitive enabled
-            action Function(rm_pillbox_rotate, slot=slot)
-            alt ("槽位 %d，%s" % (slot+1, definition["display_name"] if definition else "空槽"))
+            pos (1008 + slot%4*364,338 + slot//4*462) xysize (336,438)
+            style "rm_carry_control"
+            background (RM_CARRY_GOLD if chosen else "#ffffff30")
+            hover_background (RM_CARRY_GOLD if chosen else RM_CARRY_CYAN)
+            action Function(rm_pillbox_select,slot)
+            sensitive unlocked
+            alt ("药位 %d，%s" % (slot+1, slot_name))
+            fixed:
+                if definition:
+                    add Solid(RM_CARRY_FOCUS if chosen else RM_CARRY_TILE) pos (8,8) xysize (320,336)
+                    add definition["sprite"] pos (160,178) anchor (.5,.5) xysize (254,254) fit "contain" alpha (1.0 if stock else .45)
+                    if drug in recommended or definition["prn"]:
+                        add Solid(RM_CARRY_GOLD) pos (210,6) xysize (120,58)
+                        text ("推荐" if drug in recommended else "按需") style "rm_carry_label" size 30 color RM_CARRY_INK pos (270,35) anchor (.5,.5)
+                    text (("×%d" % stock) if stock else "缺药") style "rm_carry_label" size 32 color RM_CARRY_INK pos (302,322) anchor (1.0,1.0)
+                    text slot_name style "rm_carry_label" size 34 color RM_CARRY_INK pos (168,392) anchor (.5,.5)
+                else:
+                    add Solid("#f8f4e9a0") pos (8,8) xysize (320,422)
+                    text "空槽" style "rm_carry_copy" color "#78918b" align (.5,.5)
+                text ("%02d" % (slot+1)) style "rm_carry_label" font RM_CARRY_NUMBER size 38 color RM_CARRY_INK pos (20,12)
 
-style rm_pillbox_name is gui_text:
-    font rememorial_ui_font
-    size 47
-    color "#f3f3ef"
-    outlines []
-style rm_pillbox_caption is rm_pillbox_name:
-    size 30
-    color "#c8c8c3"
-style rm_pillbox_button is button:
-    background "#eaeae5"
-    hover_background "#ffffff"
-    insensitive_background "#383838"
-    padding (42,10)
-style rm_pillbox_button_text is rm_pillbox_name:
-    color "#111111"
-    insensitive_color "#888888"
-    size 38
-    align (.5,.5)
-style rm_pillbox_finish is rm_pillbox_button:
-    background None
-    hover_background "#ffffff18"
-    insensitive_background None
-style rm_pillbox_finish_text is rm_pillbox_button_text:
-    color "#eaeae5"
-    size 32
-style rm_pillbox_arrow is rm_pillbox_finish:
-    padding (0,0)
-style rm_pillbox_arrow_text is rm_pillbox_finish_text:
-    size 100
+    if drug_info:
+        $ art = Transform(drug_info["sprite"], xysize=(394,394), fit="contain")
+        use rm_carry_detail(drug_info["display_name"],"pillbox_name","按需服用" if drug_info["prn"] else "处方药",art,"一次 %d 片" % dose)
+        text ("库存 %d" % item["count"] if item["count"] else "缺药") id "pillbox_stock" style "rm_carry_label" color "#24544e" pos (142,1018)
+        if item["recommended"]:
+            text "推荐" id "pillbox_recommended" style "rm_carry_label" size 36 color "#006e67" pos (846,1018) xanchor 1.0
+        add Solid("#26293236") pos (142,1084) xysize (704,3)
+        text drug_info["description"] style "rm_carry_body" pos (142,1110) xsize 704
+        if 0 < item["count"] < dose:
+            text "不足一次剂量" id "pillbox_short" style "rm_carry_copy" color "#a33820" pos (142,1176)
+        if item["taken"]:
+            text "今日已服用" id "pillbox_taken" style "rm_carry_copy" color "#006e67" pos (846,1176) xanchor 1.0
+    else:
+        add Solid("#f8f4e9c8") pos (92,304) xysize (804,874)
+        text "空槽" id "pillbox_name" style "rm_carry_label" color RM_CARRY_INK pos (494,655) anchor (.5,.5)
+        text "未放置药物" style "rm_carry_copy" color RM_CARRY_INK pos (494,743) anchor (.5,.5)
+
+    text "方向键选择药物" style "rm_carry_copy" color RM_CARRY_INK pos (982,1258) yanchor .5
+    button:
+        id "pillbox_take"
+        style "rm_carry_button"
+        text "服药" style "rm_carry_button_text" color RM_CARRY_PAPER hover_color RM_CARRY_INK
+        pos (92,1242) xysize (804,96)
+        idle_background Frame(rm_sel_image("change-ink"),20,20)
+        sensitive unlocked and drug_info is not None and drug_info["enabled"] and item["count"] >= dose
+        action Function(rm_pillbox_take, context)
+    if message:
+        text message id "pillbox_message" style "rm_carry_copy" color "#006e67" pos (494,1380) anchor (.5,.5)
+        timer 1.6 action SetScreenVariable("message","")
+
+    if repeat_confirmation:
+        button:
+            xfill True yfill True background "#111119cc"
+            action NullAction()
+        fixed:
+            xysize (1060,452) align (.5,.5)
+            add Solid(RM_CARRY_PAPER)
+            add Solid(RM_CARRY_GOLD) ysize 112
+            text drug_info["display_name"] style "rm_carry_label" color RM_CARRY_INK pos (530,56) anchor (.5,.5)
+            text "今天已经服用过这种药。还要再吃吗？" style "rm_carry_body" pos (530,204) anchor (.5,.5)
+            hbox:
+                xalign .5 ypos 294 spacing 32
+                textbutton "取消" id "pillbox_cancel_repeat" style "rm_carry_button" action SetScreenVariable("repeat_confirmation", False)
+                textbutton "继续" id "pillbox_confirm_repeat" style "rm_carry_button":
+                    idle_background Frame(rm_sel_image("change-ink"),20,20)
+                    text_color RM_CARRY_PAPER text_hover_color RM_CARRY_INK
+                    action Function(rm_pillbox_take, context, True)
 
 label rm_medicine_node(context="morning"):
     call screen medicine_panel(context=context, node=True)

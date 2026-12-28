@@ -18,11 +18,14 @@ TREATMENT_NAMES = set(MANUAL_ORDER[:10])
 CURRENT_NAMES = set(MANUAL_ORDER[10:27])
 INJURY_NAMES = set(MANUAL_ORDER[27:36])
 ENVIRONMENT_CATEGORIES = {"weather", "temperature", "location", "environment"}
-MOOD_IDS = {"mood_stable", "mood_high", "mood_low", "mood_mania", "mood_depression"}
+MOOD_IDS = {"mood_"+state for state in rm_core.MOOD_LABELS}
 TEMPERATURE_LABELS = dict(extreme_cold="极寒", cold="寒冷", temperate="适温", hot="炎热", extreme_hot="酷热")
 LOCATIONS = dict(doctor_office="医院", nurse_station="医院", bathroom="医院",
                  hospital_corridor="医院", hospital_entrance="医院", train_station="车站",
-                 train_platform="站台", train_carriage="列车", home="家", school="学校")
+                 train_platform="站台", train_carriage="列车", home="家", bedroomfro_home="家", school="学校",
+                 gym="健身房", library="图书馆", cafe="咖啡馆", bar="酒吧", park="公园",
+                 mountain_inn_placeholder="山间旅店", mountain_inn_interior="山间旅店",
+                 mountain_inn_exterior="山间旅店", snow_forest_placeholder="雪林", snow_forest="雪林")
 
 
 def display_count(row):
@@ -95,7 +98,7 @@ def snapshot(character, extra_rows=()):
             period, category = key.split(":", 1)
             name = "{}{}习惯".format(periods.get(period, period), categories.get(category, category))
             rows.append(dict(id="time_habit_" + key, label=name, group="life", priority=130,
-                             tooltip="在对应时段进行同类日程时，精力消耗减少1（仍至少消耗1）。"))
+                             tooltip="在对应时段进行同类行动时，精力消耗减少1（仍至少消耗1）。"))
     rows.extend(extra_rows)
     return normalize(rows)
 

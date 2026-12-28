@@ -1,11 +1,12 @@
-screen rm_raised_rails_qa(table):
+screen rm_check_ink_qa(table):
     modal True
     zorder 500
     add Solid("#eee8da")
-    text "实体围边 · 贴边遮挡检查" pos (312,150) size 38 color "#282c29"
+    text "墨迹检定区" pos (312,150) size 38 color "#282c29"
     add table pos (312,380)
 
 label rm_check_layout_preview:
+    $ rm_tutorial_check_seen = True
     $ _autosave = False
     $ opening_active = False
     $ rm_ui_test_skin_active = False
@@ -17,6 +18,7 @@ label rm_check_layout_preview:
     jump story_1_1_3_help_thief
 
 label rm_check_layout_schedule:
+    $ rm_tutorial_check_seen = True
     $ _autosave = False
     $ rm_ui_test_skin_active = False
     $ rm_test_start_flow()
@@ -24,6 +26,7 @@ label rm_check_layout_schedule:
     jump rm_test_schedule_choice
 
 label rm_check_layout_wake:
+    $ rm_tutorial_check_seen = True
     $ _autosave = False
     $ rm_ui_test_skin_active = False
     $ rm_test_start_flow()
@@ -61,6 +64,19 @@ testcase check_layout.story_selection_and_cancel:
     assert eval renpy.get_physical_size() == (layout_width,layout_height)
     assert eval "我是不是应该做些什么" in renpy.get_screen_variable('thought','attribute_dice_select')
     screenshot (rm_check_ui_shot("layout-empty",layout_width,layout_height))
+    # Let the native resize settle before moving onto the draggable hand.
+    pause .25
+    move pos (250,700)
+    move id "check_die_layout_d6"
+    pause until id "rm_dice_faces" timeout 2
+    pause .35
+    screenshot (rm_check_ui_shot("layout-card-preview",layout_width,layout_height))
+    click id "rm_dice_faces"
+    assert screen "rm_dice_net"
+    keysym "K_ESCAPE"
+    assert not screen "rm_dice_net"
+    assert screen "attribute_dice_select"
+    assert not eval renpy.get_screen_variable('actual_ids','attribute_dice_select')
     python:
         layout_before = (renpy.random.getstate(),rm_player.energy,rm_player.day,rm_player.current_time_slot)
     click id "check_die_layout_d6"
@@ -109,7 +125,12 @@ testcase check_layout.schedule_cancel:
     assert screen "rm_test_schedule_select"
     python:
         layout_before = (renpy.random.getstate(),rm_player.energy,rm_player.day,rm_player.current_time_slot)
-    click "负重训练（测试）"
+    click id "sel_open"
+    click id "sel_list_铁熊健身房"
+    click id "sel_list_铁熊健身房"
+    click id "sel_card_test_strength_training"
+    click id "sel_card_test_strength_training"
+    click id "sel_confirm"
     assert screen "attribute_dice_select"
     click id "check_back"
     assert screen "rm_test_schedule_select"
@@ -148,9 +169,9 @@ testcase check_layout.tabletop_camera_and_snap:
     click id "check_die_layout_d8"
     pause .4
     python:
-        layout_stage = renpy.get_screen_variable('selection_table','attribute_dice_select')
-        layout_poses = [(tuple(b['p']),b['q']) for b in layout_stage.world['bodies']]
-    assert eval all(tuple(b['p']) == tuple(b['snap_to']) for b in layout_stage.world['bodies'])
+        layout_slots = renpy.get_screen_variable('slots','attribute_dice_select')
+        layout_faces = [tuple(rm_player.find_die(key).faces) for key in layout_slots]
+    assert eval layout_slots == ["layout_d6","layout_d4","layout_d8"]
     if not eval layout_record:
         screenshot (rm_check_ui_shot("tabletop-selection",layout_width,layout_height))
     click id "check_review"
@@ -158,7 +179,9 @@ testcase check_layout.tabletop_camera_and_snap:
     pause until screen "attribute_check_roll_animation" timeout 5
     python:
         layout_roll = renpy.get_screen_variable('roll_table','attribute_check_roll_animation')
-    assert eval [(tuple(b['p']),b['q']) for b in layout_roll.world['bodies']] == layout_poses
+        layout_poses = [(tuple(b['p']),b['q']) for b in layout_roll.world['bodies']]
+    assert eval [row["die_id"] for row in layout_roll.rows] == layout_slots
+    assert eval [row["faces"] for row in layout_roll.rows] == layout_faces
     assert eval layout_roll.world['elapsed'] == 0
     pause .35
     assert eval 0 < layout_roll.camera_elapsed < .8
@@ -171,12 +194,11 @@ testcase check_layout.tabletop_camera_and_snap:
     if eval layout_record:
         pause .4
     click id "check_roll_action"
-    pause until eval renpy.get_screen_variable('roll_finished','attribute_check_roll_animation') timeout 6
+    pause until screen "attribute_check_result" timeout 7
     if not eval layout_record:
         screenshot (rm_check_ui_shot("tabletop-result",layout_width,layout_height))
     if eval layout_record:
         pause .7
-    click id "check_roll_action"
     assert screen "attribute_check_result"
     if eval layout_record:
         pause 1.5
@@ -193,6 +215,7 @@ testcase check_layout.shackles_and_limit:
     python:
         rm_player.find_die('layout_d4').enchantment = rm_core.ENCHANT_SHACKLE
         rm_player.disease_state = rm_core.DISEASE_DEPRESSION
+        rm_player.disease_stage = 3
         layout_rng = renpy.random.getstate()
     run Function(renpy.restart_interaction)
     click id "check_die_layout_d6"
@@ -208,27 +231,38 @@ testcase check_layout.shackles_and_limit:
     click id "check_back"
     assert screen "choice"
 
-testcase check_layout.raised_rail_views:
+testcase check_layout.ink_region_views:
     run Start("rm_check_layout_preview")
     advance until screen "attribute_dice_select"
     python:
         rail_table = RMRealtimeDice([dict(faces=tuple(range(1,7)),value=1,die_id=str(i)) for i in range(3)],selection=True)
-        for body,xy in zip(rail_table.world['bodies'],[(-4.1,0),(0,-1.5),(4.1,0)]):
+        rail_x,rail_y = rm_dice_motion.TABLE_LIMITS
+        for body,xy in zip(rail_table.world['bodies'],[(-rail_x,0),(0,-rail_y),(rail_x,0)]):
             body['p'] = [xy[0],xy[1],rm_dice_motion.floor_height(body)]
             body['snap_from'] = body['snap_to'] = list(body['p'])
-    run Show("rm_raised_rails_qa",table=rail_table)
+    run Show("rm_check_ink_qa",table=rail_table)
     pause .2
-    screenshot (rm_check_ui_shot("raised-rails-oblique",layout_width,layout_height))
+    screenshot (rm_check_ui_shot("ink-selection",layout_width,layout_height))
+    pause .7
+    screenshot (rm_check_ui_shot("ink-selection-later",layout_width,layout_height))
+    python:
+        body = rail_table.world['bodies'][1]
+        body['p'][2] += 1.2
+        body['snap_from'] = body['snap_to'] = list(body['p'])
+        renpy.redraw(rail_table,0)
+    pause .2
+    screenshot (rm_check_ui_shot("ink-airborne",layout_width,layout_height))
     python:
         rail_table.selection = False
         rail_table.camera_elapsed = .8
-        for body,xy in zip(rail_table.world['bodies'],[(-4.1,0),(0,1.5),(4.1,0)]):
+        for body,xy in zip(rail_table.world['bodies'],[(-rail_x,0),(0,rail_y),(rail_x,0)]):
             body['p'][:2] = xy
+            body['p'][2] = rm_dice_motion.floor_height(body)
         renpy.redraw(rail_table,0)
     pause .2
-    screenshot (rm_check_ui_shot("raised-rails-overhead",layout_width,layout_height))
-    assert eval all(abs(b['p'][0]) <= 4.1 and abs(b['p'][1]) <= 1.5 for b in rail_table.world['bodies'])
-    run Hide("rm_raised_rails_qa")
+    screenshot (rm_check_ui_shot("ink-overhead",layout_width,layout_height))
+    assert eval all(abs(b['p'][0]) <= rail_x and abs(b['p'][1]) <= rail_y for b in rail_table.world['bodies'])
+    run Hide("rm_check_ink_qa")
 
 testcase check_layout.wake_cancel:
     run Start("rm_check_layout_wake")
@@ -243,3 +277,17 @@ testcase check_layout.wake_cancel:
     assert "选择起床骰子"
     assert not screen "attribute_check_roll_animation"
     assert eval (renpy.random.getstate(),rm_player.energy,rm_player.day,rm_player.current_time_slot,rm_player.sleep_pending) == layout_before
+
+testcase check_layout.drag_slots:
+    run Start("rm_check_layout_preview")
+    advance until screen "attribute_dice_select"
+    pause .25
+    drag pos (853,940) to pos (1415,535) steps 14
+    pause .2
+    assert eval renpy.get_screen_variable('slots','attribute_dice_select') == [None,None,'layout_d6']
+    click id "check_die_layout_d8"
+    assert eval renpy.get_screen_variable('slots','attribute_dice_select') == ['layout_d8',None,'layout_d6']
+    drag pos (1415,535) to pos (902,535) steps 12
+    assert eval renpy.get_screen_variable('slots','attribute_dice_select') == ['layout_d6',None,'layout_d8']
+    drag pos (902,535) to pos (906,928) steps 12
+    assert eval renpy.get_screen_variable('slots','attribute_dice_select') == [None,None,'layout_d8']

@@ -80,8 +80,15 @@ init python:
             return
 
         _hue_separation_apply_camera("master")
-        if hue_separation_scope == "fullscreen":
+        if hue_separation_scope == "fullscreen" and not opening_active:
             _hue_separation_apply_camera("screens")
+
+    def _hue_separation_restore_opening():
+        # Older opening saves can still carry a camera on the screens layer.
+        if opening_active and hue_separation_active and hue_separation_scope == "fullscreen":
+            _hue_separation_clear_camera("screens")
+
+    config.after_load_callbacks.append(_hue_separation_restore_opening)
 
     def _hue_separation_schedule_next():
         global hue_separation_next_delay
@@ -164,9 +171,7 @@ init python:
         hue_separation_peak_duration = 0.0
 
         if persistent.hue_separation_enabled:
-            _hue_separation_apply_camera("master")
-            if scope == "fullscreen":
-                _hue_separation_apply_camera("screens")
+            _hue_separation_refresh_cameras()
 
             if mode == "glitch":
                 _hue_separation_schedule_next()

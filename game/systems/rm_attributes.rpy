@@ -1,14 +1,4 @@
 init -17 python:
-    def rm_current_attribute(attribute, character=None):
-        """Return formal attribute + attribute value + active temporary bonuses."""
-        character = character or rm_ensure_player()
-        return rm_core.current_attribute(character, attribute)
-
-    def rm_effective_attribute(attribute, character=None):
-        """Return the capped attribute value used by check formulas."""
-        character = character or rm_ensure_player()
-        return rm_core.effective_attribute(character, attribute)
-
     def rm_attribute_summary(character=None):
         character = character or rm_ensure_player()
         return {

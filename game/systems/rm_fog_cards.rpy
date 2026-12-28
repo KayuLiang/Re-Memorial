@@ -14,29 +14,4 @@ init -11 python:
     def ensure_at_least_one_visible(cards):
         return rm_core.ensure_at_least_one_visible(cards, rng=renpy.random)
 
-    def rm_fog_probability(hidden_count):
-        """Return the default fog chance for the next growth or penalty card."""
-        if hidden_count <= 0:
-            return 0.30
-        if hidden_count == 1:
-            return 0.25
-        return 0.20
 
-    def rm_resolve_mock_fog_card(card_kind="reward"):
-        """Skeleton fog resolution for testing later growth-card integrations."""
-        roll = renpy.random.random()
-        if card_kind == "reward":
-            if roll < 0.55:
-                return "reward_normal"
-            if roll < 0.85:
-                return "reward_double"
-            if roll < 0.95:
-                return "reward_null"
-            return "reward_to_penalty"
-        if roll < 0.40:
-            return "penalty_normal"
-        if roll < 0.70:
-            return "penalty_null"
-        if roll < 0.90:
-            return "penalty_to_reward"
-        return "penalty_double"

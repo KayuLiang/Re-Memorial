@@ -1,5 +1,4 @@
-# Flat old-object HUD. Positions are native 2560x1440 pixels.
-# Common edges/centres/baselines, not a forced number of equal columns.
+# Story HUD entry points and shared data. Sticker artwork uses native 2560x1440 pixels.
 define RM_HUD_LEFT = 64
 define RM_HUD_RIGHT = 2496
 define RM_HUD_TOP = 43
@@ -7,8 +6,8 @@ define RM_HUD_METERS_X = 576
 define RM_HUD_TRACK_X = 640
 define RM_HUD_TRACK_WIDTH = 720
 define RM_HUD_ENERGY_WIDTH = 480
-define RM_HUD_NAV_X = 1684
-define RM_HUD_NAV_STEP = 171
+define RM_HUD_NAV_X = 2000
+define RM_HUD_NAV_STEP = 112
 define RM_HUD_SIDE_Y = 363
 define RM_HUD_DIALOGUE_Y = 1067
 define RM_HUD_IVORY = "#f3eee3"
@@ -47,10 +46,10 @@ init python:
         return not (main_menu or opening_active or story_hud_hidden or rm_ui_test_skin_active or renpy.get_screen([
             "character_panel", "inventory_panel", "medicine_panel", "phone_panel",
             "phone_panel_background", "rm_test_console", "rm_hud_details",
-            "attribute_dice_select", "attribute_check_roll_animation",
-            "attribute_check_result", "rm_test_schedule_select", "story_centered_mask",
+            "attribute_check_roll_animation",
+            "attribute_check_result", "story_centered_mask", "story_centered_say",
             "rm_test_pending_die_choice", "rm_test_pending_card_choice", "rm_test_pending_face_choice",
-        ]))
+        ]) or (not rm_check_plan_hud_active and renpy.get_screen("attribute_dice_select")))
 
     def rm_hud_sync_story_time(time_text):
         # Read the timestamp already authored by the story; no invented calendar.
@@ -74,143 +73,83 @@ init python:
     def rm_hud_fraction(value, maximum):
         return max(0.0, min(1.0, float(value) / maximum)) if maximum > 0 else 0.0
 
+    def rm_sticker_flag(slot, suffix=""):
+        # Extend the fabric above the emblem and below the caption independently.
+        art = rm_sticker_art("flag-{}{}".format(slot, suffix), 96, 147)
+        return Composite((96, 192),
+            (0, 0), Transform(Crop((0, 0, 96, 2), art), xysize=(96, 139)),
+            (0, 21), Crop((0, 0, 96, 93), art),
+            (0, 138), Crop((0, 93, 96, 54), art))
+
 screen rm_flat_status():
-    default meter_tip = None
     if rm_hud_visible() and story_hud_status_unlocked:
-        $ status_mood = rm_status_mood_value()
-        $ status_energy = rm_status_energy_points()
-        $ status_energy_max = rm_status_energy_max()
-        $ status_health, status_health_max = rm_status_health()
+        add Solid("#ffe34d") xysize (2560, 128)
+        use rm_sticker_meters
+
+
+screen rm_top_cassette():
+    # Only the cassette crosses the blank left end of the desk header.
+    zorder (231 if rm_check_plan_hud_active else 191)
+    if rm_hud_visible() and story_hud_status_unlocked:
         $ date_text, weekday_text, day_number, round_count, round_index = rm_hud_clock_data()
         use rm_hud_clock(date_text, weekday_text, day_number, round_count, round_index)
-        vbox:
-            id "hud_environment"
-            pos (RM_HUD_LEFT + 27, 280)
-            spacing 6
-            for environment_line in rm_status_environment():
-                frame:
-                    style "rm_status_slip"
-                    padding (1, 1)
-                    frame:
-                        background "#f3eee3"
-                        padding (9, 2)
-                        ysize 34
-                        text environment_line style "rm_status_name" size 25 substitute False
-
-        # Mood is longest; the short energy meter and reserved rings share y205.
-        add "gui/hud_flat/neuron.svg" pos (544, 32)
-        add "gui/hud_flat/mood_track.svg" pos (635, 85)
-        add "gui/hud_flat/needle.svg":
-            pos (RM_HUD_TRACK_X + int(rm_hud_fraction(status_mood + 200, 400) * RM_HUD_TRACK_WIDTH), 101)
-            anchor (.5, .5)
-
-        add "gui/hud_flat/lightning_track.svg" pos (RM_HUD_METERS_X, 171)
-        if status_energy > 0:
-            add Crop((0, 0, 64 + int(rm_hud_fraction(status_energy, status_energy_max) * RM_HUD_ENERGY_WIDTH), 69), "gui/hud_flat/lightning_fill.svg") pos (RM_HUD_METERS_X, 171)
-        add "gui/hud_flat/needle.svg":
-            pos (RM_HUD_TRACK_X + int(rm_hud_fraction(status_energy, status_energy_max) * RM_HUD_ENERGY_WIDTH), 205)
-            anchor (.5, .5)
-
-        add "gui/hud_flat/heart_reserved.svg" pos (1163, 163)
-        add RMHealthRing(rm_hud_fraction(status_health, status_health_max)) pos (1163, 163)
-        add "gui/hud_flat/star_reserved.svg" pos (1280, 163)
-
-        for tip_x, tip_y, tip_width, tip_height, tip_text in ((560, 59, 816, 75, rm_status_mood_tooltip()), (560, 171, 581, 69, rm_status_energy_tooltip()), (1163, 163, 85, 85, rm_status_health_tooltip()), (1280, 163, 85, 85, "魔力：预留，尚未启用。")):
-            button:
-                pos (tip_x, tip_y)
-                xysize (tip_width, tip_height)
-                background None
-                hover_background None
-                padding (0, 0)
-                alt tip_text
-                action SetLocalVariable("meter_tip", tip_text)
-                hovered SetLocalVariable("meter_tip", tip_text)
-                unhovered SetLocalVariable("meter_tip", None)
-        if meter_tip:
-            frame:
-                pos (RM_HUD_METERS_X, 309)
-                xmaximum 800
-                padding (21, 16)
-                background "#292923f2"
-                text meter_tip size 29 color RM_HUD_IVORY:
-                    id "hud_meter_tip"
 
 
 screen rm_hud_clock(date_text, weekday_text, day_number, round_count, round_index):
-    zorder 95
-    $ minutes = current_time_minutes % 1440
-    $ clock_mode = "night" if minutes >= 23 * 60 or minutes < 6 * 60 else "day"
-    $ clock_color = "#cd5047" if clock_mode == "night" else RM_HUD_IVORY
-    $ clock_digits = "{:02d}{:02d}".format(minutes // 60, minutes % 60)
-    fixed:
-        pos (RM_HUD_LEFT, RM_HUD_TOP)
-        xysize (448, 224)
-        add "gui/hud_flat/clock_case.svg"
-        text date_text pos (27, 16) size 32 color clock_color
-        text weekday_text xpos 421 ypos 16 xanchor 1.0 size 32 color clock_color
-        for i, digit_x in enumerate((72, 139, 232, 299)):
-            add "gui/hud_flat/digit_[clock_mode]_[clock_digits[i]].svg" pos (digit_x, 64) xysize (64, 85)
-        add "gui/hud_flat/colon_[clock_mode].svg" pos (205, 64) xysize (19, 85)
-        for hole in range(round_count):
-            $ hole_state = "past" if hole < round_index else ("current" if hole == round_index else "future")
-            add "gui/hud_flat/hole_[hole_state].svg" pos (24 + hole * 25, 177)
-        text "第[day_number]天" xpos 421 ypos 173 xanchor 1.0 size 29 color clock_color
+    use rm_sticker_clock(date_text, weekday_text, day_number, round_count, round_index)
 
 
 screen rm_flat_navigation():
     if rm_hud_visible():
-        # Keep each slot fixed even before its story unlock.
-        fixed:
-            pos (RM_HUD_NAV_X, RM_HUD_TOP)
-            xysize (812, 160)
-            if story_hud_medicine_unlocked:
-                use rm_hud_nav_item(0, "pill", "药盒", Show("medicine_panel"))
-            if "手机" in inventory:
-                use rm_hud_nav_item(1, "device-mobile", "手机", Show("phone_panel"))
-            if story_hud_inventory_unlocked:
-                use rm_hud_nav_item(2, "backpack", "背包", Show("inventory_panel"))
-            if story_hud_character_panel_unlocked:
-                use rm_hud_nav_item(3, "dice-five", "骰组", Show("character_panel", start_tab="dice"))
-                use rm_hud_nav_item(4, "user-square", "人物", Show("character_panel"))
-        if rm_test_flow_active:
-            textbutton "操作台" pos (RM_HUD_NAV_X, 229) style "rm_hud_text_button" action Show("rm_test_console")
+        # Fixed slots unlock from right to left as the story progresses.
+        if "手机" in inventory:
+            use rm_hud_nav_item(0, "device-mobile", "手机", Show("phone_panel"))
+        elif story_hud_status_unlocked:
+            use rm_hud_locked_nav_item(0, "device-mobile")
+        if story_hud_medicine_unlocked:
+            use rm_hud_nav_item(1, "pill", "药盒", Show("medicine_panel"))
+        elif story_hud_status_unlocked:
+            use rm_hud_locked_nav_item(1, "pill")
+        if story_hud_inventory_unlocked:
+            use rm_hud_nav_item(2, "backpack", "背包", Show("inventory_panel"))
+        elif story_hud_status_unlocked:
+            use rm_hud_locked_nav_item(2, "backpack")
+        if story_hud_character_panel_unlocked:
+            use rm_hud_nav_item(3, "dice-five", "骰组", Show("character_panel", start_tab="dice"))
+            use rm_hud_nav_item(4, "user-square", "人物", Show("character_panel"))
+        elif story_hud_status_unlocked:
+            use rm_hud_locked_nav_item(3, "dice-five")
+            use rm_hud_locked_nav_item(4, "user-square")
+        $ selector = renpy.get_screen("rm_test_schedule_select")
+        if rm_test_flow_active and (not selector or selector.scope.get("folded")):
+            textbutton "操作台" pos (1684, 240) style "rm_hud_text_button" action Show("rm_test_console")
 
 
 screen rm_hud_nav_item(slot, icon, caption, target):
-    button:
+    imagebutton:
         id ("hud_nav_" + icon)
-        pos (slot * RM_HUD_NAV_STEP, 0)
-        xysize (128, 160)
-        padding (0, 0)
-        background None
-        hover_background None
+        pos (RM_HUD_NAV_X + slot * RM_HUD_NAV_STEP, 0)
+        xysize (96, 192)
+        idle rm_sticker_flag(slot)
+        hover rm_sticker_flag(slot, "-hover")
         action target
         alt caption
-        fixed:
-            add ("gui/hud_flat/" + icon + "_idle.svg") pos (16, 5)
-            text caption style "rm_hud_white_text" xalign .5 ypos 112
-        hover_foreground Solid("#f3eee318")
+
+
+screen rm_hud_locked_nav_item(slot, icon):
+    # Static artwork: locked slots have no action and cannot receive focus.
+    fixed:
+        id ("hud_locked_" + icon)
+        pos (RM_HUD_NAV_X + slot * RM_HUD_NAV_STEP, 0)
+        xysize (96, 192)
+        add rm_sticker_flag(slot, "-locked")
+        add rm_sticker_art("lock-flag", 123, 76) xcenter 48 ycenter 58
 
 
 screen rm_flat_sides():
     if rm_hud_visible() and story_hud_status_unlocked:
-        if story_hud_quests:
-            vbox:
-                pos (RM_HUD_LEFT, RM_HUD_SIDE_Y)
-                xsize 331
-                spacing 21
-                for kind, heading, limit in (("main", "主线", 1), ("side", "支线", 2)):
-                    $ quests = [q for q in story_hud_quests if q['kind'] == kind]
-                    if quests:
-                        text heading style "rm_hud_white_text" size 40
-                        for quest in quests[:limit]:
-                            textbutton quest['title']:
-                                style "rm_hud_text_button"
-                                xsize 331
-                                text_size 32
-                                action Show("rm_hud_details", title=heading, rows=quests)
-                textbutton "全部任务" style "rm_hud_text_button" action Show("rm_hud_details", title="任务", rows=story_hud_quests)
-        use rm_status_hud
+        use rm_sticker_quests
+        use rm_sticker_status
 
 
 screen rm_hud_details(title, rows):
@@ -228,8 +167,8 @@ screen rm_hud_details(title, rows):
             spacing 32
             hbox:
                 xfill True
-                text title size 48 color RM_HUD_INK
-                textbutton "关闭" xalign 1.0 action Hide("rm_hud_details")
+                text title size 43 color RM_HUD_INK
+                textbutton "关闭" text_size 32 xalign 1.0 action Hide("rm_hud_details")
             viewport:
                 ysize 693
                 xfill True
@@ -239,8 +178,8 @@ screen rm_hud_details(title, rows):
                 vbox:
                     spacing 32
                     for row in rows:
-                        text row.get('title', row.get('label', '')) size 37 color RM_HUD_INK
-                        text row.get('tooltip', row.get('description', '')) size 32 color RM_HUD_INK
+                        text row.get('title', row.get('label', '')) size 32 color RM_HUD_INK
+                        text row.get('tooltip', row.get('description', '')) size 21 color RM_HUD_INK
 
 
 style rm_hud_white_text is gui_text:

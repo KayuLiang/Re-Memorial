@@ -1,6 +1,7 @@
 import copy
 import json
 import math
+import struct
 from pathlib import Path
 import unittest
 
@@ -12,26 +13,48 @@ MODELS = json.loads((Path(__file__).resolve().parents[1] / 'game/gui/dice_obsidi
 class DiceMotionTests(unittest.TestCase):
     def test_camera_starts_at_selection_pose_and_finishes_overhead(self):
         selected = motion.camera(0,selection=True)
-        initial = motion.camera(0)
+        initial = motion.camera(0,pitch_end=68)
         for point in ((0,0,0),(2.5,-1,.7),(-2.5,1,.8)):
             a,b = motion.project(point,selected),motion.project(point,initial)
             self.assertAlmostEqual(a[0],b[0])
-            self.assertAlmostEqual(a[1]+310,b[1]+145)
+            self.assertAlmostEqual(a[1]+40+36+310,b[1]+(1440-690)//2)
+        self.assertEqual(motion.camera(1,pitch_end=68)['center'],(968,350))
         overhead = motion.camera(1)
         self.assertAlmostEqual(overhead['view'][2],1)
         self.assertEqual(motion.project((1,1,0),overhead),motion.project((1,1,1),overhead))
         self.assertEqual(sorted(motion.camera(t/20)['view'][2] for t in range(21)),[motion.camera(t/20)['view'][2] for t in range(21)])
 
     def test_raised_rails_match_table_collision_envelope(self):
-        tray = json.loads((Path(__file__).resolve().parents[1]/'game/gui/dice_obsidian/tabletop.json').read_text())
-        self.assertEqual(set(tray['parts']),{'deck','north','south','west','east'})
+        asset_dir = Path(__file__).resolve().parents[1]/'game/gui/dice_obsidian'
+        tray = json.loads((asset_dir/'simple_table/table.json').read_text())
+        self.assertEqual(set(tray['parts']),{'deck','shell','cap','gold'})
         self.assertEqual(tuple(tray['play_limits']),motion.TABLE_LIMITS)
-        for name,axis,sign in [('north',1,1),('south',1,-1),('west',0,-1),('east',0,1)]:
-            vertices = tray['parts'][name]['vertices']
-            self.assertAlmostEqual(min(sign*v[axis] for v in vertices),motion.TABLE_LIMITS[axis]+tray['die_radius'],places=5)
-            self.assertAlmostEqual(max(v[2] for v in vertices),tray['rail_height'],places=5)
-            self.assertGreater(tray['rail_height'],.1)
-        self.assertAlmostEqual(max(v[2] for v in tray['parts']['deck']['vertices']),0,places=5)
+        for axis in (0,1):
+            self.assertGreaterEqual(tray['wall_inner_planes'][axis]+1e-6,motion.TABLE_LIMITS[axis]+tray['die_radius'])
+        for name,part in tray['parts'].items():
+            data = (asset_dir/part['file']).read_bytes()
+            json_size = struct.unpack_from('<I',data,12)[0]
+            gltf = json.loads(data[20:20+json_size])
+            binary = 28+json_size
+            vertices = []
+            for mesh in gltf['meshes']:
+                for primitive in mesh['primitives']:
+                    accessor = gltf['accessors'][primitive['attributes']['POSITION']]
+                    view = gltf['bufferViews'][accessor['bufferView']]
+                    offset = binary+view.get('byteOffset',0)+accessor.get('byteOffset',0)
+                    vertices.extend(struct.unpack_from('<3f',data,offset+i*view.get('byteStride',12)) for i in range(accessor['count']))
+            for axis in range(3):
+                self.assertAlmostEqual(min(v[axis] for v in vertices),part['minimum'][axis],places=5)
+                self.assertAlmostEqual(max(v[axis] for v in vertices),part['maximum'][axis],places=5)
+            if name == 'deck':
+                self.assertAlmostEqual(max(v[2] for v in vertices),0,places=5)
+            if name in ('cap','gold'):
+                self.assertAlmostEqual(max(v[2] for v in vertices),tray['rail_height'],places=5)
+            # Exported world transforms are baked, so all batches share coordinates.
+            for node in gltf['nodes']:
+                self.assertNotIn('matrix',node)
+                self.assertNotIn('rotation',node)
+                self.assertNotIn('translation',node)
         # The rendered convex dice stay inside these walls at every orientation.
         self.assertLessEqual(max(math.sqrt(motion.dot(v,v)) for m in MODELS.values() for v in m['vertices']),tray['die_radius']+.00001)
 

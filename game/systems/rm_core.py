@@ -1,4 +1,4 @@
-﻿"""Core numeric backend for Re: Memorial.
+"""Core numeric backend for Re: Memorial.
 
 The implementation lives in pure Python so the Ren'Py wrappers can stay thin
 and the formulas can be tested outside the engine.
@@ -8,6 +8,7 @@ from __future__ import division
 
 import math
 import random
+from copy import copy
 
 try:
     from renpy.revertable import RevertableObject, RevertableDict, RevertableList
@@ -17,6 +18,9 @@ except ImportError:
 
 
 ATTRIBUTES = ("con", "str", "dex", "int", "pow")
+ATTRIBUTE_CAP = 100
+INITIAL_ALLOCATION_POINTS = 30
+GROWTH_THRESHOLD = 18
 ALLOCATED_ATTRIBUTES = ("str", "dex", "int")
 TEST_TRAINING_ATTRIBUTES = ("str", "dex")
 TEST_TRAINING_SCHEDULE_ATTRIBUTES = {
@@ -40,8 +44,12 @@ ACTION_WAKE = "wake"
 ACTION_SLEEP = "sleep"
 
 MOOD_STABLE = "stable"
-MOOD_HIGH = "high"
-MOOD_LOW = "low"
+MOOD_HIGH = "mania_i"
+MOOD_LOW = "depression_i"
+MOOD_MANIA_II = "mania_ii"
+MOOD_MANIA_III = "mania_iii"
+MOOD_DEPRESSION_II = "depression_ii"
+MOOD_DEPRESSION_III = "depression_iii"
 DISEASE_NONE = "none"
 DISEASE_MANIA = "mania"
 DISEASE_DEPRESSION = "depression"
@@ -59,8 +67,8 @@ RESULT_SUCCESS = "success"
 RESULT_HARD_SUCCESS = "hard_success"
 RESULT_BIG_SUCCESS = "big_success"
 CHECK_MOOD_DELTAS = {
-    RESULT_BIG_FAILURE: -15, RESULT_FAILURE: -5, RESULT_SUCCESS: 5,
-    RESULT_HARD_SUCCESS: 10, RESULT_BIG_SUCCESS: 15,
+    RESULT_BIG_FAILURE: -15, RESULT_FAILURE: -5, RESULT_SUCCESS: 1,
+    RESULT_HARD_SUCCESS: 2, RESULT_BIG_SUCCESS: 5,
 }
 
 EMOTION_JOY = "joy"
@@ -115,11 +123,13 @@ ATTRIBUTE_LABELS = {
 }
 
 MOOD_LABELS = {
-    MOOD_STABLE: "平稳",
-    MOOD_HIGH: "高涨",
-    MOOD_LOW: "低落",
-    DISEASE_MANIA: "躁狂",
-    DISEASE_DEPRESSION: "抑郁",
+    MOOD_STABLE: "稳定",
+    MOOD_HIGH: "躁狂I",
+    MOOD_LOW: "抑郁I",
+    MOOD_MANIA_II: "躁狂II",
+    MOOD_MANIA_III: "躁狂III",
+    MOOD_DEPRESSION_II: "抑郁II",
+    MOOD_DEPRESSION_III: "抑郁III",
 }
 
 DISEASE_LABELS = {
@@ -176,23 +186,36 @@ class RMDice(RevertableObject):
 
 class RMCharacterState(RevertableObject):
     def __init__(self, formal_attributes, dice_pool, mood=0, disease_state=DISEASE_NONE):
-        self.formal_attributes = RevertableDict(formal_attributes)
+        self.formal_attributes = RevertableDict((name, int(clamp(value, 0, ATTRIBUTE_CAP)))
+                                               for name, value in formal_attributes.items())
         self.health = float(health_max(self))
         self.attribute_values = RevertableDict((name, 0) for name in ATTRIBUTES)
         self.attribute_bonuses = RevertableDict((name, RevertableList()) for name in ATTRIBUTES)
         self.dice_pool = RevertableList(dice_pool)
-        self.mood = int(mood)
+        self.mood = float(clamp(mood, -100, 100))
+        self.mood_worsening_modifier = 0.0
         self.disease_state = disease_state
+        self.disease_stage = 0 if disease_state == DISEASE_NONE else 1
         self.man = 0
         self.dep = 0
         self.disease_turns = 0
+        self.disease_days = 0
+        self.disease_episode = 0
+        self.disease_last_day = 1
+        self.recovery_days_remaining = 0
+        self.recovery_rounds_remaining = 0
+        self.disease_mood_baseline = self.mood
+        self.daily_recovery_count = 0
+        self.recovery_check_snapshots = RevertableList()
+        self.morning_disease_events = RevertableList()
+        self.disease_event_queue = RevertableList()
         self.good_routine = False
         self.good_routine_streak = 0
-        self.late_night_energy_schedule_week_count = 0
-        self.next_day_energy_cap_penalty = 0  # Legacy save field; fatigue now owns this penalty.
         self.test_growth_progress = RevertableDict((name, 0) for name in TEST_TRAINING_ATTRIBUTES)
         self.training_fatigue = RevertableDict((name, 0) for name in TEST_TRAINING_SCHEDULE_ATTRIBUTES)
         self.training_load = 0
+        self.training_compensation = RevertableDict(con=0,str=0,dex=0)
+        self.training_compensation_pending = RevertableDict(con=0,str=0,dex=0)
         self.training_target_day = None
         self.training_target_cache = RevertableDict()
         self.special_training_progress = self.test_growth_progress
@@ -204,6 +227,8 @@ class RMCharacterState(RevertableObject):
         self.attribute_value_gain_counters = RevertableDict((name, 0) for name in ATTRIBUTES)
         self.formal_attribute_gain_counters = RevertableDict((name, 0) for name in ATTRIBUTES)
         self.day = 1
+        self.last_day_settled = 0
+        self.last_morning_settled = 0
         self.weekday = 1
         self.time_slot_index = 0
         self.current_time_slot = None
@@ -226,7 +251,6 @@ class RMCharacterState(RevertableObject):
         self.pending_bipolar_medications = RevertableDict()
         self.medicine_counts = RevertableDict()
         self.medicine_taken_today = RevertableDict()
-        self.psych_medication_days = RevertableList()
         self.drug_dependence = False
         self.drug_dependences = RevertableDict()
         self.psych_medication_days_by_drug = RevertableDict()
@@ -246,6 +270,12 @@ class RMCharacterState(RevertableObject):
         self.current_weather = None
         self.weather_overlays = RevertableList()
         self.home_equipment = RevertableDict()
+        self.home_environment_expiries = RevertableList()
+        self.reading_fatigue = 0
+        self.book_progress = RevertableDict()
+        self.book_nodes_unlocked = RevertableDict()
+        self.reading_information_queue = RevertableList()
+        self.completed_school_sessions = RevertableDict()
         self.current_temperature = None
         self.weather_override = None
         self.environment_diseases = RevertableDict()
@@ -311,6 +341,11 @@ class CheckSpec(object):
         rest=False,
         bonus_die_ids=None,
         additional_check=False,
+        training=False,
+        growth_eligible=None,
+        base_threshold=None,
+        threshold_multiplier=1.0,
+        energy_cost_override=None,
     ):
         self.attribute = attribute
         self.requirement = requirement
@@ -333,9 +368,15 @@ class CheckSpec(object):
         self.rest = bool(rest)
         self.bonus_die_ids = tuple(bonus_die_ids or ())
         self.additional_check = bool(additional_check)
+        self.training = bool(training)
+        self.growth_eligible = (action_type in (ACTION_SCHEDULE, ACTION_FORCED_SCHEDULE)
+                                if growth_eligible is None else bool(growth_eligible))
+        self.base_threshold = base_threshold
+        self.threshold_multiplier = threshold_multiplier
+        self.energy_cost_override = energy_cost_override
 
 
-class CheckResult(object):
+class CheckResult(RevertableObject):
     def __init__(self, **kwargs):
         self.available = kwargs.get("available", True)
         self.reason = kwargs.get("reason", "")
@@ -370,8 +411,8 @@ class ScheduleSpec(object):
 
 def validate_initial_allocation(allocation):
     values = {name: int(allocation.get(name, 0)) for name in ALLOCATED_ATTRIBUTES}
-    if sum(values.values()) != 8:
-        raise ValueError("STR, DEX, and INT must total 8.")
+    if sum(values.values()) != INITIAL_ALLOCATION_POINTS:
+        raise ValueError("STR, DEX, and INT must total 30.")
     if any(values[name] < 1 for name in ALLOCATED_ATTRIBUTES):
         raise ValueError("STR, DEX, and INT must each be at least 1.")
     return values
@@ -397,21 +438,23 @@ def create_initial_dice(allocation, rng=None):
         RMDice("pow_2", "pow", [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]),
     ]
     for attribute in ALLOCATED_ATTRIBUTES:
-        faces = strengthen_faces([1, 2, 3, 4, 5, 6], allocation[attribute] * 2, 6, rng)
+        faces = strengthen_faces([1, 2, 3, 4, 5, 6], (allocation[attribute] - 1) // 3, 6, rng)
         dice.append(RMDice(attribute + "_1", attribute, faces))
     return dice
 
 
 def create_initial_character(allocation=None, rng=None):
-    allocation = validate_initial_allocation(allocation or {"str": 3, "dex": 3, "int": 2})
-    formal = {"con": 6, "pow": 6}
+    if allocation is None:
+        return create_opening_draft_character(rng)
+    allocation = validate_initial_allocation(allocation)
+    formal = {"con": 10, "pow": 10}
     formal.update(allocation)
     return RMCharacterState(formal, create_initial_dice(allocation, rng))
 
 
 def create_opening_draft_character(rng=None):
     allocation = {"str": 1, "dex": 1, "int": 1}
-    formal = {"con": 6, "pow": 6}
+    formal = {"con": 10, "pow": 10}
     formal.update(allocation)
     return RMCharacterState(formal, create_initial_dice(allocation, rng))
 
@@ -422,7 +465,7 @@ def initial_allocation_from_character(character):
 
 def initial_attribute_points_remaining(character):
     allocation = initial_allocation_from_character(character)
-    return 8 - sum(allocation.values())
+    return INITIAL_ALLOCATION_POINTS - sum(allocation.values())
 
 
 def can_reallocate_initial_attribute(character, attribute, delta):
@@ -433,7 +476,7 @@ def can_reallocate_initial_attribute(character, attribute, delta):
     if next_value < 1:
         return False
     next_total = sum(allocation.values()) + delta
-    return 3 <= next_total <= 8
+    return 3 <= next_total <= INITIAL_ALLOCATION_POINTS
 
 
 def reallocate_initial_attributes(character, attribute, delta, rng=None):
@@ -441,7 +484,7 @@ def reallocate_initial_attributes(character, attribute, delta, rng=None):
     if not can_reallocate_initial_attribute(character, attribute, delta):
         return character
     allocation[attribute] += delta
-    formal = {"con": 6, "pow": 6}
+    formal = {"con": 10, "pow": 10}
     formal.update(allocation)
     return RMCharacterState(formal, create_initial_dice(allocation, rng))
 
@@ -455,7 +498,7 @@ def current_attribute(character, attribute):
         modifier -= int(character.digestive_disorder.get("layers", 0))
     if attribute == "str" and getattr(character, "malnutrition", None):
         modifier -= int(character.malnutrition.get("layers", 0))
-    return base + value + bonus + modifier
+    return min(ATTRIBUTE_CAP, base + value + bonus + modifier)
 
 
 def sleep_attribute_modifier(character, attribute):
@@ -479,9 +522,9 @@ def sleep_status_summary(state):
                 else "这七晚均按时睡觉可避免永久体质损失；康复不直接获得健康作息。"), "con", "disease"))
     if getattr(state, "good_routine", False):
         rows.append(_status_row("good_routine", "健康作息", "",
-            "日程类：提供精力充沛与优质睡眠。熬夜后25%抵消新增疲劳和困意且保留，50%抵消并消耗，25%不抵消并消耗。",
+            "行动类：提供精力充沛与优质睡眠。熬夜后25%抵消新增疲劳和涣散且保留，50%抵消并消耗，25%不抵消并消耗。",
             category="schedule"))
-        rows.append(_status_row("energetic", "精力充沛", "", "健康作息提供：精力上限 +25%，向下取整。", category="schedule"))
+        rows.append(_status_row("energetic", "精力充沛", "", "健康作息提供：精力上限 +1，同时增加等值精力。", category="schedule"))
         rows.append(_status_row("quality_sleep", "优质睡眠", "", "健康作息提供：加强睡眠 Mood 恢复。", category="schedule"))
     return rows
 
@@ -498,7 +541,7 @@ def vnext_status_summary(state):
             category="weather"))
     if state.ember is not None:
         rows.append(_status_row("ember", "余烬", "×{}".format(state.ember),
-            "心情类：每日晨间使 Mood 向负向变化；抑郁病态期间锁定。", category="mood"))
+            "心情类：每日晨间使 Mood 向负向变化；抑郁III期间锁定。", category="mood"))
     if state.bipolar_ember is not None:
         rows.append(_status_row("bipolar_ember", "余烬·双相", "×{}".format(state.bipolar_ember),
             "心情类：每日晨间产生随机方向的 Mood 变化。", category="mood"))
@@ -509,7 +552,7 @@ def vnext_status_summary(state):
         layers = emotion_layers(state, emotion)
         if layers:
             rows.append(_status_row("emotion_" + emotion, EMOTION_LABELS[emotion], "×{}".format(layers),
-                "情绪类：在符合条件的下一次普通日程或剧情属性检定中生效。", category="emotion"))
+                "情绪类：在符合条件的下一次普通行动或剧情属性检定中生效。", category="emotion"))
     if state.long_emotions.get("confidence"):
         rows.append(_status_row("confidence", "自信", "", "情绪类：任意检定获得1个奖励骰；连续3次失败解除。", category="emotion"))
     if state.long_emotions.get("doubt"):
@@ -521,7 +564,7 @@ def vnext_status_summary(state):
             "伤病类：全检定1惩罚骰，普通最终值每层−5%。", category="injury"))
     if state.training_load:
         rows.append(_status_row("training_load", "训练负荷", "×{}".format(state.training_load),
-            "日程类：三项训练共享，每日小休清零。", category="schedule"))
+            "行动类：三项训练共享，每日小休清零。", category="schedule"))
     if state.intoxication:
         label = "微醺" if state.intoxication <= 2 else "醉酒"
         layers = state.intoxication if state.intoxication <= 2 else state.intoxication - 2
@@ -563,12 +606,13 @@ def vnext_status_summary(state):
 
 
 def effective_attribute(character, attribute):
-    return min(current_attribute(character, attribute), 20)
+    return clamp(current_attribute(character, attribute), 0, ATTRIBUTE_CAP)
 
 
 def health_max(character):
     """Only formal CON contributes; temporary modifiers never alter HP."""
-    return max(0, int(character.formal_attributes.get("con", 0))) * 5
+    con = int(clamp(character.formal_attributes.get("con", 0), 0, ATTRIBUTE_CAP))
+    return (4200 + 490 * con - con * con) // 300
 
 
 def ensure_health(character):
@@ -612,29 +656,31 @@ def heal_health(character, amount):
 
 def health_tooltip(character):
     ensure_health(character)
-    return "生命值：{:g} / {:g}\n上限＝正式体质×5；夜间小休恢复上限的2.5%。\n生命值归零即死亡。".format(character.health, health_max(character))
+    return "生命值：{:g} / {:g}\n上限按正式体质曲线计算；夜间小休恢复上限的2.5%。\n首次归零触发急救，之后归零死亡。".format(character.health, health_max(character))
+
+
+def sync_energy_cap(state,before_max):
+    maximum=energy_max(state)
+    state.energy=min(maximum,state.energy+max(0,maximum-before_max))
+    return maximum
 
 
 def energy_max(character):
     con_expectation = sum(die.expectation() for die in character.dice_pool if die.attribute == "con")
     cap = int(math.floor(1.5 * con_expectation))
     if getattr(character, "good_routine", False):
-        cap = int(math.floor(cap * 1.25))
+        cap += 1
     cap += int(getattr(character, "next_day_energy_cap_bonus", 0))
     cap -= int(getattr(character, "fatigue_layers", 0))
     return max(0, cap)
 
 
 def mood_state(character):
-    if character.disease_state == DISEASE_MANIA:
-        return DISEASE_MANIA
-    if character.disease_state == DISEASE_DEPRESSION:
-        return DISEASE_DEPRESSION
-    if character.mood > 60:
-        return MOOD_HIGH
-    if character.mood < -60:
-        return MOOD_LOW
-    return MOOD_STABLE
+    if character.disease_state == DISEASE_NONE:
+        return MOOD_STABLE
+    stage = max(1, min(3, getattr(character, 'disease_stage', 1)))
+    states = (MOOD_HIGH, MOOD_MANIA_II, MOOD_MANIA_III) if character.disease_state == DISEASE_MANIA else (MOOD_LOW, MOOD_DEPRESSION_II, MOOD_DEPRESSION_III)
+    return states[stage-1]
 
 
 def mood_label(state):
@@ -691,8 +737,8 @@ def second_stage_status_summary(character):
             rows.append(_status_row(
                 "dice_growth_{}".format(attribute),
                 "{}骰子成长进度".format(label),
-                "{}/6".format(dice_progress),
-                "骰子成长进度：累计 6 点后，在小休结算为 1 次骰子成长奖励。",
+                "{}/18".format(dice_progress),
+                "骰子成长进度：累计 18 点后，在小休结算为 1 次骰子成长奖励。",
                 attribute,
             ))
         reward_pending = int(character.growth_reward_pending.get(attribute, 0))
@@ -728,6 +774,11 @@ def second_stage_status_summary(character):
 def status_summary(character):
     """Return compact status rows shown in the test HUD and character panel."""
     rows = sleep_status_summary(character)
+    hp_ratio = character.health/health_max(character)
+    if 0<hp_ratio<.30:
+        extreme = hp_ratio<.10
+        rows.append(_status_row('extreme_low_health' if extreme else 'low_health', '生命值极低' if extreme else '生命值低', '',
+            '心境恶化修正+{}%；与同类修正加算，按事件起点决定同向放大、反向减弱。'.format(25 if extreme else 15), category='physiological'))
     rows.extend(vnext_status_summary(character))
     for attribute in ATTRIBUTES:
         label = ATTRIBUTE_LABELS.get(attribute, attribute)
@@ -753,30 +804,16 @@ def status_summary(character):
                     "属性加成：临时或来源限定的属性层，会参与当前属性与有效属性计算。来源：{}。".format(source),
                     attribute,
                 ))
-    progress_map = getattr(character, "test_growth_progress", {})
-    for attribute in TEST_TRAINING_ATTRIBUTES:
-        label = ATTRIBUTE_LABELS.get(attribute, attribute)
-        progress = int(progress_map.get(attribute, 0))
-        rows.append(_status_row(
-            "test_growth_{}".format(attribute),
-            "{}训练进度".format(label),
-            "{}/6".format(progress),
-            "{}训练（测试）：大失败+0，失败+1，普通成功+2，困难成功+3，大成功+6；达到6后在休息（测试）结算为属性加成。".format(label),
-            attribute,
-        ))
-    fatigue_map = getattr(character, "training_fatigue", {})
-    for schedule_id, attribute in TEST_TRAINING_SCHEDULE_ATTRIBUTES.items():
-        layers = int(fatigue_map.get(schedule_id, 0))
-        if layers:
-            label = TEST_TRAINING_SCHEDULE_LABELS.get(schedule_id, schedule_id)
-            rows.append(_status_row(
-                "training_fatigue_{}".format(schedule_id),
-                "训练疲劳：{}".format(label),
-                "x{}".format(layers),
-                "训练疲劳：每层使下一次相同日程目标提高 1d4，并使可发生大失败时的大失败点数范围 +1；休息减少一层，睡觉清空。与熬夜疲劳、困意分开计算。",
-                attribute,
-                "schedule",
-            ))
+    for attribute in ('con','str','dex'):
+        progress=character.training_compensation[attribute]
+        pending=character.training_compensation_pending[attribute]
+        if progress or pending:
+            rows.append(_status_row('training_compensation_'+attribute,ATTRIBUTE_LABELS[attribute]+'训练补偿',
+                                    '{}/4，次晨待发{}'.format(progress,pending),'成功但未获主属性加成时累计；每4次次晨发一层。',attribute,'schedule'))
+    if character.reading_fatigue:
+        rows.append(_status_row('reading_fatigue','阅读疲劳',str(character.reading_fatigue),'每层使本次阅读基础Mood额外−5；每日小休清除。',category='schedule'))
+    if home_environment_layers(character):
+        rows.append(_status_row('home_environment','居家环境',str(home_environment_layers(character)),'每层使家中正向Mood加成增加5个百分点；独立7天。',category='schedule'))
     rows.extend(second_stage_status_summary(character))
     return rows
 def character_summary(character):
@@ -785,7 +822,7 @@ def character_summary(character):
     disease = getattr(character, "disease_state", DISEASE_NONE)
     return {
         "mood": {
-            "value": int(getattr(character, "mood", 0)),
+            "value": float(getattr(character, "mood", 0)),
             "state": state,
             "label": mood_label(state),
         },
@@ -793,8 +830,12 @@ def character_summary(character):
             "state": disease,
             "label": disease_label(disease),
             "turns": int(getattr(character, "disease_turns", 0)),
-            "man": int(getattr(character, "man", 0)),
-            "dep": int(getattr(character, "dep", 0)),
+            "man": character.man,
+            "stage": character.disease_stage,
+            "days": character.disease_days,
+            "wait_days": character.recovery_days_remaining,
+            "wait_rounds": character.recovery_rounds_remaining,
+            "dep": character.dep,
         },
         "energy": {
             "current": int(getattr(character, "energy", 0)),
@@ -832,7 +873,7 @@ def mood_tooltip(character):
     summary = character_summary(character)
     mood = summary["mood"]
     disease = summary["disease"]
-    return "Mood：{value}（{label}）；病程：{disease}".format(
+    return "Mood：{value:.1f}（{label}）；病程：{disease}".format(
         value=mood["value"],
         label=mood["label"],
         disease=disease["label"],
@@ -850,14 +891,13 @@ def test_strength_training_requirement(character):
 
 
 def training_requirement_from_attribute_value(attribute_value):
-    """Curved training target: floor(0.055 * x^2 + 0.355 * x + 3.545)."""
-    x = int(attribute_value)
-    return int(math.floor(0.055 * x * x + 0.355 * x + 3.545))
+    a=clamp(attribute_value,0,100)
+    return a/10.0+11.25-210.0/(a+20)
 
 
 def test_training_requirement(character, attribute):
-    """Target for a test training schedule, based on the formal attribute."""
-    return training_requirement_from_attribute_value(character.formal_attributes.get(attribute, 0))
+    a=clamp(character.formal_attributes.get(attribute,0),0,100)
+    return a/10.0+10-137.5/(a+15) if attribute=='con' else training_requirement_from_attribute_value(a)
 
 
 def test_training_schedule_attribute(schedule_id):
@@ -938,8 +978,6 @@ def add_training_fatigue(character, schedule_id, amount=1):
     return character.training_load
 
 
-def reduce_training_fatigue_on_rest(character):
-    return []
 
 
 def clear_training_fatigue_on_sleep(character):
@@ -956,32 +994,20 @@ def test_strength_training_progress_delta(rank):
 
 
 def test_training_progress_delta(rank):
-    if rank == RESULT_BIG_FAILURE:
-        return 0
-    if rank == RESULT_FAILURE:
-        return 1
-    if rank == RESULT_SUCCESS:
-        return 2
-    if rank == RESULT_HARD_SUCCESS:
-        return 3
-    if rank == RESULT_BIG_SUCCESS:
-        return 6
-    return 0
+    return {RESULT_BIG_FAILURE:0,RESULT_FAILURE:3,RESULT_SUCCESS:6,RESULT_HARD_SUCCESS:12,RESULT_BIG_SUCCESS:0}.get(rank,0)
+
+
+def training_bonus_band(value):
+    return int(clamp(math.ceil(value/5.0),1,20))
 
 
 def normalize_strength_training_str(str_value):
-    """Clamp the STR value used by strength-training growth to the design table."""
-    return int(clamp(int(str_value), 1, 20))
+    return clamp(str_value,0,100)
 
 
 def strength_training_bonus_slot_count(str_value):
-    """Return the maximum STR bonus layers available for the current STR segment."""
-    str_value = normalize_strength_training_str(str_value)
-    if str_value <= 6:
-        return 3
-    if str_value <= 12:
-        return 2
-    return 1
+    band=training_bonus_band(str_value)
+    return 3 if band<=6 else 2 if band<=12 else 1
 
 
 def _strength_training_result_level(result_level):
@@ -996,25 +1022,15 @@ def _bonus_probability(value):
     return float(clamp(float(value), 0.0, 1.0))
 
 
-def build_strength_training_bonus_rolls(str_value, result_level):
-    """Build per-layer STR bonus probabilities for the strength-training schedule."""
-    str_value = normalize_strength_training_str(str_value)
-    result_level = _strength_training_result_level(result_level)
-    if result_level in (RESULT_BIG_FAILURE, RESULT_FAILURE):
-        return []
-    if result_level in (RESULT_HARD_SUCCESS, RESULT_BIG_SUCCESS, "critical_success"):
-        return [1.0 for _ in range(strength_training_bonus_slot_count(str_value))]
-    if result_level != RESULT_SUCCESS:
-        return []
-
-    total = STRENGTH_TRAINING_STR_BONUS_TOTAL_CHANCE[str_value]
-    if str_value <= 6:
-        rolls = [1.0, (total - 1.0) / 2.0, (total - 1.0) / 2.0]
-    elif str_value <= 12:
-        rolls = [1.0, total - 1.0]
-    else:
-        rolls = [total]
-    return [chance for chance in [_bonus_probability(item) for item in rolls] if chance > 0.0]
+def build_strength_training_bonus_rolls(str_value,result_level):
+    band=training_bonus_band(str_value)
+    rank=_strength_training_result_level(result_level)
+    if rank in (RESULT_BIG_FAILURE,RESULT_FAILURE): return []
+    if rank in (RESULT_HARD_SUCCESS,RESULT_BIG_SUCCESS,'critical_success'):
+        return [1.0]*strength_training_bonus_slot_count(str_value)
+    total=STRENGTH_TRAINING_STR_BONUS_TOTAL_CHANCE[band]
+    chances=[1,(total-1)/2,(total-1)/2] if band<=6 else [1,total-1] if band<=12 else [total]
+    return [p for p in chances if p>0]
 
 
 def calculate_strength_training_bonus_plan(str_value, result_level):
@@ -1023,7 +1039,7 @@ def calculate_strength_training_bonus_plan(str_value, result_level):
     return {
         "str_value": str_value,
         "result_level": _strength_training_result_level(result_level),
-        "total_chance": STRENGTH_TRAINING_STR_BONUS_TOTAL_CHANCE[str_value],
+        "total_chance": STRENGTH_TRAINING_STR_BONUS_TOTAL_CHANCE[training_bonus_band(str_value)],
         "roll_plan": build_strength_training_bonus_rolls(str_value, result_level),
         "max_layers": strength_training_bonus_slot_count(str_value),
     }
@@ -1079,8 +1095,12 @@ def exercise_existing_bonus_decay(character):
 
 
 def _grant_attribute_bonus_with_source(character, attribute, source):
+    before = len(character.attribute_bonuses[attribute])
     add_attribute_bonus(character, attribute, 1)
-    character.attribute_bonuses[attribute][-1]["source"] = source
+    if len(character.attribute_bonuses[attribute]) > before:
+        character.attribute_bonuses[attribute][-1]["source"] = source
+        return True
+    return False
 
 
 def _jogging_bonus_attributes_for_opportunity(rng=None):
@@ -1121,8 +1141,8 @@ def apply_exercise_jogging_bonus(character, check_result, rng=None):
             grant = _jogging_bonus_attributes_for_opportunity(rng)
             for attribute in grant:
                 for _ in range(training_unit_copies(location, rng, character, "con")):
-                    _grant_attribute_bonus_with_source(character, attribute, "test_jogging")
-                    granted_attributes.append(attribute)
+                    if _grant_attribute_bonus_with_source(character, attribute, "test_jogging"):
+                        granted_attributes.append(attribute)
         rolls.append({"chance": round(chance, 4), "success": success, "granted": list(grant)})
     plan["roll_plan"] = adjusted_plan
     plan["rolls"] = rolls
@@ -1136,24 +1156,18 @@ def apply_test_strength_training_result(character, result, rng=None):
     return apply_test_training_result(character, "str", result, rng)
 
 
-def apply_test_training_result(character, attribute, result, rng=None):
-    """Apply a test training result and accumulate dice reward progress."""
-    ensure_second_stage_state(character)
-    if result is None or not getattr(result, "available", False):
-        return {"progress_delta": 0, "bonus": None}
-    bonus = apply_specialized_training_bonus(character, attribute, result, rng) if result.success else None
-    delta = test_training_progress_delta(result.rank)
-    character.special_training_progress[attribute] += delta
-    character.test_growth_progress[attribute] = character.special_training_progress[attribute]
-    location = getattr(getattr(result, "spec", None), "location", None)
+def apply_test_training_result(character,attribute,result,rng=None):
+    if result is None or not result.available: return dict(progress_delta=0,bonus=None)
+    before=len(character.attribute_bonuses[attribute])
+    bonus=apply_specialized_training_bonus(character,attribute,result,rng) if result.success else None
+    delta=test_training_progress_delta(result.rank)
+    location=getattr(getattr(result,'spec',None),'location',None)
     for _ in range(delta):
-        copies = training_unit_copies(location, rng, character, attribute)
-        add_dice_growth_progress(character, attribute, copies)
-        character.special_training_progress[attribute] += copies - 1
-    character.test_growth_progress[attribute] = character.special_training_progress[attribute]
-    if result.rank == RESULT_BIG_SUCCESS:
-        add_growth_reward_pending(character, attribute, training_unit_copies(location, rng, character, attribute))
-    return {"progress_delta": delta, "bonus": bonus}
+        add_dice_growth_progress(character,attribute,training_unit_copies(location,rng,character,attribute))
+    if result.rank==RESULT_BIG_SUCCESS:
+        add_growth_reward_pending(character,attribute,training_unit_copies(location,rng,character,attribute))
+    record_training_compensation(character,attribute,result.success,len(character.attribute_bonuses[attribute])-before)
+    return dict(progress_delta=delta,bonus=bonus)
 
 
 def apply_test_training_schedule_result(character, schedule_id, result, rng=None):
@@ -1178,6 +1192,7 @@ def apply_test_exercise_schedule_result(character, schedule_id, result, rng=None
     if result is None or not getattr(result, "available", False):
         bonus = None
     else:
+        before=len(character.attribute_bonuses["con"])
         load = training_fatigue_layers(character, schedule_id)
         bonus = apply_exercise_jogging_bonus(character, result, rng) if getattr(result, "success", False) else None
         delta = test_training_progress_delta(result.rank)
@@ -1189,72 +1204,60 @@ def apply_test_exercise_schedule_result(character, schedule_id, result, rng=None
                                       training_unit_copies(getattr(getattr(result, "spec", None), "location", None), rng, character, "con"))
         injury_events = resolve_training_injury(character, result.rank, load, rng)
         add_training_fatigue(character, schedule_id, 1)
+        record_training_compensation(character,'con',result.success,len(character.attribute_bonuses['con'])-before)
     return {"bonus": bonus, "injury_events": injury_events if result is not None and getattr(result, "available", False) else [],
             "fatigue_layers": training_fatigue_layers(character, schedule_id)}
 
 
-def resolve_test_rest(character):
-    """Resolve test-only small-rest rewards without creating formal schedules."""
-    ensure_second_stage_state(character)
-    events = []
-    for attribute in TEST_TRAINING_ATTRIBUTES:
-        progress = int(character.special_training_progress.get(attribute, 0))
-        while progress >= 6:
-            progress -= 6
-            source = "test_strength_training" if attribute == "str" else "test_dex_training"
-            _grant_attribute_bonus_with_source(character, attribute, source)
-            events.append("test_training_bonus:{}".format(attribute))
-            if attribute == "str":
-                events.append("test_strength_bonus:str")
-        character.special_training_progress[attribute] = progress
-        character.test_growth_progress[attribute] = progress
+def record_training_compensation(state,attribute,success,actual_main_layers):
+    if not success or actual_main_layers>0: return
+    progress=state.training_compensation[attribute]+1
+    state.training_compensation[attribute]=progress%4
+    state.training_compensation_pending[attribute]+=progress//4
+
+
+def grant_morning_training_compensation(state):
+    events=[]
+    for attr,count in state.training_compensation_pending.items():
+        if count:
+            add_attribute_bonus(state,attr,count)
+            state.training_compensation_pending[attr]=0
+            events.append('training_compensation:{}:{}'.format(attr,count))
     return events
 
 
-def resolve_test_small_rest(character):
-    """Resolve the test rest schedule and expose second-stage small-rest events."""
-    events = ["small_rest"]
-    events.extend(resolve_test_rest(character))
-    events.extend(process_dice_growth_progress_on_small_rest(character))
-    events.extend(clear_training_fatigue_on_sleep(character))
-    return events
+def resolve_test_day_rest(character,rng=None,location=None,outdoors=False):
+    weather=weather_check_effects(character,CheckSpec('con',0,location=location,outdoors=outdoors,rest=True))
+    if not weather['available']:
+        return dict(available=False,reason=weather['reason'],events=[])
+    dice=usable_dice(character,'con')
+    if not dice: return dict(available=False,reason='no_usable_con_die',events=[])
+    die=_rng(rng).choice(dice)
+    roll=roll_die(die,rng)
+    if character.current_weather in (WEATHER_LIGHT_RAIN,WEATHER_HEAVY_RAIN,WEATHER_STORM):
+        value=roll_single_face(die,rng)
+        roll['rolls'].append(value)
+        roll['value']=max(roll['value'],value)
+        roll['mode']='bonus'
+    before=character.energy
+    cap=energy_max(character)
+    bonus=cap//6
+    factor={MOOD_HIGH:.85,MOOD_MANIA_II:.75,MOOD_MANIA_III:.5}.get(mood_state(character),1)
+    amount=math.floor((roll['value']+bonus)*factor)
+    character.energy=min(cap,before+amount)
+    events=['day_rest','energy_restored:{}'.format(character.energy-before)]
+    if reduce_drowsiness(character,1): events.append('distraction_reduced:1')
+    return dict(available=True,attribute='con',die_id=die.id,roll=roll,rolled_value=roll['value'],
+                cap_bonus=bonus,restored=character.energy-before,energy_before=before,energy_after=character.energy,
+                location=location,outdoors=outdoors,mood_delta_base=rest_environment_mood(character,location,outdoors),events=events)
 
 
-def resolve_test_day_rest(character, rng=None):
-    """Resolve a daytime rest schedule by rolling one random usable CON die."""
-    dice = usable_dice(character, "con")
-    if not dice:
-        return {"available": False, "reason": "no_usable_con_die", "events": ["rest_failed:no_usable_con_die"]}
-    die = _rng(rng).choice(dice)
-    roll = roll_die(die, rng)
-    if character.current_weather in (WEATHER_LIGHT_RAIN, WEATHER_HEAVY_RAIN, WEATHER_STORM):
-        rerolled = roll_single_face(die, rng)
-        roll["rolls"].append(rerolled)
-        roll["value"] = max(roll["value"], rerolled)
-        roll["mode"] = "bonus"
-    before = int(character.energy)
-    rolled_value = int(roll["value"])
-    if mood_state(character) == MOOD_HIGH:
-        rolled_value = int(rolled_value * .75)
-    elif mood_state(character) == DISEASE_MANIA:
-        rolled_value = int(rolled_value * .50)
-    character.energy = min(energy_max(character), before + rolled_value)
-    restored = int(character.energy) - before
-    events = ["day_rest", "energy_restored:{}".format(restored)]
-    if reduce_drowsiness(character, 1):
-        events.append("drowsiness_reduced:1")
-    events.extend(reduce_training_fatigue_on_rest(character))
-    return {
-        "available": True,
-        "attribute": "con",
-        "die_id": die.id,
-        "roll": roll,
-        "rolled_value": rolled_value,
-        "restored": restored,
-        "energy_before": before,
-        "energy_after": int(character.energy),
-        "events": events,
-    }
+def rest_environment_mood(state,location=None,outdoors=False,night=False):
+    if not night and location is None:
+        return 0
+    spec=CheckSpec('con',0,location=location,outdoors=outdoors,rest=True,action_type=ACTION_SLEEP if night else ACTION_INSTANT)
+    delta=weather_check_effects(state,spec)['mood_delta_base']
+    return delta*space_mood_multiplier(location,state=state) if delta>0 else delta
 
 
 def resolve_test_sleep(character, rng=None, bonus_die_ids=None):
@@ -1265,50 +1268,44 @@ def resolve_test_sleep(character, rng=None, bonus_die_ids=None):
 
 
 def _reset_disease_values(character):
-    character.disease_state = DISEASE_NONE
-    character.man = 0
-    character.dep = 0
-    character.disease_turns = 0
+    character.disease_state=DISEASE_NONE
+    character.disease_stage=0
+    character.man=character.dep=0.0
+    character.disease_days=character.disease_turns=0
+    character.recovery_days_remaining=character.recovery_rounds_remaining=0
+    character.recovery_check_snapshots.clear()
 
 
-def test_console_adjust_mood(character, delta):
-    character.mood = int(clamp(character.mood + int(delta), -200, 200))
+def test_console_adjust_mood(character,delta):
+    character.mood=float(clamp(character.mood+delta,-100,100))
+    update_man_dep_after_mood_delta(character,0)
     return character.mood
 
 
-def test_console_set_mood_state(character, state):
-    if state == "high":
-        _reset_disease_values(character)
-        character.mood = 80
-    elif state == "low":
-        _reset_disease_values(character)
-        character.mood = -80
-    elif state == "stable":
-        _reset_disease_values(character)
-        character.mood = 0
-    elif state == "depression":
-        character.disease_state = DISEASE_DEPRESSION
-        character.mood = -80
-        character.dep = 80
-        character.man = 0
-        character.disease_turns = 0
-    elif state == "mania":
-        character.disease_state = DISEASE_MANIA
-        character.mood = 80
-        character.man = 80
-        character.dep = 0
-        character.disease_turns = 0
+def test_console_set_mood_state(character,state):
+    state={'high':MOOD_HIGH,'low':MOOD_LOW,'mania':MOOD_MANIA_II,'depression':MOOD_DEPRESSION_II}.get(state,state)
+    if state not in MOOD_LABELS: raise ValueError('Unknown mood state: '+state)
+    _reset_disease_values(character)
+    if state==MOOD_STABLE:
+        character.mood=0.0
     else:
-        raise ValueError("Unknown test console mood state: {!r}".format(state))
+        character.disease_state=DISEASE_MANIA if state.startswith('mania') else DISEASE_DEPRESSION
+        values=(MOOD_HIGH,MOOD_MANIA_II,MOOD_MANIA_III) if character.disease_state==DISEASE_MANIA else (MOOD_LOW,MOOD_DEPRESSION_II,MOOD_DEPRESSION_III)
+        character.disease_stage=values.index(state)+1
+        character.mood=80.0 if character.disease_state==DISEASE_MANIA else -80.0
+        character.disease_mood_baseline=character.mood
+        character.recovery_days_remaining,character.recovery_rounds_remaining=7,50
     return character.mood
 
 
 def test_console_adjust_formal_attribute(character, attribute, delta):
     ensure_second_stage_state(character)
+    before_max = health_max(character)
     before = int(character.formal_attributes.get(attribute, 0))
-    character.formal_attributes[attribute] = max(0, int(character.formal_attributes.get(attribute, 0)) + int(delta))
+    accepted = min(int(delta), attribute_gain_capacity(character, attribute)) if delta > 0 else int(delta)
+    character.formal_attributes[attribute] = int(clamp(before + accepted, 0, ATTRIBUTE_CAP))
     if attribute == "con":
-        change_health(character, (character.formal_attributes[attribute] - before) * 5)
+        change_health(character, health_max(character) - before_max)
     return character.formal_attributes[attribute]
 
 
@@ -1341,23 +1338,26 @@ def test_console_adjust_attribute_bonus(character, attribute, delta):
 
 
 def mood_check_profile(state):
-    if state == MOOD_LOW:
-        return {"attribute_factor": 0.75, "dice_multiplier": 0.75, "requirement_factor": 1.0, "max_dice_delta": 0, "third_die_discount": 0}
-    if state == DISEASE_DEPRESSION:
-        return {"attribute_factor": 0.9, "dice_multiplier": 0.6, "requirement_factor": 1.0, "max_dice_delta": -1, "third_die_discount": 0}
-    if state == MOOD_HIGH:
-        return {"attribute_factor": 0.5, "dice_multiplier": 1.0, "requirement_factor": 1.15, "max_dice_delta": 0, "third_die_discount": 1}
-    if state == DISEASE_MANIA:
-        return {"attribute_factor": 0.5, "dice_multiplier": 1.0, "requirement_factor": 1.25, "max_dice_delta": 0, "third_die_discount": 1}
-    return {"attribute_factor": 0.5, "dice_multiplier": 1.0, "requirement_factor": 1.0, "max_dice_delta": 0, "third_die_discount": 0}
+    profile = dict(attribute_factor=.5, dice_multiplier=1.0, requirement_factor=1.0,
+                   max_dice_delta=0, third_die_discount=0, min_dice=1, mania_stage=0)
+    depression = {MOOD_LOW: (.55,.85), MOOD_DEPRESSION_II: (.6,.75), MOOD_DEPRESSION_III: (.65,.5)}
+    if state in depression:
+        profile['attribute_factor'], profile['dice_multiplier'] = depression[state]
+        profile['max_dice_delta'] = -1 if state == MOOD_DEPRESSION_III else 0
+    mania = {MOOD_HIGH: 1, MOOD_MANIA_II: 2, MOOD_MANIA_III: 3}
+    if state in mania:
+        stage = mania[state]
+        profile.update(requirement_factor=(1.15,1.25,1.5)[stage-1], third_die_discount=1,
+                       min_dice=2 if stage >= 2 else 1, mania_stage=stage)
+    return profile
 
 
 def adjusted_requirement(base_requirement, profile):
-    return int(math.ceil(base_requirement * profile["requirement_factor"]))
+    return base_requirement * profile['requirement_factor']
 
 
 def attribute_modifier(character, attribute, profile):
-    return int(math.floor(effective_attribute(character, attribute) * profile["attribute_factor"]))
+    return effective_attribute(character, attribute) / 5.0 * profile['attribute_factor']
 
 
 def max_dice_for_check(spec, profile):
@@ -1484,9 +1484,6 @@ def roll_die(die, rng=None, force_mode=None):
     return {"die_id": die.id, "attribute": die.attribute, "faces": faces, "rolls": [value], "value": value, "mode": "normal", "enchantment": die.enchantment}
 
 
-def roll_dice(dice, rng=None, force_mode=None):
-    # Until multi-source placement is configured, one net source affects the first invested die.
-    return [roll_die(die, rng, force_mode if index == 0 else None) for index, die in enumerate(dice)]
 
 
 def dice_min_total(dice):
@@ -1497,22 +1494,79 @@ def dice_max_total(dice):
     return sum(die.maximum() for die in dice)
 
 
-def result_rank(total, requirement, dice_total, dice, big_failure_slack=0):
-    if total >= requirement * 2:
-        if len(dice) >= 2 and dice_total == dice_max_total(dice):
-            return RESULT_BIG_SUCCESS
-        return RESULT_HARD_SUCCESS
-    if total >= requirement:
+def check_thresholds(character, spec, dice, weather=None):
+    profile = mood_check_profile(mood_state(character))
+    fixed = attribute_modifier(character, spec.attribute, profile) + spec.extra_modifier
+    factor = check_final_multiplier(character, spec, len(dice), weather)
+    multiplier = profile['dice_multiplier'] * factor
+    base = spec.base_threshold
+    if base is None:
+        base = profile['requirement_factor'] * (spec.requirement-fixed) / multiplier
+    raw = base * spec.threshold_multiplier
+    limits = dict(raw=raw, normal=math.floor(raw), hard=math.floor(2*raw),
+                  big=math.floor(raw/5), impossible=math.floor(raw/2), fixed=fixed,
+                  multiplier=multiplier, final_multiplier=factor)
+    if profile['mania_stage'] >= 2:
+        limits['mania'] = math.floor(raw/(4 if profile['mania_stage']==2 else 3))
+    return limits
+
+
+def check_score_weights(spec, dice):
+    return [2 if spec.training and d.attribute=='con' else 1 for d in dice]
+
+
+def mania_retry_limit(result):
+    if not result.available or result.rank not in (RESULT_FAILURE, RESULT_BIG_FAILURE):
+        return 0
+    stage = mood_check_profile(result.mood_state)['mania_stage']
+    return 1 if stage == 1 else 2 if stage >= 2 else 0
+
+
+def perform_mania_retry(character, result, rng=None, bonus_die_ids=()):
+    """One optional paid attempt; action outputs are still settled only once."""
+    index = getattr(result, 'retry_count', 0)
+    limit = mania_retry_limit(result)
+    if index >= limit:
+        return None
+    spec = copy(result.spec)
+    spec.additional_check = True
+    spec.base_threshold = result.raw_threshold
+    spec.threshold_multiplier = 1.25 if limit == 1 else (1.35,1.50)[index]
+    spec.energy_cost_override = int(math.ceil(result.energy_cost*.5))
+    spec.bonus_die_ids = tuple(bonus_die_ids)
+    attempt = perform_check(character, spec, rng)
+    if not attempt.available:
+        return attempt
+    result.original_rank = getattr(result, 'original_rank', result.rank)
+    result.retry_count = index+1
+    if attempt.rank == RESULT_BIG_FAILURE:
+        apply_big_failure_degradation(character, attempt)
+    if attempt.success:
+        result.rank = RESULT_FAILURE if result.rank == RESULT_BIG_FAILURE else RESULT_SUCCESS
+        result.success = result.rank == RESULT_SUCCESS
+    result.retry_attempts = getattr(result, 'retry_attempts', ()) + (attempt,)
+    return attempt
+
+
+def min_dice_for_check(spec, profile):
+    return max(spec.min_dice, profile['min_dice'])
+
+
+def result_rank(total, requirement, dice_total, dice, big_failure_slack=0, thresholds=None, weights=None):
+    limits = thresholds or dict(normal=math.floor(requirement), hard=math.floor(2*requirement),
+                                big=math.floor(requirement/5), impossible=math.floor(requirement/2))
+    weights = weights or [1]*len(dice)
+    maximum = sum(w*d.maximum() for w,d in zip(weights,dice))
+    if total >= limits['hard']:
+        return RESULT_BIG_SUCCESS if len(dice)>=2 and dice_total == dice_max_total(dice) else RESULT_HARD_SUCCESS
+    if total >= limits['normal']:
         return RESULT_SUCCESS
-    if len(dice) >= 2 and dice_total <= dice_min_total(dice) + int(big_failure_slack):
+    all_min = len(dice)>=2 and all(d.minimum()<d.maximum() for d in dice) and dice_total == dice_min_total(dice)
+    if total < limits['big'] or maximum < limits['impossible'] or all_min or total < limits.get('mania',0):
         return RESULT_BIG_FAILURE
     return RESULT_FAILURE
 
 
-def apply_mania_big_failure(rank, total, requirement, state):
-    if state == DISEASE_MANIA and total < requirement / 3.0:
-        return RESULT_BIG_FAILURE
-    return rank
 
 
 def unavailable_result(spec, reason):
@@ -1520,24 +1574,34 @@ def unavailable_result(spec, reason):
 
 
 def forced_energy_failure(character, spec, dice, cost, state, profile):
-    requirement = adjusted_requirement(spec.requirement, profile)
-    modifier = attribute_modifier(character, spec.attribute, profile)
-    return CheckResult(
+    limits = check_thresholds(character, spec, dice)
+    character.energy = 0
+    result = CheckResult(
         available=True,
         reason="forced_energy_shortage",
         attribute=spec.attribute,
-        requirement=requirement,
+        requirement=limits['normal'],
         base_requirement=spec.requirement,
         mood_state=state,
-        attribute_modifier=modifier,
+        attribute_modifier=limits['fixed'],
         dice_multiplier=profile["dice_multiplier"],
-        extra_modifier=spec.extra_modifier + drowsiness_check_modifier(character, spec.attribute),
-        total=modifier + spec.extra_modifier + drowsiness_check_modifier(character, spec.attribute),
+        extra_modifier=spec.extra_modifier,
+        total=0,
         rank=RESULT_FAILURE,
         success=False,
         energy_cost=cost,
         dice_ids=[die.id for die in dice],
+        dice_count=len(dice),
     )
+    result.spec = spec
+    result.thresholds = limits
+    result.raw_threshold = limits['raw']
+    result.hard_requirement = limits['hard']
+    result.score_weights = tuple(check_score_weights(spec, dice))
+    result.final_multiplier = limits['final_multiplier']
+    result.space_mood_factor = space_mood_multiplier(spec.location, spec.social, character)
+    result.weather_mood_delta_base = int(weather_check_effects(character, spec)['mood_delta_base'])
+    return result
 
 
 def check_final_multiplier(character, spec, dice_count, weather=None):
@@ -1588,6 +1652,8 @@ def perform_check(character, spec, rng=None):
     dice = selected_dice(character, spec, max_dice_for_check(spec, profile), rng)
     if not dice:
         return unavailable_result(spec, "no_usable_dice")
+    if len(dice) < min_dice_for_check(spec, profile):
+        return unavailable_result(spec, 'not_enough_dice')
     missing_attribute = missing_required_dice_attribute(dice, getattr(spec, "required_dice_attributes", ()))
     if missing_attribute:
         return unavailable_result(spec, "missing_required_die:{}".format(missing_attribute))
@@ -1595,7 +1661,9 @@ def perform_check(character, spec, rng=None):
     if not weather["available"]:
         return unavailable_result(spec, weather.get("reason", "weather_blocked"))
     cost = total_energy_cost(dice, spec, profile)
-    if cost > 0:
+    if spec.energy_cost_override is not None:
+        cost = spec.energy_cost_override
+    if cost > 0 and spec.energy_cost_override is None:
         cost = max(1, cost - time_habit_energy_discount(character, spec))
     if cost > character.energy and spec.forced:
         return forced_energy_failure(character, spec, dice, cost, state, profile)
@@ -1620,15 +1688,16 @@ def perform_check(character, spec, rng=None):
         rolls[die_index]["rolls"].append(rerolled)
         rolls[die_index]["mode"] = "bonus" if net_advantage > 0 else "penalty"
     dice_total = sum(item["value"] for item in rolls)
-    requirement = adjusted_requirement(spec.requirement, profile)
-    modifier = attribute_modifier(character, spec.attribute, profile)
-    extra = spec.extra_modifier + drowsiness_check_modifier(character, spec.attribute)
-    total = modifier + dice_total * profile["dice_multiplier"] + extra
-    final_multiplier = check_final_multiplier(character, spec, len(dice), weather)
+    limits = check_thresholds(character, spec, dice, weather)
+    weights = check_score_weights(spec, dice)
+    score = sum(w*roll['value'] for w,roll in zip(weights,rolls))
+    requirement = limits['normal']
+    modifier = limits['fixed']
+    extra = spec.extra_modifier
+    total = score
+    final_multiplier = limits['final_multiplier']
     participating = check_generates_emotion(spec)
-    total *= final_multiplier
-    rank = result_rank(total, requirement, dice_total, dice, getattr(spec, "big_failure_slack", 0))
-    rank = apply_mania_big_failure(rank, total, requirement, state)
+    rank = result_rank(score, limits['raw'], dice_total, dice, thresholds=limits, weights=weights)
     character.energy = max(0, character.energy - cost)
     result = CheckResult(
         available=True,
@@ -1648,10 +1717,15 @@ def perform_check(character, spec, rng=None):
         dice_results=rolls,
         dice_count=len(dice),
     )
+    result.thresholds = limits
+    result.raw_threshold = limits['raw']
+    result.hard_requirement = limits['hard']
+    result.score_weights = tuple(weights)
     result.advantage_count = advantage_count
     result.disadvantage_count = disadvantage_count
     result.final_multiplier = final_multiplier
     result.spec = spec
+    result.space_mood_factor = space_mood_multiplier(spec.location,spec.social,character)
     result.weather_mood_delta_base = int(weather["mood_delta_base"])
     if participating:
         if emotion_layers(character, EMOTION_JOY):
@@ -1674,47 +1748,35 @@ def pow_effective(character):
 
 
 def pow_k(character):
-    d = pow_effective(character) - 6
-    return 1 + 2.92e-2 * d - 6.94e-4 * (d ** 2)
+    q = min(pow_effective(character), 95)
+    return .76 + .0095*q - .00005*q*q
 
 
 def mood_delta_ratio(current_mood, base_delta, k_pow):
-    if base_delta == 0:
+    if not current_mood or not base_delta:
         return 1.0
-    positive = base_delta > 0
-    mood = current_mood
-    if positive:
-        if mood < 30:
-            return k_pow
-        if mood < 45:
-            return 1 + (k_pow - 1) * (45 - mood) / 15.0
-        if mood < 60:
-            return 1 - (1 - 1 / k_pow) * (mood - 45) / 15.0
-        return 1 / k_pow
-    if mood < 30:
-        return 1 / k_pow
-    if mood < 45:
-        return 1 - (1 - 1 / k_pow) * (45 - mood) / 15.0
-    if mood < 60:
-        return 1 + (k_pow - 1) * (mood - 45) / 15.0
-    return k_pow
+    strength = min(abs(current_mood)/30.0, 1.0)
+    return 1+(k_pow-1)*strength if current_mood*base_delta<0 else 1+(1/k_pow-1)*strength
 
 
 def adjusted_mood_delta(character, base_delta):
-    if base_delta == 0:
-        return 0
-    raw = abs(base_delta * mood_delta_ratio(character.mood, base_delta, pow_k(character)))
-    value = max(1, int(math.floor(raw)))
-    return value if base_delta > 0 else -value
+    k = mood_worsening_modifier(character)
+    direction = 1 if character.mood*base_delta>0 else -1 if character.mood*base_delta<0 else 0
+    return base_delta * (1+direction*k) * mood_delta_ratio(character.mood, base_delta, pow_k(character))
+
+
+def mood_worsening_modifier(character):
+    ratio = character.health / health_max(character)
+    health_modifier = .25 if 0<ratio<.10 else .15 if .10<=ratio<.30 else 0
+    return getattr(character, 'mood_worsening_modifier', 0.0) + health_modifier
 
 
 def disease_enter_base_probability(abs_mood):
     x = abs_mood
-    if x <= 60:
-        return 0.0
-    if x <= 120:
-        return 6.37e-6 * ((x - 60) ** 2)
-    return 2.29e-2 + 7.65e-4 * (x - 120) + 5.87e-5 * ((x - 120) ** 2)
+    if x < 60: return 0.0
+    if x >= 100: return 1.0
+    if x <= 90: return .007300831979014655 + .00003662617581364744*(x-60)**2
+    return .04026439021129735 + .0021975705488188465*(x-90) + .009377599043005141*(x-90)**2
 
 
 def disease_enter_probability(character):
@@ -1722,133 +1784,230 @@ def disease_enter_probability(character):
     return 1 - ((1 - base) ** (1 / pow_k(character)))
 
 
-def stable_base_probability(abs_mood):
-    x = abs_mood
-    if x > 120:
-        return 0.0
-    if x > 80:
-        return 7.30e-3 + 1.56e-2 * (((120 - x) / 40.0) ** 2)
-    if x > 60:
-        return 2.29e-2 + 7.13e-2 * (((80 - x) / 20.0) ** 2)
-    if x > 40:
-        return 9.43e-2 + 1.86e-1 * (((60 - x) / 20.0) ** 2)
-    return 2.80e-1
+def stable_base_probability(directional_mood):
+    r = directional_mood
+    if abs(r) >= 60: return 0.0
+    if r < 0: return .04026439021129735
+    return .04026439021129735 - .0006049300877081073*r + .0000009256241750565941*r*r
 
 
-def stable_probability(character):
-    base = stable_base_probability(abs(character.mood))
-    return 1 - ((1 - base) ** pow_k(character))
+def stable_probability(character, mood=None):
+    mood = character.mood if mood is None else mood
+    direction = 1 if character.disease_state == DISEASE_MANIA else -1
+    base = stable_base_probability(direction*mood)
+    return 1-(1-base)**pow_k(character)
 
 
-def switch_base_probability(turns):
-    return 9.69e-3 * ((max(0, turns) / 210.0) ** 1.96)
+def switch_base_probability(days):
+    t = max(0,days)
+    if t >= 21: return 1.0
+    if t <= 14: return .00008518250387322203*t*t + .0004466984698895393*t
+    v = t-14
+    return .02294954933760507 + .002831808578339756*v + .019535261032939115*v*v
 
 
 def switch_probability(character):
-    base = switch_base_probability(character.disease_turns)
-    return 1 - ((1 - base) ** (1 / pow_k(character)))
+    base = switch_base_probability(character.disease_days)
+    return 1-(1-base)**(1/pow_k(character))
 
 
 def try_enter_disease(character, rng=None):
-    rng = _rng(rng)
-    if character.disease_state != DISEASE_NONE or abs(character.mood) <= 60:
-        return None
-    if rng.random() >= disease_enter_probability(character):
-        return None
-    if character.mood > 0:
-        character.disease_state = DISEASE_MANIA
-        character.man = abs(character.mood)
-        character.dep = 0
-        character.disease_turns = 0
-        if getattr(character, "bipolar_ember", None) is not None:
-            character.bipolar_ember = 180
-        return "enter_mania"
-    character.disease_state = DISEASE_DEPRESSION
-    character.dep = abs(character.mood)
-    character.man = 0
-    character.disease_turns = 0
-    if getattr(character, "bipolar_ember", None) is not None:
-        character.bipolar_ember = 180
-    elif hasattr(character, "ember"):
-        character.ember = 180
-    return "enter_depression"
+    return apply_disease_entry(character) if roll_enter_disease(character,rng) else None
 
 
 def try_return_stable(character, rng=None):
-    rng = _rng(rng)
-    if character.disease_state == DISEASE_NONE:
-        return None
-    if rng.random() >= stable_probability(character):
-        return None
-    character.disease_state = DISEASE_NONE
-    character.disease_turns = 0
-    return "return_stable"
+    return apply_stable_return(character) if roll_stabilize(character,rng) else None
 
 
 def try_switch_disease(character, rng=None):
-    rng = _rng(rng)
-    if character.disease_state == DISEASE_NONE:
-        return None
-    character.disease_turns += 1
-    if rng.random() >= switch_probability(character):
-        return None
-    old_value = character.man if character.disease_state == DISEASE_MANIA else character.dep
-    new_intensity = old_value * 0.6 + abs(character.mood)
-    if character.disease_state == DISEASE_MANIA:
-        character.disease_state = DISEASE_DEPRESSION
-        character.mood = int(clamp(-new_intensity, -200, 200))
-        character.dep = abs(character.mood)
-        character.man = 0
-        event = "switch_to_depression"
-    else:
-        character.disease_state = DISEASE_MANIA
-        character.mood = int(clamp(new_intensity, -200, 200))
-        character.man = abs(character.mood)
-        character.dep = 0
-        event = "switch_to_mania"
-    character.disease_turns = 0
-    return event
+    return apply_disease_switch(character) if roll_switch_disease(character,rng) else None
 
 
-def end_action_round(character, mood_delta_base=0, rng=None, exact_mood_delta=False, check=None):
-    events = []
+def settle_action_round(state,mood_delta_base=0,rng=None,exact_mood_delta=False,check=None,outdoors=False):
+    if check is not None and not check.available:
+        return RevertableDict(available=False,mood_delta=0,mood=state.mood,events=RevertableList())
+    if check is not None and getattr(check,'action_settlement',None) is not None:
+        return check.action_settlement
+    events=[]
+    spec=getattr(check,'spec',None) if check is not None and check.available else None
     if check is not None and check.available:
-        mood_delta_base += CHECK_MOOD_DELTAS[check.rank]
-        apply_big_failure_degradation(character, check)
-        spec = getattr(check, "spec", None)
-        if spec is not None:
-            mood_delta_base += int(getattr(check, "weather_mood_delta_base", 0))
-            events.extend(settle_check_emotions(character, spec, check, rng))
-            if spec.outdoors:
-                events.extend(process_environment_exposure(character, rng))
-            events.extend(record_time_habit_action(character, spec.schedule_category))
-            if mood_delta_base > 0:
-                mood_delta_base *= space_mood_multiplier(spec.location, spec.social)
+        mood_delta_base += CHECK_MOOD_DELTAS[check.rank] + getattr(check,'weather_mood_delta_base',0)
+        apply_big_failure_degradation(state,check)
+    if spec is not None:
+        mood_delta_base += getattr(spec,'schedule_mood',0)
+        if getattr(spec,'activity',None)=='television':
+            mood_delta_base += {RESULT_BIG_FAILURE:0,RESULT_FAILURE:0,RESULT_SUCCESS:5,RESULT_HARD_SUCCESS:10,RESULT_BIG_SUCCESS:15}[check.rank]
+    if spec is not None and mood_delta_base>0:
+        mood_delta_base *= getattr(check,'space_mood_factor',space_mood_multiplier(spec.location,spec.social,state))
+    before=state.mood
     if exact_mood_delta and check is None:
-        delta = int(mood_delta_base)
-        character.mood = int(clamp(character.mood + delta, -200, 200))
+        state.mood=float(clamp(state.mood+mood_delta_base,-100,100))
+        update_man_dep_after_mood_delta(state,mood_delta_base)
     else:
-        delta = apply_mood_delta(character, mood_delta_base)
-    if check is not None and check.available and getattr(getattr(check, "spec", None), "sport", False) and check.success:
-        apply_exercise_mood_return(character, check.rank)
-    if character.disease_state == DISEASE_NONE:
-        event = try_enter_disease(character, rng)
-        if event:
-            events.append(event)
-    else:
-        event = try_return_stable(character, rng)
-        if event:
-            events.append(event)
+        apply_mood_delta(state,mood_delta_base)
+    if spec is not None:
+        if spec.sport and check.success: apply_exercise_mood_return(state,check.rank)
+        events.extend(settle_check_emotions(state,spec,check,rng))
+    if outdoors or spec is not None and spec.outdoors:
+        events.extend(process_environment_exposure(state,rng))
+    if spec is not None:
+        events.extend(record_time_habit_action(state,spec.schedule_category))
+        if spec.training:
+            schedule_id=next(key for key,attr in TEST_TRAINING_SCHEDULE_ATTRIBUTES.items() if attr==check.attribute)
+            applied=(apply_test_exercise_schedule_result(state,schedule_id,check,rng) if check.attribute=='con'
+                     else apply_test_training_schedule_result(state,schedule_id,check,rng))
+            check.schedule_output=RevertableDict(applied)
+            events.extend(applied.get('injury_events',()))
         else:
-            event = try_switch_disease(character, rng)
-            if event:
-                events.append(event)
-    return {
-        "mood_delta": delta,
-        "mood": character.mood,
-        "disease_state": character.disease_state,
-        "events": events,
-    }
+            activity=getattr(spec,'activity',None)
+            if activity:
+                check.schedule_output=RevertableDict(settle_activity_output(state,check,rng))
+            if spec.growth_eligible:
+                award_action_growth(state,check,rng=rng)
+    events.extend(process_disease_end_turn_checks(state,rng))
+    event=maybe_trigger_disease_random_event(state,rng)
+    if event: events.append(event)
+    outcome=RevertableDict(mood_delta=state.mood-before,mood=state.mood,disease_state=state.disease_state,
+                          disease_stage=state.disease_stage,events=RevertableList(events))
+    if check is not None: check.action_settlement=outcome
+    return outcome
+
+
+def award_action_growth(state,result,multiplier=1,rng=None):
+    spec = getattr(result, 'spec', None)
+    location = getattr(spec, 'location', None)
+    tag = 'study' if getattr(spec, 'schedule_category', None) == 'study' else 'social' if getattr(spec, 'social', False) else 'growth'
+    factor = space_reward_multiplier(location, tag, state=state)
+    def copies():
+        if factor<1: return int(not roll_probability(1-factor,rng))
+        return math.floor(factor) + int(roll_probability(factor % 1, rng)) if factor % 1 else int(factor)
+    if result.rank==RESULT_BIG_SUCCESS:
+        add_growth_reward_pending(state,result.attribute,copies())
+    else:
+        amount={RESULT_BIG_FAILURE:0,RESULT_FAILURE:1,RESULT_SUCCESS:2,RESULT_HARD_SUCCESS:4}[result.rank]*multiplier
+        add_dice_growth_progress(state,result.attribute,sum(copies() for _ in range(amount)))
+
+
+def end_action_round(character, mood_delta_base=0, rng=None, exact_mood_delta=False, check=None, outdoors=False):
+    return settle_action_round(character,mood_delta_base,rng,exact_mood_delta,check,outdoors)
+
+
+def settle_instant_check(state, result, rng=None):
+    """Story results settle once, without advancing time or awarding schedule growth."""
+    if not result.available:
+        return RevertableDict(available=False, events=RevertableList())
+    if getattr(result, 'action_settlement', None) is not None:
+        return result.action_settlement
+    before = state.mood
+    apply_mood_delta(state, CHECK_MOOD_DELTAS[result.rank])
+    apply_big_failure_degradation(state, result)
+    events = settle_check_emotions(state, result.spec, result, rng)
+    result.action_settlement = RevertableDict(mood_delta=state.mood-before, events=RevertableList(events))
+    return result.action_settlement
+
+
+def pass_check_requirement(attribute_value):
+    a=clamp(attribute_value,0,100)
+    return a/10.0+8.5-97.5/(a+20)
+
+
+def reading_requirement(attribute_value):
+    a=clamp(attribute_value,0,100)
+    return a/10.0+9.75-210.0/(a+20)
+
+
+def home_environment_layers(state):
+    return min(2,sum(expiry>state.day for expiry in state.home_environment_expiries))
+
+
+def grant_home_environment(state,layers):
+    active=RevertableList(x for x in state.home_environment_expiries if x>state.day)
+    for _ in range(layers):
+        if len(active)<2: active.append(state.day+7)
+        else: active[min(range(len(active)),key=lambda i:active[i])]=state.day+7
+    state.home_environment_expiries=active
+    return len(active)
+
+
+def make_activity_spec(state,activity,dice_ids=(),material=None,location='home',bonus_die_ids=()):
+    if activity not in ('reading','television','housework'): raise ValueError('Unknown activity')
+    if activity=='reading' and (material is None or not material.get('id')):
+        raise ValueError('Reading requires a configured material id')
+    if activity=='reading' and material.get('kind') not in ('small','short','long','deep','review'):
+        raise ValueError('Reading requires a configured material kind')
+    attribute='dex' if activity=='housework' else 'int'
+    modifier=(material or {}).get('target_modifier',0)
+    target=reading_requirement(state.formal_attributes[attribute])+modifier
+    spec=CheckSpec(attribute,target,dice_ids,location=location,schedule_category='study' if activity=='reading' else activity,
+                   bonus_die_ids=bonus_die_ids,is_late_night=state.current_time_slot in TIME_SLOTS[6:])
+    spec.activity=activity
+    spec.material=material
+    spec.schedule_mood=((material or {}).get('mood_base',-5)-5*state.reading_fatigue if activity=='reading'
+                        else -5 if activity=='housework' else 0)
+    return spec
+
+
+def reading_int_chances(value):
+    totals=(150,145,140,135,130,125,120,115,110,105,95,90,85,80,75,70,65,60,55,50)
+    total=totals[training_bonus_band(value)-1]
+    return [1.0,(total-100)/100.0] if total>100 else [total/100.0]
+
+
+def apply_reading_int_bonus(state,result,rng=None):
+    if not result.success: return 0
+    chances=reading_int_chances(current_attribute(state,'int'))
+    chances+=list((result.spec.material or {}).get('extra_int_chances',()))
+    granted=0
+    for base in chances:
+        chance=base*((2/3.0)**_count_attribute_bonuses(state,'int') if result.rank==RESULT_SUCCESS else 1)
+        if roll_probability(chance,rng):
+            factor=space_reward_multiplier(result.spec.location,'study')
+            copies=int(factor)+int(roll_probability(factor-int(factor),rng))
+            for _ in range(copies):
+                granted+=int(_grant_attribute_bonus_with_source(state,'int','reading'))
+    return granted
+
+
+def apply_reading_progress(state,material,rank):
+    book=material['id']
+    amount={RESULT_BIG_FAILURE:0,RESULT_FAILURE:1,RESULT_SUCCESS:2,RESULT_HARD_SUCCESS:4,RESULT_BIG_SUCCESS:6}[rank]
+    before=state.book_progress.get(book,0)
+    step,count={'small':(2,1),'short':(3,2),'long':(3,4),'deep':(4,6),'review':(None,None)}[material['kind']]
+    after=before+amount if step is None else min(step*count,before+amount)
+    state.book_progress[book]=after
+    nodes=[]
+    if step is not None:
+        unlocked=state.book_nodes_unlocked.get(book,0)
+        for index in range(unlocked,after//step):
+            entry=RevertableDict(book_id=book,node=index+1)
+            texts=material.get('node_texts',())
+            entry['text']=texts[index] if index<len(texts) else None
+            state.reading_information_queue.append(entry)
+            nodes.append(entry)
+        state.book_nodes_unlocked[book]=after//step
+    return dict(before=before,after=after,progress_gain=after-before,nodes=nodes,completed=step is not None and after==step*count)
+
+
+def settle_activity_output(state,result,rng=None):
+    spec=result.spec
+    if spec.activity=='reading':
+        output=apply_reading_progress(state,spec.material,result.rank)
+        output['int_layers']=apply_reading_int_bonus(state,result,rng)
+        state.reading_fatigue+=1
+        return output
+    if spec.activity=='housework':
+        layers=2 if result.rank in (RESULT_HARD_SUCCESS,RESULT_BIG_SUCCESS) else 1 if result.success else 0
+        if layers: grant_home_environment(state,layers)
+        return dict(home_layers=home_environment_layers(state),granted=layers)
+    return dict(content_id=(spec.material or {}).get('id','default_television'),show_content=True)
+
+
+def complete_school_session(state,session_id,on_time=True):
+    key=(state.day,session_id)
+    if key in state.completed_school_sessions: return dict(granted=0,already_completed=True)
+    state.completed_school_sessions[key]=True
+    if on_time: add_formal_attribute(state,'int',1)
+    return dict(granted=int(on_time),already_completed=False)
 
 
 def mock_schedule_specs():
@@ -1878,8 +2037,8 @@ NEXT_TIME_SLOT = {
 }
 STATUS_CATEGORIES = {"weather": "天气类", "mood": "心情类", "emotion": "情绪类",
                      "physiological": "生理类", "medication": "药物类",
-                     "injury": "伤病类", "disease": "疾病类", "schedule": "日程类"}
-WAKE_REQUIREMENT = 15  # POW 6, stable mood, both starting dice: 72.5%; no extra modifier.
+                     "injury": "伤病类", "disease": "疾病类", "schedule": "行动类"}
+WAKE_REQUIREMENT = 13  # POW 10, stable mood: both starting dice pass at 72.5%.
 SLEEP_QUALITY_POOR = "poor"
 SLEEP_QUALITY_GOOD = "good"
 SLEEP_QUALITY_EXCELLENT = "excellent"
@@ -1975,8 +2134,14 @@ DEGRADATION_PENALTY_TYPES = (
     "add_sluggish_enchant",
     "downgrade_die_type",
     "decrease_random_face",
+    "decrease_random_face_chosen_die",
     "decrease_chosen_face",
 )
+DEGRADATION_PENALTY_WEIGHTS = dict(seal_die=10, shackle_die=10, add_heavy_enchant=10,
+    add_sluggish_enchant=10, downgrade_die_type=10, decrease_random_face=20,
+    decrease_random_face_chosen_die=30, decrease_chosen_face=20)
+DECREASE_FACE_AMOUNT_WEIGHTS = {'decrease_random_face': {1:15, 2:5},
+    'decrease_random_face_chosen_die': {1:15, 2:15}, 'decrease_chosen_face': {1:5, 2:15}}
 
 CARD_TYPE_LABELS = {
     "add_new_die": "新增骰子",
@@ -1998,6 +2163,7 @@ CARD_TYPE_LABELS = {
     "add_sluggish_enchant": "添加迟滞",
     "downgrade_die_type": "降低骰型",
     "decrease_random_face": "降低随机面值",
+    "decrease_random_face_chosen_die": "指定骰子降低随机面值",
     "decrease_chosen_face": "降低指定面值",
 }
 
@@ -2029,9 +2195,18 @@ def ensure_second_stage_state(character):
         if not isinstance(die.faces, RevertableList):
             die.faces = RevertableList(die.faces)
     defaults = {
+        "disease_stage": 0,
+        "disease_days": 0,
+        "disease_episode": 0,
+        "disease_last_day": character.day,
+        "recovery_days_remaining": 0,
+        "recovery_rounds_remaining": 0,
+        "disease_mood_baseline": character.mood,
+        "daily_recovery_count": 0,
         "good_routine_streak": 0,
-        "late_night_energy_schedule_week_count": 0,
         "day": 1,
+        "last_day_settled": 0,
+        "last_morning_settled": 0,
         "weekday": 1,
         "time_slot_index": 0,
         "current_time_slot": None,
@@ -2061,6 +2236,7 @@ def ensure_second_stage_state(character):
         "intoxication": 0,
         "coffee_count_today": 0,
         "daytime_sleep_pending": None,
+        "reading_fatigue": 0,
         "training_load": None,
         "training_target_day": None,
         "current_pain": None,
@@ -2117,7 +2293,12 @@ def ensure_second_stage_state(character):
         "drug_free_days": {},
         "withdrawal_ember_multipliers": {},
         "home_equipment": {},
+        "book_progress": {},
+        "book_nodes_unlocked": {},
+        "completed_school_sessions": {},
         "training_target_cache": {},
+        "training_compensation": {"con":0,"str":0,"dex":0},
+        "training_compensation_pending": {"con":0,"str":0,"dex":0},
         "ordinary_medicine_taken_today": {},
         "ordinary_treatment_streak": {"cold": 0, "heat": 0},
         "ordinary_treatment_today": {},
@@ -2139,7 +2320,7 @@ def ensure_second_stage_state(character):
     for key in ("cold", "heat"):
         if key not in character.exposure_rounds:
             character.exposure_rounds[key] = 0
-    for key in ("psych_medication_days", "time_habit_history", "overeating_history", "severe_hunger_history", "weather_overlays"):
+    for key in ("time_habit_history", "overeating_history", "severe_hunger_history", "weather_overlays", "recovery_check_snapshots", "morning_disease_events", "disease_event_queue", "home_environment_expiries", "reading_information_queue"):
         current = getattr(character, key, RevertableList())
         if not isinstance(current, RevertableList):
             current = RevertableList(current)
@@ -2391,15 +2572,14 @@ def bipolar_ember_delta(state, rng=None):
         sign = -1 if rng.random() < .75 else 1
     else:
         sign = 1 if rng.random() < .5 else -1
-    for medicine in tuple(state.pending_bipolar_medications):
-        positive, negative = BIPOLAR_MEDICINE_MULTIPLIERS[medicine]
-        magnitude *= positive if sign > 0 else negative
-    for medicine, pair in list(state.withdrawal_ember_multipliers.items()):
-        magnitude *= pair[0] if sign > 0 else pair[1]
+    pairs = [BIPOLAR_MEDICINE_MULTIPLIERS[medicine] for medicine in state.pending_bipolar_medications]
+    pairs.extend(state.withdrawal_ember_multipliers.values())
+    direction = 0 if sign > 0 else 1
+    magnitude *= 1.0 + sum(pair[direction]-1.0 for pair in pairs)
     state.pending_bipolar_medications.clear()
     state.withdrawal_ember_multipliers.clear()
     state.last_ember_direction = sign
-    return int(math.floor(magnitude)) * sign
+    return magnitude * sign
 
 
 def settle_morning_mood(state, rng=None):
@@ -2408,16 +2588,16 @@ def settle_morning_mood(state, rng=None):
     events = []
     if state.ember is not None:
         delta = apply_mood_delta(state, -(15 + state.ember / 12.0))
-        events.append("ember_mood:{:+d}".format(delta))
+        events.append("ember_mood:{:+g}".format(delta))
     if state.bipolar_ember is not None:
         delta = apply_mood_delta(state, bipolar_ember_delta(state, rng))
-        events.append("bipolar_ember_mood:{:+d}".format(delta))
+        events.append("bipolar_ember_mood:{:+g}".format(delta))
     if state.ect_residual_days > 0:
         age = 30 - state.ect_residual_days
         base = 15 * max(0.0, 1 - age / 30.0)
         delta = apply_mood_delta(state, base)
         state.ect_residual_days -= 1
-        events.append("ect_residual_mood:{:+d}".format(delta))
+        events.append("ect_residual_mood:{:+g}".format(delta))
     return events
 
 
@@ -2463,12 +2643,14 @@ def take_medicine(state, medicine, rng=None, confirm_repeat=False):
         if not state.psychiatric_poisoning and roll_probability(chance, rng):
             state.psychiatric_poisoning = True
             events.append("psychiatric_poisoning")
+    poison_delta = 0
     if state.psychiatric_poisoning:
         direction = (-1 if state.bipolar_ember is None else
                      1 if state.mood > 0 else -1 if state.mood < 0 else state.last_ember_direction)
-        apply_mood_delta(state, 5 * direction)
+        poison_delta = 5 * direction
         events.append("psychiatric_poisoning_mood")
     if medicine in BIPOLAR_MEDICINE_MULTIPLIERS:
+        if poison_delta: apply_mood_delta(state,poison_delta)
         if not repeat:
             state.pending_bipolar_medications[medicine] = True
             if medicine == "aripiprazole" and rng.random() < .5:
@@ -2480,8 +2662,8 @@ def take_medicine(state, medicine, rng=None, confirm_repeat=False):
         return {"available": True, "repeat": bool(repeat), "events": events}
     bases = {"venlafaxine": 10, "trazodone": 5, "alprazolam": 15}
     base = bases[medicine] * (0.5 ** repeat)
-    delta = apply_mood_delta(state, base)
-    events.append("medicine_mood:{:+d}".format(delta))
+    delta = apply_mood_delta(state, base+poison_delta)
+    events.append("medicine_mood:{:+g}".format(delta))
     if medicine == "trazodone":
         state.trazodone_sleep_bonus_day = state.day
     elif medicine == "alprazolam":
@@ -2501,6 +2683,7 @@ def settle_medication_day(state):
         return []
     state.medicine_day_settled = state.day
     events = []
+    mood_inputs = []
     if state.legacy_drug_dependence:
         if any(state.medicine_taken_today.get(medicine, 0) for medicine in PSYCHIATRIC_MEDICINES):
             state.legacy_drug_free_days = 0
@@ -2516,11 +2699,13 @@ def settle_medication_day(state):
         if state.medicine_taken_today.get(medicine, 0):
             state.drug_free_days[medicine] = 0
             continue
-        events.extend(apply_withdrawal(state, medicine))
+        events.extend(apply_withdrawal(state, medicine, mood_inputs))
         state.drug_free_days[medicine] = int(state.drug_free_days.get(medicine, 0)) + 1
         if state.drug_free_days[medicine] >= 7:
             state.drug_dependences[medicine] = False
             events.append("drug_dependence_cleared:{}".format(medicine))
+    if mood_inputs:
+        events.append('withdrawal_mood_total:{:g}'.format(apply_mood_delta(state,sum(mood_inputs))))
     events.extend(update_drug_dependence_day(state))
     return events
 
@@ -2533,26 +2718,22 @@ def update_drug_dependence_day(state):
     return []
 
 
-def withdrawal_resilience_multiplier(state, medicine):
-    """Scale only non-Mood withdrawal amplitudes through the existing K_pow."""
-    return 1.0 / calculate_k_pow(state)
-
-
-def apply_withdrawal(state, medicine):
+def apply_withdrawal(state, medicine, mood_inputs=None):
     events = ["withdrawal:{}".format(medicine)]
     mood = {"venlafaxine": -5, "trazodone": -5, "alprazolam": -7.5}.get(medicine)
     if mood is not None:
-        events.append("withdrawal_mood:{}:{:g}".format(medicine, apply_mood_delta(state, mood)))
+        if mood_inputs is None:
+            events.append("withdrawal_mood:{}:{:g}".format(medicine, apply_mood_delta(state, mood)))
+        else:
+            mood_inputs.append(mood)
     if medicine == "trazodone":
         state.trazodone_withdrawal_day = state.day
     elif medicine == "alprazolam":
         add_emotion(state, EMOTION_ANXIETY)
     elif medicine in ("lithium", "aripiprazole", "lamotrigine"):
-        resistance = withdrawal_resilience_multiplier(state, medicine)
-        pair = {"lithium": (1.075, 1.075), "aripiprazole": (1.125, 1.0),
-                "lamotrigine": (1.0, 1.125)}[medicine]
-        state.withdrawal_ember_multipliers[medicine] = tuple(
-            1.0 + (factor - 1.0) * resistance for factor in pair)
+        state.withdrawal_ember_multipliers[medicine] = {
+            "lithium": (1.075, 1.075), "aripiprazole": (1.125, 1.0),
+            "lamotrigine": (1.0, 1.125)}[medicine]
     return events
 
 
@@ -2680,6 +2861,24 @@ def generate_weather(state, season=None, override=None, rng=None):
                    "autumn": ((WEATHER_CLOUDY, 50), (WEATHER_OVERCAST, 25), (WEATHER_SUNNY, 25)),
                    "winter": ((WEATHER_OVERCAST, 50), (WEATHER_CLOUDY, 30), (WEATHER_SUNNY, 20))}[season]
             weather = _weighted_choice(dry, rng)
+        fog_rate, thunder_rate, wind_rate = {
+            "spring": (.30, .20, .20), "summer": (.10, .50, .50),
+            "autumn": (.25, .25, .25), "winter": (.25, .15, .30),
+        }[season]
+        if weather in (WEATHER_OVERCAST, WEATHER_LIGHT_RAIN, WEATHER_LIGHT_SNOW):
+            if rng.random() < fog_rate:
+                overlays += ("fog",)
+        if season == "winter" and weather in (WEATHER_LIGHT_SNOW, WEATHER_HEAVY_SNOW, WEATHER_BLIZZARD):
+            if rng.random() < .15:
+                overlays += ("wind",)
+        elif (weather in (WEATHER_HEAVY_RAIN, WEATHER_STORM)
+              or season == "spring" and weather == WEATHER_LIGHT_RAIN):
+            thunder = rng.random() < thunder_rate
+            wind = rng.random() < wind_rate
+            if thunder:
+                overlays += ("thunder",)
+            elif wind:
+                overlays += ("wind",)
     if weather not in WEATHERS:
         raise ValueError("Unknown weather: {}".format(weather))
     if weather == WEATHER_FOG:
@@ -2709,13 +2908,13 @@ def temperature_band(temperature):
 
 
 def environment_disease_probability(state):
-    con = float(clamp(effective_attribute(state, "con"), 1, 20))
-    return 1 - ((1 - .109) ** (6.0 / con))
+    c=effective_attribute(state,'con')
+    return 1-.85**(30.0/(c+20))
 
 
 def environment_recovery_probability(state):
-    con = float(clamp(effective_attribute(state, "con"), 1, 20))
-    return 1 - ((1 - .308) ** (con / 6.0))
+    c=effective_attribute(state,'con')
+    return 1-.5**((c+5)/65.0)
 
 
 def _roll_damage(dice, rng=None):
@@ -2729,14 +2928,13 @@ def trigger_environment_disease(state, disease, rng=None):
     if current is None:
         damage = _roll_damage((4,), rng)
         state.environment_diseases[disease] = RevertableDict(stage=1, acquired_day=state.day,
-            stage_day=state.day, required_hospital=False, natural_reward_claimed=False)
+            stage_day=state.day)
         damage_health(state, damage)
         return ["environment_disease:{}:1".format(disease), "health_damage:{}".format(damage)]
     if int(current.get("stage", 1)) == 1:
         current["stage"] = 2
         current["stage_day"] = state.day
         return ["environment_disease_aggravated:{}".format(disease)]
-    current["required_hospital"] = True
     return ["hospital_required_hook:{}".format(disease)]
 
 
@@ -2805,7 +3003,7 @@ def weather_check_effects(state, spec):
     return effects
 
 
-def space_reward_multiplier(location, reward_tag, positive=True, rest=False):
+def space_reward_multiplier(location, reward_tag, positive=True, rest=False, state=None):
     """Apply one most-specific rule to a positive output; never change costs/failures."""
     if not positive:
         return 1.0
@@ -2817,7 +3015,7 @@ def space_reward_multiplier(location, reward_tag, positive=True, rest=False):
         return 1.25
     if location == "home":
         if reward_tag == "mood":
-            return 1.15
+            return space_mood_multiplier(location,state=state)
         return 1.0 if rest or reward_tag == "energy" else .85
     if location == "cafe" and reward_tag in ("study", "social"):
         return 1.15
@@ -2826,15 +3024,9 @@ def space_reward_multiplier(location, reward_tag, positive=True, rest=False):
     return 1.0
 
 
-def apply_space_reward(value, location, reward_tag, rest=False):
-    if value <= 0:
-        return value
-    return int(math.floor(value * space_reward_multiplier(location, reward_tag, True, rest)))
-
-
-def space_mood_multiplier(location, social=False):
-    return {"park": 1.25, "home": 1.15}.get(location, 1.15 if social and location == "cafe" else
-                                                   1.25 if social and location == "bar" else 1.0)
+def space_mood_multiplier(location,social=False,state=None):
+    if location=='home': return 1.05+.05*home_environment_layers(state) if state is not None else 1.05
+    return {'park':1.25}.get(location,1.15 if social and location=='cafe' else 1.25 if social and location=='bar' else 1.0)
 
 
 def training_unit_copies(location, rng=None, state=None, attribute=None):
@@ -2906,22 +3098,9 @@ FOOD_SATIETY = {"盛宴": 5, "简餐": 3, "甜品": 2, "饮料": 1,
 
 
 def add_hunger(state, amount=1, rng=None):
-    """Record each increase that reaches severe hunger, regardless of its source."""
+    """Severe hunger is recorded after a formal meal, not at an intermediate value."""
     ensure_second_stage_state(state)
-    for _ in range(amount):
-        state.hunger_level += 1
-        if state.hunger_level >= 4:
-            state.severe_hunger_history.append(state.day)
-            state.severe_hunger_history = RevertableList(day for day in state.severe_hunger_history
-                                                         if day >= state.day - 6)
-            if state.malnutrition is not None:
-                state.malnutrition["layers"] += 1
-                state.malnutrition["last_trigger_day"] = state.day
-                damage_health(state, _roll_damage((4,), rng))
-            elif len(state.severe_hunger_history) >= 3:
-                state.malnutrition = RevertableDict(layers=1, last_trigger_day=state.day)
-                state.severe_hunger_history = RevertableList()
-                damage_health(state, _roll_damage((4,), rng))
+    state.hunger_level += amount
     return state.hunger_level
 
 
@@ -2935,7 +3114,7 @@ def begin_meal_node(state):
     return state.hunger_level
 
 
-def consume_food(state, food_type, rng=None):
+def consume_food(state, food_type, rng=None, satiety=None):
     ensure_second_stage_state(state)
     if food_type not in FOOD_SATIETY:
         raise ValueError("Unknown food type: {}".format(food_type))
@@ -2954,7 +3133,7 @@ def consume_food(state, food_type, rng=None):
         state.hunger_level -= 1
         events.append("hunger_reduced")
     else:
-        state.meal_satiety_progress += FOOD_SATIETY[food_type]
+        state.meal_satiety_progress += FOOD_SATIETY[food_type] if satiety is None else satiety
         if state.meal_satiety_progress >= 5:
             state.hunger_level = -1
             events.append("full")
@@ -2966,6 +3145,21 @@ def finish_meal_node(state, rng=None):
     events = []
     state.overeating_history = RevertableList(day for day in state.overeating_history if day >= state.day - 6)
     state.severe_hunger_history = RevertableList(day for day in state.severe_hunger_history if day >= state.day - 6)
+    if state.hunger_level >= 3:
+        state.severe_hunger_history.append(state.day)
+        events.append('severe_hunger_record')
+        if state.malnutrition is not None:
+            state.malnutrition['layers'] += 1
+            state.malnutrition['last_trigger_day'] = state.day
+            damage = _roll_damage((4,), rng)
+            damage_health(state, damage)
+            events.extend(('malnutrition_aggravated', 'health_damage:{}'.format(damage)))
+        elif len(state.severe_hunger_history) >= 3:
+            state.malnutrition = RevertableDict(layers=1, last_trigger_day=state.day)
+            state.severe_hunger_history.clear()
+            damage = _roll_damage((4,), rng)
+            damage_health(state, damage)
+            events.extend(('malnutrition', 'health_damage:{}'.format(damage)))
     if len(state.overeating_history) >= 3 and state.digestive_disorder is None:
         state.digestive_disorder = RevertableDict(layers=1, last_trigger_day=state.day)
         state.overeating_history = RevertableList()
@@ -3110,14 +3304,14 @@ def injury_check_multiplier(state, spec):
 def settle_injuries_morning(state, rng=None):
     ensure_second_stage_state(state)
     events = []
-    con = float(clamp(effective_attribute(state, "con"), 1, 20))
+    con = effective_attribute(state, "con")
     for injury in list(state.injuries):
         item = state.injuries[injury]
         if state.day <= int(item.get("acquired_day", state.day)):
             continue
         rules = INJURY_RULES[injury]
         age = state.day - int(item.get("stage_day", state.day)) + 1
-        chance = 1 - ((1 - rules["q6"]) ** (con / 6.0))
+        chance = 1 - ((1 - rules["q6"]) ** ((con+50)/60.0))
         item["remaining_days"] = max(0, int(item.get("remaining_days", rules["forced_day"])) - 1)
         if age >= rules["forced_day"] or item["remaining_days"] <= 0 or roll_probability(chance, rng):
             clear_injury(state, injury)
@@ -3134,33 +3328,35 @@ def calculate_k_pow(state):
 
 
 def update_man_dep_after_mood_delta(state, final_delta):
-    ensure_second_stage_state(state)
-    if state.disease_state == DISEASE_NONE:
-        return
-    if final_delta > 0:
-        state.man = int(clamp(state.man + abs(final_delta), 0, 200))
-    elif final_delta < 0:
-        state.dep = int(clamp(state.dep + abs(final_delta), 0, 200))
+    if state.disease_state == DISEASE_NONE: return
+    if state.disease_state == DISEASE_MANIA:
+        state.man = min(300, state.man+max(0,final_delta))
+        state.dep = min(300,max(0,state.disease_mood_baseline-state.mood))
+    else:
+        state.dep = min(300, state.dep+max(0,-final_delta))
+        state.man = min(300,max(0,state.mood-state.disease_mood_baseline))
 
 
 def apply_mood_delta(state, delta_base):
     ensure_second_stage_state(state)
     delta = adjusted_mood_delta(state, delta_base)
-    state.mood = int(clamp(state.mood + delta, -200, 200))
-    update_man_dep_after_mood_delta(state, delta)
-    return delta
+    before = state.mood
+    state.mood = float(clamp(before+delta,-100,100))
+    update_man_dep_after_mood_delta(state,delta)
+    return state.mood-before
 
 
 def calculate_enter_disease_probability(state):
     return disease_enter_probability(state)
 
 
-def roll_probability(probability, rng=None):
-    return _rng(rng).random() < probability
+def roll_probability(probability,rng=None):
+    sample=_rng(rng).random()
+    return probability>=1 or (probability>0 and sample<probability)
 
 
 def roll_enter_disease(state, rng=None):
-    return state.disease_state == DISEASE_NONE and abs(state.mood) > 60 and roll_probability(calculate_enter_disease_probability(state), rng)
+    return abs(state.mood)>=60 and roll_probability(calculate_enter_disease_probability(state),rng)
 
 
 def calculate_stable_probability(state):
@@ -3168,7 +3364,7 @@ def calculate_stable_probability(state):
 
 
 def roll_stabilize(state, rng=None):
-    return state.disease_state != DISEASE_NONE and roll_probability(calculate_stable_probability(state), rng)
+    return recovery_eligible(state) and roll_probability(stable_probability(state),rng)
 
 
 def calculate_switch_probability(state):
@@ -3176,64 +3372,115 @@ def calculate_switch_probability(state):
 
 
 def roll_switch_disease(state, rng=None):
-    return state.disease_state != DISEASE_NONE and roll_probability(calculate_switch_probability(state), rng)
+    return state.disease_state!=DISEASE_NONE and abs(state.mood)>=60 and roll_probability(switch_probability(state),rng)
+
+
+def change_disease_pow(state, amount):
+    before = state.formal_attributes['pow']
+    accepted = min(amount,attribute_gain_capacity(state,'pow')) if amount>0 else amount
+    state.formal_attributes['pow'] = int(clamp(before+accepted,0,100))
+    pending = state.growth_reward_pending if amount>0 else state.degradation_penalty_pending
+    pending['pow'] += 1
+
+
+def recovery_wait_complete(state):
+    return state.recovery_days_remaining<=0 or state.recovery_rounds_remaining<=0
+
+
+def recovery_eligible(state):
+    return state.disease_state!=DISEASE_NONE and recovery_wait_complete(state) and abs(state.mood)<60
+
+
+def extend_recovery_wait(state):
+    state.recovery_days_remaining = min(7,state.recovery_days_remaining+3)
+    state.recovery_rounds_remaining = min(50,state.recovery_rounds_remaining+20)
+
+
+def reset_disease_baseline(state):
+    state.disease_mood_baseline = state.mood
+    update_man_dep_after_mood_delta(state,0)
+
+
+def record_disease_change(state,event,random_event=False):
+    if state.disease_stage==3:
+        if state.bipolar_ember is not None: state.bipolar_ember=180
+        if state.ember is not None and state.disease_state==DISEASE_DEPRESSION: state.ember=180
+    if random_event:
+        state.disease_event_queue.append(RevertableDict(type='disease_change_event',change=event,
+                                                       direction=state.disease_state,stage=state.disease_stage))
+    return event
+
+
+def settle_deferred_recovery(state,rng=None):
+    snapshots=list(state.recovery_check_snapshots)
+    state.recovery_check_snapshots.clear()
+    if state.daily_recovery_count!=1: return []
+    for shot in snapshots:
+        if state.disease_state==DISEASE_NONE: break
+        if shot['direction']!=state.disease_state or shot['episode']!=state.disease_episode: continue
+        if roll_probability(shot['probability'],rng):
+            event=apply_stable_return(state)
+            state.morning_disease_events.append(event)
+            return ['deferred_recovery']
+    return []
+
+
+def advance_disease_day(state):
+    if state.disease_state!=DISEASE_NONE:
+        elapsed=max(0,state.day-state.disease_last_day)
+        state.disease_days += elapsed
+        state.recovery_days_remaining=max(0,state.recovery_days_remaining-elapsed)
+    state.disease_last_day=state.day
+    state.daily_recovery_count=0
+    state.recovery_check_snapshots.clear()
 
 
 def apply_disease_entry(state):
-    if state.disease_state != DISEASE_NONE or abs(state.mood) <= 60:
-        return None
-    if state.mood > 0:
-        state.disease_state = DISEASE_MANIA
-        state.man = int(clamp(abs(state.mood), 0, 200))
-        state.dep = 0
-        state.disease_turns = 0
-        if state.bipolar_ember is not None:
-            state.bipolar_ember = 180
-        return "enter_mania"
-    state.disease_state = DISEASE_DEPRESSION
-    state.dep = int(clamp(abs(state.mood), 0, 200))
-    state.man = 0
-    state.disease_turns = 0
-    if state.bipolar_ember is not None:
-        state.bipolar_ember = 180
-    else:
-        state.ember = 180
-    return "enter_depression"
+    if state.disease_state != DISEASE_NONE or abs(state.mood)<60: return None
+    state.disease_state = DISEASE_MANIA if state.mood>0 else DISEASE_DEPRESSION
+    state.disease_stage = 1
+    state.disease_episode += 1
+    state.disease_days = state.disease_turns = 0
+    state.disease_last_day = state.day
+    state.recovery_days_remaining, state.recovery_rounds_remaining = 7,50
+    state.man = state.dep = 0.0
+    state.disease_mood_baseline = state.mood
+    state.recovery_check_snapshots.clear()
+    change_disease_pow(state,-5)
+    return record_disease_change(state,'enter_'+mood_state(state),random_event=True)
 
 
 def apply_stable_return(state):
-    previous = state.disease_state
-    if previous == DISEASE_NONE:
-        return None
-    residual = abs(int(state.man) - int(state.dep)) / 2.0
-    state.mood = int(clamp(residual if previous == DISEASE_MANIA else -residual, -200, 200))
-    state.man = 0
-    state.dep = 0
-    state.disease_state = DISEASE_NONE
-    state.disease_turns = 0
-    return "return_stable"
+    if state.disease_state == DISEASE_NONE: return None
+    old = mood_state(state)
+    state.mood = (state.man-state.dep)/4.0
+    state.man /= 2.0
+    state.dep /= 2.0
+    state.disease_stage = max(0,state.disease_stage-1)
+    state.daily_recovery_count += 1
+    if not state.disease_stage:
+        state.disease_state = DISEASE_NONE
+        state.man = state.dep = 0.0
+        state.recovery_days_remaining = state.recovery_rounds_remaining = 0
+        state.recovery_check_snapshots.clear()
+        change_disease_pow(state,5)
+    state.disease_mood_baseline = state.mood
+    update_man_dep_after_mood_delta(state,0)
+    return 'recover_'+old+'_to_'+mood_state(state)
 
 
 def apply_disease_switch(state):
-    if state.disease_state == DISEASE_NONE:
-        return None
-    old_value = state.man if state.disease_state == DISEASE_MANIA else state.dep
-    new_value = state.dep if state.disease_state == DISEASE_MANIA else state.man
-    intensity = old_value * 0.6 + new_value
-    if state.disease_state == DISEASE_MANIA:
-        state.disease_state = DISEASE_DEPRESSION
-        state.mood = int(clamp(-intensity, -200, 200))
-        state.dep = abs(state.mood)
-        state.man = 0
-        event = "switch_to_depression"
-    else:
-        state.disease_state = DISEASE_MANIA
-        state.mood = int(clamp(intensity, -200, 200))
-        state.man = abs(state.mood)
-        state.dep = 0
-        event = "switch_to_mania"
-    state.disease_turns = 0
-    return event
+    if state.disease_state == DISEASE_NONE: return None
+    state.recovery_check_snapshots.clear()
+    state.disease_state = DISEASE_DEPRESSION if state.disease_state == DISEASE_MANIA else DISEASE_MANIA
+    state.disease_stage = min(3,state.disease_stage+1)
+    state.mood = abs(state.mood)/4.0 * (1 if state.disease_state==DISEASE_MANIA else -1)
+    state.man /= 2.0
+    state.dep /= 2.0
+    reset_disease_baseline(state)
+    extend_recovery_wait(state)
+    change_disease_pow(state,-5)
+    return record_disease_change(state,'switch_to_'+mood_state(state),random_event=True)
 
 
 def sleep_factor(state, quality=SLEEP_QUALITY_GOOD):
@@ -3252,16 +3499,8 @@ def sleep_factor(state, quality=SLEEP_QUALITY_GOOD):
 
 
 def pow_sleep_factor(state):
-    pow_value = effective_attribute(state, "pow")
-    if pow_value <= 6:
-        factor = 0.95
-    elif pow_value <= 12:
-        factor = 0.95 + (0.90 - 0.95) * ((pow_value - 6) / 6.0)
-    elif pow_value <= 18:
-        factor = 0.90 + (0.875 - 0.90) * ((pow_value - 12) / 6.0)
-    else:
-        factor = 0.875 + (0.867 - 0.875) * ((pow_value - 18) / 2.0)
-    return factor
+    p=effective_attribute(state,'pow')
+    return 1-(1+.153711*p-.000131982*p*p)/100.0
 
 
 def apply_exercise_mood_return(state, rank):
@@ -3270,42 +3509,52 @@ def apply_exercise_mood_return(state, rank):
     if offset is None:
         return 0
     before = state.mood
-    state.mood = int(round(state.mood * (pow_sleep_factor(state) - offset), 10))
+    state.mood = state.mood * (pow_sleep_factor(state) - offset)
+    update_man_dep_after_mood_delta(state,0)
     return state.mood - before
 
 
 def apply_sleep_recovery(state, quality=SLEEP_QUALITY_GOOD):
-    before = state.mood
-    factor = sleep_factor(state, quality)
-    state.mood = int(math.floor(abs(state.mood) * factor))
-    if before < 0:
-        state.mood *= -1
-    return {"before": before, "after": state.mood, "factor": factor}
+    before=state.mood
+    factor=sleep_factor(state,quality)
+    state.mood *= factor
+    update_man_dep_after_mood_delta(state,0)
+    return dict(before=before,after=state.mood,factor=factor)
 
 
 def process_disease_end_turn_checks(state, rng=None):
-    events = []
     if state.disease_state == DISEASE_NONE:
-        if roll_enter_disease(state, rng):
-            events.append(apply_disease_entry(state))
-    else:
-        if roll_stabilize(state, rng):
-            events.append(apply_stable_return(state))
+        return [apply_disease_entry(state)] if roll_enter_disease(state,rng) else []
+    state.disease_turns += 1
+    amount = 2 if abs(state.mood)<=30 else 1 if abs(state.mood)<60 else 0
+    state.recovery_rounds_remaining = max(0,state.recovery_rounds_remaining-amount)
+    direction = 1 if state.disease_state==DISEASE_MANIA else -1
+    if recovery_eligible(state):
+        if state.daily_recovery_count == 0:
+            if roll_probability(stable_probability(state),rng):
+                return [apply_stable_return(state)]
         else:
-            state.disease_turns += 1
-            if roll_switch_disease(state, rng):
-                events.append(apply_disease_switch(state))
-    return [event for event in events if event]
+            state.recovery_check_snapshots.append(RevertableDict(mood=state.mood, probability=stable_probability(state), direction=state.disease_state,
+                                                               episode=state.disease_episode))
+    reverse = direction*state.mood<=-60
+    if reverse and (abs(state.mood)>=100 or recovery_wait_complete(state)):
+        return [apply_disease_switch(state)]
+    if direction*state.mood>=60 and state.disease_stage<3 and roll_enter_disease(state,rng):
+        state.recovery_check_snapshots.clear()
+        state.disease_stage += 1
+        state.mood /= 4.0
+        if state.disease_state==DISEASE_MANIA: state.man /= 2.0
+        else: state.dep /= 2.0
+        reset_disease_baseline(state)
+        extend_recovery_wait(state)
+        change_disease_pow(state,-5)
+        return [record_disease_change(state,'deepen_'+mood_state(state),random_event=True)]
+    if roll_switch_disease(state,rng): return [apply_disease_switch(state)]
+    return []
 
 
 def maybe_trigger_disease_random_event(state, rng=None):
-    if state.disease_state == DISEASE_NONE:
-        return None
-    intensity = max(abs(state.mood), state.man, state.dep)
-    chance = 0.05 if intensity < 120 else 0.10
-    if not roll_probability(chance, rng):
-        return None
-    return {"type": "mock_disease_event", "disease_state": state.disease_state, "intensity": intensity}
+    return state.disease_event_queue.pop(0) if state.disease_event_queue else None
 
 
 def _counter_step(counter_dict, attr, threshold):
@@ -3340,16 +3589,27 @@ def process_degradation_threshold(state, attr):
     return gained
 
 
-def _count_attribute_bonuses(state, attr):
-    return len([item for item in state.attribute_bonuses[attr] if int(item.get("value", item if not isinstance(item, dict) else 0)) != 0])
+def _count_attribute_bonuses(state,attr):
+    return sum(1 for item in state.attribute_bonuses[attr] if (item.get('value',0) if isinstance(item,dict) else item)!=0)
+
+
+def attribute_gain_capacity(state, attr):
+    """Negative or temporary effects cannot create banked positive overflow."""
+    positive = max(0, state.formal_attributes.get(attr, 0)) + max(0, state.attribute_values.get(attr, 0))
+    for item in state.attribute_bonuses.get(attr, ()):
+        positive += max(0, item.get("value", 0) if isinstance(item, dict) else item)
+    return max(0, ATTRIBUTE_CAP - positive)
 
 
 def add_attribute_bonus(state, attr, amount):
     ensure_second_stage_state(state)
-    for _ in range(abs(int(amount))):
+    amount = int(amount)
+    accepted = min(amount, attribute_gain_capacity(state, attr)) if amount > 0 else amount
+    for _ in range(abs(accepted)):
         state.attribute_bonuses[attr].append(RevertableDict(value=1 if amount >= 0 else -1, source="second_stage"))
-        state.attribute_bonus_gain_counters[attr] += 1
-        rewards = _counter_step(state.attribute_bonus_gain_counters, attr, 3)
+    if amount > 0:
+        state.attribute_bonus_gain_counters[attr] += amount
+        rewards = _counter_step(state.attribute_bonus_gain_counters, attr, 12)
         if rewards:
             add_growth_reward_pending(state, attr, rewards)
     return current_attribute(state, attr)
@@ -3365,10 +3625,11 @@ def gain_attribute_bonus(state, attr, base_probability, rng=None):
 
 def add_attribute_value(state, attr, amount):
     ensure_second_stage_state(state)
-    state.attribute_values[attr] += int(amount)
+    accepted = min(int(amount), attribute_gain_capacity(state, attr)) if amount > 0 else int(amount)
+    state.attribute_values[attr] += accepted
     if amount > 0:
         state.attribute_value_gain_counters[attr] += int(amount)
-        rewards = _counter_step(state.attribute_value_gain_counters, attr, 2)
+        rewards = _counter_step(state.attribute_value_gain_counters, attr, 6)
         if rewards:
             add_growth_reward_pending(state, attr, rewards)
     return current_attribute(state, attr)
@@ -3377,12 +3638,14 @@ def add_attribute_value(state, attr, amount):
 def add_formal_attribute(state, attr, amount):
     ensure_second_stage_state(state)
     before = int(state.formal_attributes.get(attr, 0))
-    state.formal_attributes[attr] = max(0, int(state.formal_attributes.get(attr, 0)) + int(amount))
+    before_max = health_max(state)
+    accepted = min(int(amount), attribute_gain_capacity(state, attr)) if amount > 0 else int(amount)
+    state.formal_attributes[attr] = int(clamp(before + accepted, 0, ATTRIBUTE_CAP))
     if attr == "con":
-        change_health(state, (state.formal_attributes[attr] - before) * 5)
+        change_health(state, health_max(state) - before_max)
     if amount > 0:
         state.formal_attribute_gain_counters[attr] += int(amount)
-        rewards = _counter_step(state.formal_attribute_gain_counters, attr, 1)
+        rewards = _counter_step(state.formal_attribute_gain_counters, attr, 3)
         if rewards:
             add_growth_reward_pending(state, attr, rewards)
     elif amount < 0:
@@ -3397,19 +3660,20 @@ def process_small_rest(state, rng=None):
     ensure_second_stage_state(state)
     events = []
     for attr in ATTRIBUTES:
-        remaining = []
-        for bonus in state.attribute_bonuses[attr]:
+        bonuses = list(state.attribute_bonuses[attr])
+        remaining = RevertableList()
+        state.attribute_bonuses[attr] = remaining
+        for bonus in bonuses:
             roll = rng.random()
             if roll < 0.25:
                 events.append("bonus_lost:{}".format(attr))
             elif roll < 0.75:
                 remaining.append(bonus)
             else:
-                add_attribute_value(state, attr, 1)
+                add_attribute_value(state, attr, bonus.get("value", 1) if isinstance(bonus, dict) else bonus)
                 events.append("bonus_to_value:{}".format(attr))
         state.attribute_bonuses[attr] = RevertableList(remaining)
     events.extend(process_dice_growth_progress_on_small_rest(state))
-    events.extend(resolve_test_rest(state))
     events.extend(clear_training_fatigue_on_sleep(state))
     return events
 
@@ -3420,6 +3684,9 @@ def process_large_rest(state, rng=None):
     events = []
     for attr in ATTRIBUTES:
         values = int(state.attribute_values[attr])
+        if values <= 0:
+            continue
+        state.attribute_values[attr] = 0
         kept = 0
         for _ in range(values):
             roll = rng.random()
@@ -3428,6 +3695,7 @@ def process_large_rest(state, rng=None):
                 events.append("value_to_formal:{}".format(attr))
             elif roll < (5.0 / 6.0):
                 kept += 1
+                state.attribute_values[attr] = kept
             else:
                 add_degradation_progress(state, attr, 1)
                 events.append("value_lost:{}".format(attr))
@@ -3440,8 +3708,8 @@ def process_dice_growth_progress_on_small_rest(state):
     ensure_second_stage_state(state)
     events = []
     for attr in ATTRIBUTES:
-        gained = state.dice_growth_progress[attr] // 6
-        state.dice_growth_progress[attr] %= 6
+        gained = state.dice_growth_progress[attr] // GROWTH_THRESHOLD
+        state.dice_growth_progress[attr] %= GROWTH_THRESHOLD
         if gained:
             add_growth_reward_pending(state, attr, gained)
             events.append("growth_reward_pending:{}".format(attr))
@@ -3492,11 +3760,11 @@ def _replacement_face_value(card_type, sides, rng=None):
 
 
 def replacement_face_value(card, die):
-    """Read the revealed value for the target type; retain explicit event cards."""
+    """Read the fixed value; retain already-revealed legacy cards from saves."""
+    if "new_face_value" in card:
+        return card["new_face_value"]
     values = card.get("new_face_values")
-    if values is not None:
-        return values[str(len(die.faces))]
-    return card["new_face_value"]
+    return values[str(len(die.faces))]
 
 
 def _increase_face_amount(card_type, rng=None):
@@ -3510,10 +3778,12 @@ def _card_parameter(card_type, rng=None, attr=None, state=None):
         sides, face_total = _random_new_die_spec(attr or "str", rng)
         return {"die_sides": sides, "face_total": face_total}
     if card_type in ("replace_random_face_random_die", "replace_random_face_chosen_die", "replace_chosen_face_chosen_die"):
-        sides = sorted({len(die.faces) for die in state.dice_for(attr)})
-        return {"new_face_values": {str(n): _replacement_face_value(card_type, n, rng) for n in sides}}
+        sides = max(len(die.faces) for die in state.dice_for(attr))
+        return {"new_face_value": _replacement_face_value(card_type, sides, rng)}
     if card_type in ("increase_random_face_random_die", "increase_random_face_chosen_die", "increase_chosen_face"):
         return {"increase_amount": _increase_face_amount(card_type, rng)}
+    if card_type in DECREASE_FACE_AMOUNT_WEIGHTS:
+        return {'decrease_amount': _weighted_choice(list(DECREASE_FACE_AMOUNT_WEIGHTS[card_type].items()), rng)}
     return {}
 
 
@@ -3555,7 +3825,7 @@ def draw_growth_reward_cards(state, attr, draw_count=3, rng=None):
 
 
 def draw_degradation_penalty_cards(state, attr, draw_count=3, rng=None):
-    return draw_cards_from_types(legal_degradation_penalty_types(state, attr), draw_count, rng)
+    return draw_cards_from_types(legal_degradation_penalty_types(state, attr), draw_count, rng, DEGRADATION_PENALTY_WEIGHTS, state, attr)
 
 
 def card_label(card):
@@ -3577,7 +3847,9 @@ def card_description(card):
         return "选择一颗可升级的属性骰提升至下一骰型，新增两面分别取原骰的最小值和最大值。"
     if card_type in ("replace_random_face_random_die", "replace_random_face_chosen_die", "replace_chosen_face_chosen_die"):
         values = card.get("new_face_values", {})
-        if len(values) > 1:
+        if "new_face_value" in card:
+            preview = "数值为{}".format(card["new_face_value"])
+        elif len(values) > 1:
             preview = "；".join("d{}：{}".format(sides, values[sides]) for sides in sorted(values, key=int))
         else:
             preview = "数值为{}".format(next(iter(values.values())) if values else card.get("new_face_value", 1))
@@ -3614,10 +3886,10 @@ def card_description(card):
     if card_type == "add_sluggish_enchant":
         return "为一颗骰子添加迟滞，投掷时取较低结果。"
     if card_type == "downgrade_die_type":
-        return "随机一颗可降级的属性骰降低至下一骰型，移除两个最低骰面，其余面值不超过新骰型上限。"
-    if card_type in ("decrease_random_face", "decrease_chosen_face"):
-        target = "随机骰面" if card_type == "decrease_random_face" else "选定骰面"
-        return "使一颗骰子的{} -1，最低不低于 1。".format(target)
+        return "随机一颗可降级的STR／DEX／INT骰降低至下一骰型，最低d4；移除两个最低骰面，其余面值不超过新骰型上限。"
+    if card_type in DECREASE_FACE_AMOUNT_WEIGHTS:
+        target = {'decrease_random_face':'随机骰子的随机骰面', 'decrease_random_face_chosen_die':'选定骰子的随机骰面', 'decrease_chosen_face':'选定骰子的选定骰面'}[card_type]
+        return "使{} -{}，最低不低于 1。".format(target, card.get('decrease_amount',1))
     return card_label(card)
 
 
@@ -3631,6 +3903,7 @@ def card_needs_die_choice(card):
         "clear_negative_enchant",
         "convert_negative_enchant",
         "decrease_chosen_face",
+        "decrease_random_face_chosen_die",
     )
 
 
@@ -3674,11 +3947,13 @@ def dice_type_change_candidates(state, attr, upgrade=True):
     """CON/POW have fixed types; only documented STR/DEX/INT steps apply."""
     if attr not in ALLOCATED_ATTRIBUTES:
         return []
-    sides = (6, 8, 10) if upgrade else (8, 10, 12)
+    sides = (4, 6, 8, 10) if upgrade else (6, 8, 10, 12)
     return [die for die in state.dice_for(attr) if len(die.faces) in sides]
 
 
 def growth_reward_face_indices(die, card):
+    if card.get('type') in DECREASE_FACE_AMOUNT_WEIGHTS:
+        return [i for i, value in enumerate(die.faces) if value>1]
     if card.get("type") in INCREASE_FACE_AMOUNT_WEIGHTS:
         return [i for i, value in enumerate(die.faces) if value < len(die.faces)]
     return list(range(len(die.faces)))
@@ -3690,6 +3965,8 @@ def growth_reward_dice_candidates(state, attr, card):
         return dice_type_change_candidates(state, attr)
     dice = state.dice_for(attr)
     if kind in INCREASE_FACE_AMOUNT_WEIGHTS:
+        return [die for die in dice if growth_reward_face_indices(die, card)]
+    if kind in DECREASE_FACE_AMOUNT_WEIGHTS:
         return [die for die in dice if growth_reward_face_indices(die, card)]
     if kind in ("clear_negative_enchant", "convert_negative_enchant"):
         return [die for die in dice if die.enchantment in NEGATIVE_ENCHANTMENTS]
@@ -3723,7 +4000,7 @@ def is_growth_reward_legal(state, attr, reward_card):
     if card_type in ("replace_random_face_random_die", "replace_random_face_chosen_die", "replace_chosen_face_chosen_die"):
         return bool(dice)
     if card_type in ("add_light_enchant", "add_swift_enchant"):
-        return any(die.enchantment is None for die in dice)
+        return bool(dice)
     if card_type in ("clear_negative_enchant", "convert_negative_enchant"):
         chosen = _chosen_die(state, attr, reward_card)
         if reward_card.get("die_id"):
@@ -3736,11 +4013,17 @@ def is_degradation_penalty_legal(state, attr, penalty_card):
     dice = state.dice_for(attr)
     card_type = penalty_card.get("type")
     if card_type in ("seal_die", "shackle_die", "add_heavy_enchant", "add_sluggish_enchant"):
-        return any(die.enchantment is None for die in dice)
+        return bool(dice)
     if card_type == "downgrade_die_type":
         return bool(dice_type_change_candidates(state, attr, upgrade=False))
-    if card_type in ("decrease_random_face", "decrease_chosen_face"):
-        return bool(dice)
+    if card_type in DECREASE_FACE_AMOUNT_WEIGHTS:
+        candidates=growth_reward_dice_candidates(state,attr,penalty_card)
+        if penalty_card.get('die_id'):
+            die=_chosen_die(state,attr,penalty_card)
+            if die not in candidates: return False
+            if 'face_index' in penalty_card:
+                return penalty_card['face_index'] in growth_reward_face_indices(die,penalty_card)
+        return bool(candidates)
     return False
 
 
@@ -3749,9 +4032,6 @@ def _random_die(state, attr, rng=None):
     return _rng(rng).choice(dice) if dice else None
 
 
-def _random_unenchanted_die(state, attr, rng=None):
-    dice = [die for die in state.dice_for(attr) if die.enchantment is None]
-    return _rng(rng).choice(dice) if dice else None
 
 
 def _chosen_die(state, attr, card):
@@ -3812,6 +4092,7 @@ def new_die_faces_for_attribute(attr, reward_card=None, rng=None):
 
 def apply_growth_reward(state, attr, reward_card, rng=None):
     ensure_second_stage_state(state)
+    before_cap=energy_max(state)
     rng = _rng(rng)
     card_type = reward_card.get("type")
     if not is_growth_reward_legal(state, attr, reward_card):
@@ -3850,15 +4131,15 @@ def apply_growth_reward(state, attr, reward_card, rng=None):
             return {"applied": False, "type": card_type}
         die.faces[idx] = int(clamp(die.faces[idx] + int(reward_card.get("increase_amount", 1)), 1, len(die.faces)))
     elif card_type == "add_light_enchant":
-        die = _random_unenchanted_die(state, attr, rng)
+        die = _random_die(state, attr, rng)
         if die is None:
             return {"applied": False, "type": card_type}
-        set_die_enchantment(die, ENCHANT_LIGHT)
+        set_die_enchantment(die, ENCHANT_LIGHT, replace=True)
     elif card_type == "add_swift_enchant":
-        die = _random_unenchanted_die(state, attr, rng)
+        die = _random_die(state, attr, rng)
         if die is None:
             return {"applied": False, "type": card_type}
-        set_die_enchantment(die, ENCHANT_SWIFT)
+        set_die_enchantment(die, ENCHANT_SWIFT, replace=True)
     elif card_type == "clear_negative_enchant":
         die = _chosen_die(state, attr, reward_card)
         if die is None or die.enchantment not in NEGATIVE_ENCHANTMENTS:
@@ -3869,6 +4150,7 @@ def apply_growth_reward(state, attr, reward_card, rng=None):
         if die is None or die.enchantment not in NEGATIVE_ENCHANTMENTS:
             return {"applied": False, "type": card_type, "reason": "missing_die_choice"}
         set_die_enchantment(die, rng.choice(POSITIVE_ENCHANTMENTS), replace=True)
+    if attr == "con": sync_energy_cap(state,before_cap)
     return {"applied": True, "type": card_type}
 
 
@@ -3886,40 +4168,43 @@ def apply_pending_growth_reward(state, attr, reward_card, rng=None):
 
 def apply_degradation_penalty(state, attr, penalty_card, rng=None):
     ensure_second_stage_state(state)
+    before_cap=energy_max(state)
     rng = _rng(rng)
     card_type = penalty_card.get("type")
     if not is_degradation_penalty_legal(state, attr, penalty_card):
         return {"applied": False, "type": card_type}
     die = None
     if card_type in ("seal_die", "shackle_die", "add_heavy_enchant", "add_sluggish_enchant"):
-        die = _random_unenchanted_die(state, attr, rng)
+        die = _random_die(state, attr, rng)
     elif card_type == "downgrade_die_type":
         die = rng.choice(dice_type_change_candidates(state, attr, upgrade=False))
     elif card_type == "decrease_random_face":
-        die = _random_die(state, attr, rng)
-    elif card_type == "decrease_chosen_face":
+        die = rng.choice(growth_reward_dice_candidates(state,attr,penalty_card))
+    elif card_type in ("decrease_chosen_face", "decrease_random_face_chosen_die"):
         die = _chosen_die(state, attr, penalty_card)
         if die is None:
             return {"applied": False, "type": card_type, "reason": "missing_die_choice"}
     if die is None:
         return {"applied": False, "type": card_type}
     if card_type == "seal_die":
-        set_die_enchantment(die, ENCHANT_SEAL)
+        set_die_enchantment(die, ENCHANT_SEAL, replace=True)
     elif card_type == "shackle_die":
-        set_die_enchantment(die, ENCHANT_SHACKLE)
+        set_die_enchantment(die, ENCHANT_SHACKLE, replace=True)
     elif card_type == "add_heavy_enchant":
-        set_die_enchantment(die, ENCHANT_HEAVY)
+        set_die_enchantment(die, ENCHANT_HEAVY, replace=True)
     elif card_type == "add_sluggish_enchant":
-        set_die_enchantment(die, ENCHANT_SLUGGISH)
+        set_die_enchantment(die, ENCHANT_SLUGGISH, replace=True)
     elif card_type == "downgrade_die_type":
         for _ in range(2):
             die.faces.remove(min(die.faces))
         die.faces = RevertableList(min(value, len(die.faces)) for value in die.faces)
-    elif card_type in ("decrease_random_face", "decrease_chosen_face"):
-        idx = _chosen_or_random_face_index(die, penalty_card, rng)
-        if idx is None:
+    elif card_type in DECREASE_FACE_AMOUNT_WEIGHTS:
+        indices = growth_reward_face_indices(die,penalty_card)
+        idx = penalty_card.get('face_index') if card_type=='decrease_chosen_face' else rng.choice(indices)
+        if idx not in indices:
             return {"applied": False, "type": card_type}
-        die.faces[idx] = max(1, die.faces[idx] - 1)
+        die.faces[idx] = max(1, die.faces[idx] - int(penalty_card.get('decrease_amount',1)))
+    if attr == "con": sync_energy_cap(state,before_cap)
     return {"applied": True, "type": card_type}
 
 
@@ -3971,15 +4256,11 @@ def process_temporary_enchant_decay(state, rng=None):
 
 
 def apply_big_failure_degradation(state, result):
-    if result.rank != RESULT_BIG_FAILURE or not result.attribute:
-        return 0
-    amount = 1
-    state_name = mood_state(state)
-    if state_name in (DISEASE_MANIA, DISEASE_DEPRESSION):
-        amount += 1
-    if getattr(getattr(result, "spec", None), "additional_check", False) and state_name in (MOOD_HIGH, DISEASE_MANIA):
-        amount += 1
-    return add_degradation_progress(state, result.attribute, amount)
+    if getattr(result,'original_rank',result.rank)!=RESULT_BIG_FAILURE or not result.attribute: return 0
+    name=result.mood_state
+    amount=1+int(name in (MOOD_MANIA_III,MOOD_DEPRESSION_III))
+    if getattr(getattr(result,'spec',None),'additional_check',False): amount+=1
+    return add_degradation_progress(state,result.attribute,amount)
 
 
 def fog_probability(hidden_count):
@@ -4018,40 +4299,100 @@ def draw_visible_or_fogged_cards(pool, draw_count, rng=None):
     return apply_fog_to_cards(drawn, rng)
 
 
-def resolve_fog_reward(state, attr, reward_card, rng=None):
+def fog_result_mode(growth, rng=None):
+    roll = _rng(rng).random()
+    limits = ((.55,'normal'),(.85,'double'),(.95,'null'),(1,'to_penalty')) if growth else ((.40,'normal'),(.70,'null'),(.90,'to_reward'),(1,'double'))
+    return next(mode for limit, mode in limits if roll<limit)
+
+
+def apply_random_card(state, attr, growth, rng=None):
     rng = _rng(rng)
-    roll = rng.random()
-    if roll < 0.55:
+    cards = (draw_growth_reward_cards if growth else draw_degradation_penalty_cards)(state,attr,1,rng)
+    if not cards: return None
+    card = cards[0]
+    if card_needs_die_choice(card):
+        die = rng.choice(growth_reward_dice_candidates(state,attr,card))
+        card['die_id'] = die.id
+        if card_needs_face_choice(card):
+            card['face_index'] = rng.choice(growth_reward_face_indices(die,card))
+    return (apply_growth_reward if growth else apply_degradation_penalty)(state,attr,card,rng)
+
+
+def resolve_fog_reward(state, attr, reward_card, rng=None, mode=None):
+    rng = _rng(rng)
+    mode = mode or fog_result_mode(True,rng)
+    if mode == 'normal':
         return {"mode": "normal", "result": apply_growth_reward(state, attr, reward_card, rng)}
-    if roll < 0.85:
+    if mode == 'double':
         first = apply_growth_reward(state, attr, reward_card, rng)
-        extra = None
-        cards = draw_growth_reward_cards(state, attr, 1, rng)
-        if cards:
-            extra = apply_growth_reward(state, attr, cards[0], rng)
+        extra = apply_random_card(state,attr,True,rng) if first.get('applied') else None
         return {"mode": "double", "result": first, "extra": extra}
-    if roll < 0.95:
+    if mode == 'null':
         return {"mode": "null", "result": None}
-    cards = draw_degradation_penalty_cards(state, attr, 1, rng)
-    penalty = apply_degradation_penalty(state, attr, cards[0], rng) if cards else None
+    penalty = apply_random_card(state,attr,False,rng)
     return {"mode": "to_penalty", "result": penalty}
 
 
-def resolve_fog_penalty(state, attr, penalty_card, rng=None):
+def resolve_fog_penalty(state, attr, penalty_card, rng=None, mode=None):
     rng = _rng(rng)
-    roll = rng.random()
-    if roll < 0.40:
+    mode = mode or fog_result_mode(False,rng)
+    if mode == 'normal':
         return {"mode": "normal", "result": apply_degradation_penalty(state, attr, penalty_card, rng)}
-    if roll < 0.70:
+    if mode == 'null':
         return {"mode": "null", "result": None}
-    if roll < 0.90:
-        cards = draw_growth_reward_cards(state, attr, 1, rng)
-        reward = apply_growth_reward(state, attr, cards[0], rng) if cards else None
+    if mode == 'to_reward':
+        reward = apply_random_card(state,attr,True,rng)
         return {"mode": "to_reward", "result": reward}
     first = apply_degradation_penalty(state, attr, penalty_card, rng)
-    cards = draw_degradation_penalty_cards(state, attr, 1, rng)
-    extra = apply_degradation_penalty(state, attr, cards[0], rng) if cards else None
+    extra = apply_random_card(state,attr,False,rng) if first.get('applied') else None
     return {"mode": "double", "result": first, "extra": extra}
+
+
+def pending_card_request(state, growth, attr, rng=None):
+    draw = draw_pending_growth_reward_cards if growth else draw_pending_degradation_penalty_cards
+    cards = apply_fog_to_cards(draw(state,attr,3,rng),rng)
+    for index, card in enumerate(cards): card['choice_index'] = index
+    return RevertableDict(mode='growth' if growth else 'degradation',attr=attr,
+        remaining=1 if growth else 2,cards=RevertableList(RevertableDict(card) for card in cards))
+
+
+def reveal_pending_card(request, card, rng=None):
+    if card.get('fogged'):
+        card['fog_mode'] = fog_result_mode(request['mode']=='growth',rng)
+        card['fogged'] = False
+    return card
+
+
+def apply_pending_card_choice(state, request, card, rng=None):
+    growth = request['mode']=='growth'
+    attr = request['attr']
+    pending = state.growth_reward_pending if growth else state.degradation_penalty_pending
+    if request['remaining']<=0 or pending[attr]<=0:
+        return dict(applied=False,reason='no_pending_choice')
+    if not any(item['choice_index']==card['choice_index'] for item in request['cards']):
+        return dict(applied=False,reason='choice_already_consumed')
+    if card.get('fog_mode'):
+        resolve = resolve_fog_reward if growth else resolve_fog_penalty
+        outcome = resolve(state,attr,card,rng,mode=card['fog_mode'])
+        applied = outcome['mode'] in ('null','to_reward','to_penalty') or bool(outcome['result'] and outcome['result'].get('applied'))
+    else:
+        outcome = (apply_growth_reward if growth else apply_degradation_penalty)(state,attr,card,rng)
+        applied = outcome.get('applied',False)
+    if not applied: return dict(applied=False,outcome=outcome)
+    request['cards'][:] = [item for item in request['cards'] if item['choice_index']!=card['choice_index']]
+    request['remaining'] -= 1
+    if not request['remaining']:
+        pending[attr] -= 1
+    else:
+        legal = is_growth_reward_legal if growth else is_degradation_penalty_legal
+        draw = draw_growth_reward_cards if growth else draw_degradation_penalty_cards
+        for index, item in enumerate(request['cards']):
+            if not legal(state,attr,item):
+                replacement = draw(state,attr,1,rng)
+                if replacement:
+                    replacement[0].update(choice_index=item['choice_index'],fogged=item.get('fogged',False))
+                    request['cards'][index] = RevertableDict(replacement[0])
+    return dict(applied=True,outcome=outcome)
 
 
 def start_turn(state, time_slot):
@@ -4069,42 +4410,27 @@ def start_turn(state, time_slot):
 def resolve_action(state, schedule_spec):
     if state.current_time_slot not in TIME_SLOTS:
         return {"available": False, "reason": "not_action_round", "events": []}
-    result = {"schedule": schedule_spec, "mood_delta": getattr(schedule_spec, "mood_delta", 0), "events": []}
+    result = RevertableDict(schedule=schedule_spec,mood_delta=getattr(schedule_spec,"mood_delta",0),events=RevertableList())
     if getattr(schedule_spec, "check_spec", None) is not None:
         result["check"] = perform_check(state, schedule_spec.check_spec)
     return result
 
 
 def end_turn(state, turn_result, rng=None):
-    ensure_second_stage_state(state)
-    if state.current_time_slot not in TIME_SLOTS or turn_result.get("available") is False:
-        return {"available": False, "events": []}
-    events = list(turn_result.get("events", []))
-    check = turn_result.get("check")
-    if check is not None and not check.available:
-        return {"available": False, "events": []}
-    if check is not None:
-        apply_big_failure_degradation(state, check)
-        spec = getattr(check, "spec", None)
-        if spec is not None:
-            events.extend(settle_check_emotions(state, spec, check, rng))
-            if spec.outdoors:
-                events.extend(process_environment_exposure(state, rng))
-            events.extend(record_time_habit_action(state, spec.schedule_category))
-    weather_delta = int(getattr(check, "weather_mood_delta_base", 0)) if check is not None else 0
-    generic = CHECK_MOOD_DELTAS[check.rank] if check is not None else 0
-    mood_base = turn_result.get("mood_delta", 0) + weather_delta + generic
-    if check is not None and mood_base > 0:
-        mood_base *= space_mood_multiplier(check.spec.location, check.spec.social)
-    delta = apply_mood_delta(state, mood_base)
-    if check is not None and check.success and getattr(getattr(check, "spec", None), "sport", False):
-        delta += apply_exercise_mood_return(state, check.rank)
-    events.extend(process_disease_end_turn_checks(state, rng))
-    disease_event = maybe_trigger_disease_random_event(state, rng)
-    if disease_event:
-        events.append(disease_event)
+    check=turn_result.get('check')
+    if turn_result.get('time_advanced') or (check is not None and getattr(check,'time_advanced',False)):
+        return check.action_settlement if check is not None else turn_result.get('settlement',dict(events=[]))
+    if state.current_time_slot not in TIME_SLOTS or turn_result.get('available') is False:
+        return dict(available=False,events=[])
+    check=turn_result.get('check')
+    if check is not None and not check.available: return dict(available=False,events=[])
+    result=settle_action_round(state,turn_result.get('mood_delta',0),rng,check=check)
+    result['events'] = list(turn_result.get('events',())) + list(result['events'])
+    turn_result['time_advanced']=True
+    turn_result['settlement']=result
+    if check is not None: check.time_advanced=True
     advance_time_slot(state)
-    return {"mood_delta": delta, "mood": state.mood, "disease_state": state.disease_state, "events": events}
+    return result
 
 
 def advance_time_slot(state):
@@ -4137,7 +4463,7 @@ def action_clock_progress(state):
     return (6 + night_rounds, state.time_slot_index)
 
 
-def choose_meal(state, eat, special_event=None):
+def choose_meal(state, eat, special_event=None, *, food_type="盛宴", satiety=None, rng=None):
     """A meal has only eat/skip choices; authored events may hook into either."""
     ensure_second_stage_state(state)
     slot = state.current_time_slot
@@ -4147,8 +4473,8 @@ def choose_meal(state, eat, special_event=None):
     state.meal_choices[slot] = eat
     events = ["meal:{}:{}".format(slot, "eat" if eat else "skip")]
     if eat:
-        events.extend(consume_food(state, "盛宴"))
-    events.extend(finish_meal_node(state))
+        events.extend(consume_food(state, food_type, rng=rng, satiety=satiety))
+    events.extend(finish_meal_node(state, rng=rng))
     if special_event is not None:
         events.extend(special_event(state, slot, eat) or [])
     start_turn(state, NEXT_TIME_SLOT[slot])
@@ -4177,6 +4503,7 @@ def continue_night(state):
     ensure_second_stage_state(state)
     if state.current_time_slot not in SLEEP_DECISIONS:
         raise ValueError("Continuing the night requires a sleep decision.")
+    state.daytime_sleep_pending = None
     slot = "late_night_{}".format(state.night_actions_completed + 1)
     return start_turn(state, slot)
 
@@ -4210,21 +4537,14 @@ def wake_outcome(rank, forced_coma=False):
 
 
 def wake_requirement(state):
-    """Approved formal-POW curve; hold boundary targets outside fitted POW 6–20."""
-    z = int(clamp(state.formal_attributes["pow"], 6, 20)) - 6
-    # Exact half-up rounding of 15 + 1.88*z - 0.063*z*z.
-    return (WAKE_REQUIREMENT * 1000 + 1880 * z - 63 * z * z + 500) // 1000
+    a=clamp(state.formal_attributes['pow'],0,100)
+    return a/10.0+17-250.0/(a+40)
 
 
-def perform_wake_check(state, requirement=None, dice_ids=None, rng=None):
+def perform_wake_check(state, requirement=None, dice_ids=None, rng=None, bonus_die_ids=None):
     if requirement is None:
         requirement = wake_requirement(state)
-    return perform_check(state, CheckSpec("pow", requirement, dice_ids, action_type=ACTION_WAKE), rng)
-
-
-def drowsiness_check_modifier(state, attribute):
-    """Legacy compatibility: vNext replaced drowsiness with the distraction emotion."""
-    return 0
+    return perform_check(state, CheckSpec("pow", requirement, dice_ids, action_type=ACTION_WAKE, bonus_die_ids=bonus_die_ids), rng)
 
 
 def reduce_drowsiness(state, layers=1):
@@ -4304,6 +4624,22 @@ def settle_deep_fatigue(state, slept_day):
     return ["deep_fatigue_recovered"]
 
 
+def settle_morning(state,rng=None):
+    if state.last_morning_settled==state.day: return []
+    state.last_morning_settled=state.day
+    advance_disease_day(state)
+    events=list(state.morning_disease_events)
+    state.morning_disease_events.clear()
+    events.extend(grant_morning_training_compensation(state))
+    events.extend(settle_morning_mood(state,rng))
+    events.extend(settle_ordinary_medicine_morning(state,rng))
+    events.extend(settle_environment_diseases_morning(state,rng))
+    events.extend(settle_injuries_morning(state,rng))
+    events.extend(update_drug_dependence_day(state))
+    generate_weather(state,rng=daily_weather_rng(state))
+    return events
+
+
 def finish_wake(state, result, rng=None):
     """Settle the pending wake once; ordinary action/rest counters do not advance."""
     ensure_second_stage_state(state)
@@ -4353,12 +4689,7 @@ def finish_wake(state, result, rng=None):
     if skip:
         state.meal_choices["breakfast"] = False
     state.time_slot_index = skip
-    outcome["events"].extend(settle_morning_mood(state, rng))
-    outcome["events"].extend(settle_ordinary_medicine_morning(state, rng))
-    outcome["events"].extend(settle_environment_diseases_morning(state, rng))
-    outcome["events"].extend(settle_injuries_morning(state, rng))
-    outcome["events"].extend(update_drug_dependence_day(state))
-    generate_weather(state, rng=daily_weather_rng(state))
+    outcome["events"].extend(settle_morning(state,rng))
     start_turn(state, ("breakfast", "morning_2", "lunch")[skip])
     return outcome
 
@@ -4404,18 +4735,18 @@ def perform_sleep_quality_check(state, rng=None, bonus_die_ids=None):
     if int(getattr(state, "trazodone_sleep_bonus_day", -1)) == state.day:
         multiplier += .15
     if getattr(state, "trazodone_withdrawal_day", None) == state.day:
-        multiplier -= .075 * withdrawal_resilience_multiplier(state, "trazodone")
+        multiplier -= .075
     if state.current_weather in (WEATHER_STORM, WEATHER_BLIZZARD):
         multiplier -= .15
     if "thunder" in state.weather_overlays:
         multiplier -= .25
     elif "wind" in state.weather_overlays:
         multiplier -= .15
-    profile = mood_check_profile(mood_state(state))
-    total = dice_total * profile["dice_multiplier"] * max(.50, multiplier)
-    total *= (.85 if state.palpitations else 1.0) * alcohol_check_multiplier(state, None)
-    requirement = adjusted_requirement(int(math.floor(dice_max_total(dice) / 2.0)), profile)
-    rank = result_rank(total, requirement, dice_total, dice)
+    combined = max(.50, multiplier) * (.85 if state.palpitations else 1.0) * alcohol_check_multiplier(state, None)
+    total = dice_total
+    requirement = int(math.floor(dice_max_total(dice) / 2.0))
+    sleep_limits = dict(normal=math.floor(requirement/combined), hard=math.floor(2*requirement/combined), big=0, impossible=0)
+    rank = result_rank(total, requirement, dice_total, dice, thresholds=sleep_limits)
     if rank in (RESULT_BIG_FAILURE, RESULT_FAILURE):
         quality = SLEEP_QUALITY_POOR
     elif rank == RESULT_SUCCESS:
@@ -4423,11 +4754,13 @@ def perform_sleep_quality_check(state, rng=None, bonus_die_ids=None):
     else:
         quality = SLEEP_QUALITY_EXCELLENT
     normalized_rank = RESULT_FAILURE if rank == RESULT_BIG_FAILURE else RESULT_HARD_SUCCESS if rank == RESULT_BIG_SUCCESS else rank
-    result = CheckResult(available=True, attribute="con", requirement=requirement,
-        base_requirement=requirement, attribute_modifier=0, dice_multiplier=multiplier,
+    result = CheckResult(available=True, attribute="con", requirement=sleep_limits['normal'],
+        base_requirement=requirement, attribute_modifier=0, dice_multiplier=combined,
         dice_total=dice_total, total=total, rank=normalized_rank, success=quality != SLEEP_QUALITY_POOR,
         energy_cost=0, dice_ids=[die.id for die in dice], dice_results=rolls, dice_count=len(dice))
     result.quality = quality
+    result.thresholds = RevertableDict(sleep_limits)
+    result.raw_threshold = requirement/combined
     result.raw_rank = rank
     result.advantage_count = advantage_count
     result.disadvantage_count = disadvantage_count
@@ -4435,16 +4768,22 @@ def perform_sleep_quality_check(state, rng=None, bonus_die_ids=None):
     return result
 
 
-def restore_sleep_energy(state, quality, night_main):
-    before = int(state.energy)
+def restore_sleep_energy(state,quality,night_main,dice_total):
+    before=state.energy
     if night_main:
-        state.next_day_energy_cap_bonus = 1 if quality == SLEEP_QUALITY_EXCELLENT else 0
-    maximum = energy_max(state)
-    if quality == SLEEP_QUALITY_POOR:
-        state.energy = min(maximum, before + int(math.floor(maximum * .5)))
+        old=energy_max(state)
+        state.next_day_energy_cap_bonus=0
+        sync_energy_cap(state,old)
+    maximum=energy_max(state)
+    if quality==SLEEP_QUALITY_EXCELLENT:
+        state.energy=maximum
     else:
-        state.energy = maximum
-    return {"before": before, "after": int(state.energy), "maximum": maximum}
+        part=maximum//3 if quality==SLEEP_QUALITY_POOR else (2*maximum)//3
+        state.energy=min(maximum,state.energy+dice_total+part)
+    if night_main and quality==SLEEP_QUALITY_EXCELLENT:
+        state.next_day_energy_cap_bonus=1
+        sync_energy_cap(state,maximum)
+    return dict(before=before,after=state.energy,maximum=energy_max(state))
 
 
 def _downgrade_sleep_quality(quality):
@@ -4453,21 +4792,20 @@ def _downgrade_sleep_quality(quality):
     return SLEEP_QUALITY_POOR
 
 
-def begin_daytime_drunk_sleep(state, rng=None):
+def begin_daytime_drunk_sleep(state, rng=None, bonus_die_ids=None):
     """Complete daytime sleep; night-only settlement is deliberately excluded."""
     ensure_second_stage_state(state)
-    if state.intoxication < 2 or state.current_time_slot not in TIME_SLOTS[:6]:
+    if state.intoxication < 3 or state.current_time_slot not in TIME_SLOTS[:6]:
         return {"available": False, "reason": "daytime_drunk_sleep_unavailable", "events": []}
-    result = perform_sleep_quality_check(state, rng)
+    result = perform_sleep_quality_check(state, rng, bonus_die_ids)
     if not result.available:
         return {"available": False, "reason": result.reason, "events": []}
     apply_mood_delta(state, CHECK_MOOD_DELTAS[result.rank])
     quality = _downgrade_sleep_quality(result.quality)
-    recovery = restore_sleep_energy(state, quality, night_main=False)
+    recovery = restore_sleep_energy(state, quality, night_main=False, dice_total=result.dice_total)
     events = ["daytime_drunk_sleep", "sleep_quality:{}".format(quality)]
     events.extend(result.streak_events)
     events.extend(clear_sleep_emotions(state))
-    events.extend(clear_training_fatigue_on_sleep(state))
     remaining = 3
     while remaining > 0 and state.current_time_slot in TIME_SLOTS[:6]:
         remaining -= 1
@@ -4480,37 +4818,18 @@ def begin_daytime_drunk_sleep(state, rng=None):
             events.extend(finish_meal_node(state))
             next_slot = NEXT_TIME_SLOT[next_slot]
         start_turn(state, next_slot)
-    state.daytime_sleep_pending = RevertableDict(quality=quality) if state.current_time_slot in SLEEP_DECISIONS + ("forced_sleep",) else None
+    state.daytime_sleep_pending = RevertableDict(restored=recovery['after']-recovery['before']) if state.current_time_slot in SLEEP_DECISIONS + ("forced_sleep",) else None
     return {"available": True, "sleep_quality": quality, "quality_check": result,
             "energy_before": recovery["before"], "energy_after": recovery["after"],
             "can_continue_to_next_day": state.daytime_sleep_pending is not None, "events": events}
 
 
-def continue_daytime_sleep_to_next_day(state, rng=None):
-    """Finish the same sleep at night without rolling quality a second time."""
+def continue_daytime_sleep_to_next_day(state, rng=None, bonus_die_ids=None):
+    """Continuing at night is a new voluntary sleep, using the normal sleep flow."""
     ensure_second_stage_state(state)
     if state.daytime_sleep_pending is None:
         return {"available": False, "reason": "no_daytime_sleep_pending", "events": []}
-    quality = state.daytime_sleep_pending["quality"]
-    state.daytime_sleep_pending = None
-    events = settle_medication_day(state)
-    events.extend(end_day(state, rng, on_time=False, quality=quality)["events"])
-    state.next_day_energy_cap_bonus = 1 if quality == SLEEP_QUALITY_EXCELLENT else 0
-    events.extend(clear_sleep_emotions(state, night_main=True))
-    state.day += 1
-    state.weekday = 1 + (state.weekday % 7)
-    state.meal_choices = RevertableDict()
-    state.medicine_taken_today = RevertableDict()
-    state.psychiatric_extra_doses = 0
-    state.coffee_count_today = 0
-    events.extend(settle_morning_mood(state, rng))
-    events.extend(settle_ordinary_medicine_morning(state, rng))
-    events.extend(settle_environment_diseases_morning(state, rng))
-    events.extend(settle_injuries_morning(state, rng))
-    events.extend(update_drug_dependence_day(state))
-    generate_weather(state, rng=daily_weather_rng(state))
-    start_turn(state, "breakfast")
-    return {"available": True, "events": events}
+    return begin_sleep(state, rng, bonus_die_ids)
 
 
 def begin_sleep(state, rng=None, bonus_die_ids=None):
@@ -4524,15 +4843,27 @@ def begin_sleep(state, rng=None, bonus_die_ids=None):
     forced_coma = state.current_time_slot == "forced_sleep"
     night_actions = state.night_actions_completed
     slept_day = state.day
+    dice = usable_dice(state, 'con')
+    if not dice:
+        return dict(available=False, reason='no_usable_con_die', events=[])
+    advantage, disadvantage = sleep_advantage_counts(state, dice)
+    if advantage-disadvantage > len(bonus_die_ids or ()):
+        return dict(available=False, reason='bonus_choice_required', events=[])
     bedtime_events = settle_medication_day(state)
     quality_result = perform_sleep_quality_check(state, rng, bonus_die_ids)
     if not quality_result.available:
         return {"available": False, "reason": quality_result.reason, "events": []}
+    if state.daytime_sleep_pending is not None:
+        state.energy = max(0,state.energy-state.daytime_sleep_pending['restored'])
+        state.daytime_sleep_pending = None
     quality = quality_result.quality
     events = bedtime_events + ["sleep", "sleep_quality:{}".format(quality)] + quality_result.streak_events
-    apply_mood_delta(state, CHECK_MOOD_DELTAS[quality_result.rank])
+    apply_mood_delta(state, CHECK_MOOD_DELTAS[quality_result.rank] + rest_environment_mood(state,night=True))
+    events.extend(process_disease_end_turn_checks(state,rng))
+    event=maybe_trigger_disease_random_event(state,rng)
+    if event: events.append(event)
     events.extend(end_day(state, rng, on_time=on_time, quality=quality)["events"])
-    recovery = restore_sleep_energy(state, quality, night_main=True)
+    recovery = restore_sleep_energy(state, quality, night_main=True, dice_total=quality_result.dice_total)
     events.extend(clear_sleep_emotions(state, night_main=True))
     if is_dead(state):
         return {"available": True, "needs_wake_check": False, "events": events + ["death"]}
@@ -4548,12 +4879,7 @@ def begin_sleep(state, rng=None, bonus_die_ids=None):
     state.night_snack_eaten = False
     state.time_slot_index = 0
     if on_time:
-        events.extend(settle_morning_mood(state, rng))
-        events.extend(settle_ordinary_medicine_morning(state, rng))
-        events.extend(settle_environment_diseases_morning(state, rng))
-        events.extend(settle_injuries_morning(state, rng))
-        events.extend(update_drug_dependence_day(state))
-        generate_weather(state, rng=daily_weather_rng(state))
+        events.extend(settle_morning(state,rng))
         start_turn(state, "breakfast")
     else:
         state.sleep_pending = RevertableDict(forced_coma=forced_coma, night_actions=night_actions, slept_day=slept_day)
@@ -4568,14 +4894,22 @@ def end_day(state, rng=None, on_time=None, quality=SLEEP_QUALITY_GOOD):
     ensure_second_stage_state(state)
     if is_dead(state):
         return {"events": ["death"]}
+    if state.last_day_settled==state.day: return dict(events=[])
+    state.last_day_settled=state.day
+    before_cap=energy_max(state)
     events = ["sleep_recovery", "small_rest"]
     events.extend(settle_medication_day(state))
     apply_sleep_recovery(state, quality)
-    events.extend(process_small_rest(state, rng))
     # Night-only recovery: daytime rest and standalone growth settlement do not heal.
     restored = heal_health(state, health_max(state) / 40.0)
     if restored:
         events.append("health_restored:{:g}".format(restored))
+    events.extend(process_small_rest(state,rng))
+    events.extend(settle_deferred_recovery(state,rng))
+    if state.disease_state==DISEASE_NONE:
+        add_formal_attribute(state,'pow',1)
+        events.append('stable_daily_pow:1')
+    if hasattr(state,'reading_fatigue'): state.reading_fatigue=0
     if on_time is None:
         on_time = state.current_time_slot == "sleep_decision"
     recovering = state.deep_fatigue is not None
@@ -4586,11 +4920,11 @@ def end_day(state, rng=None, on_time=None, quality=SLEEP_QUALITY_GOOD):
         state.good_routine_streak = 0 if recovering else state.good_routine_streak + 1
     else:
         state.good_routine_streak = 0
-    if state.ember is not None and state.disease_state != DISEASE_DEPRESSION:
+    if state.ember is not None and not (state.disease_state == DISEASE_DEPRESSION and state.disease_stage == 3):
         state.ember = max(0, state.ember - 1)
         events.append("ember_decay:{}".format(state.ember))
     if state.bipolar_ember is not None:
-        if state.disease_state in (DISEASE_MANIA, DISEASE_DEPRESSION):
+        if state.disease_state in (DISEASE_MANIA, DISEASE_DEPRESSION) and state.disease_stage == 3:
             state.bipolar_ember = 180
         else:
             state.bipolar_ember = max(0, state.bipolar_ember - 1)
@@ -4608,6 +4942,7 @@ def end_day(state, rng=None, on_time=None, quality=SLEEP_QUALITY_GOOD):
     # Late-night disease expiry waits for fatigue/protection at the waking node.
     if state.good_routine_streak >= 7:
         state.good_routine = True
+    sync_energy_cap(state,before_cap)
     return {"events": events}
 
 
@@ -4617,5 +4952,4 @@ def end_week_if_needed(state, rng=None):
     if state.day % 7 == 0 or state.weekday == 7:
         events.append("large_rest")
         events.extend(process_large_rest(state, rng))
-        state.late_night_energy_schedule_week_count = 0
     return {"events": events}

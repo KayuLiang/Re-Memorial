@@ -35,6 +35,13 @@ transform phone_still:
     alpha 1.0
     yoffset 0
 
+transform phone_advance_bob:
+    subpixel True
+    yoffset 0
+    ease .65 yoffset -5
+    ease .65 yoffset 0
+    repeat
+
 screen phone_panel(start_app="home", start_chat=None, story_mode=False, reply_session=False):
     modal True
     zorder 210
@@ -53,17 +60,22 @@ screen phone_panel(start_app="home", start_chat=None, story_mode=False, reply_se
 
     $ close_action = Return("closed") if story_mode else Hide("phone_panel")
     key "game_menu" action (NullAction() if reply_session else (Function(phone_back) if phone_app != "home" else close_action))
+    # Child viewports scroll first; unused wheel events stay inside the phone.
+    key "rollback" action NullAction()
+    key "rollforward" action NullAction()
     if not reply_session:
         use modal_dim_background
     fixed:
         at (phone_still if phone_reply_entry or reply_session else phone_open)
         use phone_shell(phone_app, chat_contact, story_mode, False, phone_mode, phone_entry_y, phone_entry_mode, phone_direction, phone_scroll, phone_new_index, phone_follow)
     if not reply_session:
-        textbutton "收起手机":
+        imagebutton:
             id "phone_close"
-            style "phone_close_button"
-            xpos (1280 + int(PHONE_WIDTH * PHONE_MODE_SCALE[PHONE_MODE_CONTENT] / 2) + 40)
-            ypos 76
+            alt "收起手机"
+            idle Transform("gui/phone_modern/phosphor/x-circle.svg", xysize=(56, 56), matrixcolor=ColorizeMatrix("#f3f5f8", "#f3f5f8"))
+            hover Transform("gui/phone_modern/phosphor/x-circle.svg", xysize=(56, 56), matrixcolor=ColorizeMatrix("#77aaff", "#77aaff"))
+            xpos (1280 + int(PHONE_WIDTH * PHONE_MODE_SCALE[phone_mode] / 2) + 12)
+            ypos max(20, PHONE_MODE_Y[phone_mode] - 28)
             action close_action
     if story_mode and not reply_session:
         # Resume old saves paused in the former in-phone composer through the story.
@@ -110,7 +122,7 @@ screen phone_status_bar():
 
 screen phone_page(app, contact, story_mode, background, mode, scroll, new_index, follow):
     if app == "home":
-        use phone_home
+        use phone_home(mode)
     elif app == "messages":
         if contact:
             use phone_chat(contact, story_mode, background, mode, scroll, new_index, follow)
@@ -121,7 +133,7 @@ screen phone_page(app, contact, story_mode, background, mode, scroll, new_index,
     else:
         use phone_placeholder(dict((a[0], a[1]) for a in phone_apps).get(app, "应用"))
 
-screen phone_header(title, background=False, continue_action=None):
+screen phone_header(title, background=False):
     fixed:
         xysize (PHONE_PAGE_WIDTH, 88)
         button:
@@ -134,13 +146,6 @@ screen phone_header(title, background=False, continue_action=None):
             add "gui/phone_modern/back.svg" xysize (38, 38) align (.5, .5) alpha (.3 if phone_navigation_locked() else 1.0)
         if title != "信息":
             text title style "phone_title" xalign .5 ypos 16
-        if continue_action is not None and not background:
-            textbutton "继续":
-                id "phone_reply_prompt"
-                style "phone_quiet_button"
-                xalign 1.0
-                ysize 72
-                action continue_action
         add Solid("#e0e5ec", xsize=PHONE_PAGE_WIDTH-24, ysize=1) pos (12, 85)
 
 screen phone_avatar(contact_id, edge=72):
@@ -155,38 +160,49 @@ screen phone_avatar(contact_id, edge=72):
         else:
             text dict((c[0], c[1][0]) for c in phone_contacts).get(contact_id, "我") style "phone_text" size (edge // 2) align (.5, .5) color "#597080"
 
-screen phone_home():
-    text phone_date_text() style "phone_muted" xalign .5 ypos 98
-    text phone_clock_text() style "phone_text" size 104 xalign .5 ypos 147 color "#20364e"
-    text "Re: Memorial" style "phone_muted" size 22 xalign .5 ypos 280
-    grid 3 3:
-        xalign .5
-        ypos 414
-        spacing 30
-        for app_id, app_name, app_icon, app_color in phone_apps:
-            button:
-                id ("phone_app_" + app_id)
-                xysize (150, 164)
-                padding (0, 0)
-                background None
-                action Function(phone_navigate, app_id)
-                vbox:
-                    xalign .5
-                    spacing 14
-                    frame:
-                        xalign .5
-                        xysize (104, 104)
+screen phone_home(mode=PHONE_MODE_CONTENT):
+    viewport:
+        id "phone_home_viewport"
+        xysize (PHONE_PAGE_WIDTH, phone_visible_page_height(mode))
+        mousewheel True
+        draggable True
+        arrowkeys True
+        pagekeys True
+        fixed:
+            xsize PHONE_PAGE_WIDTH
+            yfit True
+            text phone_date_text() style "phone_muted" xalign .5 ypos 98
+            text phone_clock_text() style "phone_text" size 104 xalign .5 ypos 147 color "#20364e"
+            text "Re: Memorial" style "phone_muted" size 22 xalign .5 ypos 280
+            grid 3 3:
+                xalign .5
+                ypos 414
+                spacing 30
+                for app_id, app_name, app_icon, app_color in phone_apps:
+                    button:
+                        id ("phone_app_" + app_id)
+                        alt app_name
+                        xysize (150, 164)
                         padding (0, 0)
-                        background phone_round("blue" if app_id == "messages" else "dark")
-                        add ("gui/phone_modern/" + app_id + ".svg") xysize (60, 60) align (.5, .5)
-                        if app_id == "messages" and phone_unread("ami"):
+                        background None
+                        action Function(phone_navigate, app_id)
+                        vbox:
+                            xalign .5
+                            spacing 14
                             frame:
-                                background phone_round("blue")
-                                xysize (32, 32)
+                                xalign .5
+                                xysize (104, 104)
                                 padding (0, 0)
-                                align (1.12, -.12)
-                                text str(phone_unread("ami")) style "phone_badge"
-                    text app_name style "phone_text" size 27 xalign .5
+                                background phone_round("blue" if app_id == "messages" else "dark")
+                                add ("gui/phone_modern/" + app_id + ".svg") xysize (60, 60) align (.5, .5)
+                                if app_id == "messages" and phone_unread("ami"):
+                                    frame:
+                                        background phone_round("blue")
+                                        xysize (32, 32)
+                                        padding (0, 0)
+                                        align (1.12, -.12)
+                                        text str(phone_unread("ami")) style "phone_badge"
+                            text app_name style "phone_text" size 27 xalign .5
 
 screen phone_messages(story_mode=False, background=False):
     use phone_header("信息", background)
@@ -226,8 +242,9 @@ screen phone_chat(contact_id, story_mode=False, background=False, mode=PHONE_MOD
     $ contact_name = dict((c[0], c[1]) for c in phone_contacts).get(contact_id, "")
     $ chat_lines = phone_history(contact_id)
     $ phase = phone_chat_phase(contact_id, story_mode)
-    $ footer_y = phone_visible_page_height(mode) - (70 if phase == "incoming" else 0)
-    use phone_header(contact_name, background, Return("reply_prompt") if phase == "reply_prompt" else None)
+    $ waiting_to_continue = renpy.get_screen("phone_story_sent_wait") is not None
+    $ footer_y = phone_visible_page_height(mode) - (70 if phase in ("incoming", "reply_prompt") or waiting_to_continue else 0)
+    use phone_header(contact_name, background)
     viewport:
         id "phone_chat_viewport"
         pos (8, 112)
@@ -281,13 +298,25 @@ screen phone_chat(contact_id, story_mode=False, background=False, mode=PHONE_MOD
         if phone_new_index is not None:
             timer .18 action SetScreenVariable("phone_new_index", None)
         if phase == "incoming":
-            textbutton "阅读下一条消息":
-                id "phone_next"
-                style "phone_quiet_button"
-                xalign .5
-                ypos footer_y
-                ysize 56
-                action Function(phone_chat_event, phone_scroll)
+            use phone_advance_button("phone_next", "阅读下一条消息", Function(phone_chat_event, phone_scroll), footer_y)
+        elif phase == "reply_prompt":
+            use phone_advance_button("phone_reply_prompt", "继续阅读", Return("reply_prompt"), footer_y)
+        elif waiting_to_continue:
+            use phone_advance_button("phone_continue", "继续剧情", Return(), footer_y)
+
+screen phone_advance_button(button_id, description, advance_action, footer_y):
+    button:
+        id button_id
+        alt description
+        xysize (56, 56)
+        padding (0, 0)
+        background Transform("gui/phone_modern/phosphor/circle-fill.svg", xysize=(56, 56), matrixcolor=ColorizeMatrix("#2868c7", "#2868c7"))
+        hover_background Transform("gui/phone_modern/phosphor/circle-fill.svg", xysize=(56, 56), matrixcolor=ColorizeMatrix("#184b98", "#184b98"))
+        xalign .5
+        ypos footer_y
+        at phone_advance_bob
+        action advance_action
+        add "gui/phone_modern/phosphor/caret-down-fill.svg" xysize (28, 28) align (.5, .5) matrixcolor ColorizeMatrix("#ffffff", "#ffffff")
 
 screen phone_bubble(msg):
     frame:
@@ -381,12 +410,6 @@ style phone_primary_button_text is phone_text:
     size 25
     color "#ffffff"
     align (.5, .5)
-
-style phone_close_button is phone_primary_button:
-    background phone_round("dark")
-    padding (24, 15)
-
-style phone_close_button_text is phone_primary_button_text
 
 style phone_calc_button is phone_primary_button:
     xysize (127, 90)

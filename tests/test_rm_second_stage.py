@@ -6,32 +6,25 @@ from game.systems import rm_core as rm
 
 class RMSecondStageTests(unittest.TestCase):
     def test_mood_disease_entry_stable_switch_and_sleep_recovery(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(1))
-        character.mood = 100
-
-        self.assertEqual(rm.get_mood_state(character), rm.MOOD_HIGH)
-        self.assertAlmostEqual(rm.calculate_k_pow(character), 1.0)
-        self.assertGreater(rm.calculate_enter_disease_probability(character), 0)
-
+        character=rm.create_initial_character(rng=random.Random(1));character.mood=100
+        self.assertEqual(rm.get_mood_state(character),rm.MOOD_STABLE)
+        self.assertAlmostEqual(rm.calculate_k_pow(character),.85)
+        self.assertEqual(rm.calculate_enter_disease_probability(character),1)
         rm.apply_disease_entry(character)
-        self.assertEqual(character.disease_state, rm.DISEASE_MANIA)
-        self.assertEqual(character.man, 100)
-        character.mood = 50
-        self.assertEqual(rm.get_mood_state(character), rm.DISEASE_MANIA)
-
+        self.assertEqual((character.disease_state,character.disease_stage,character.man),(rm.DISEASE_MANIA,1,0))
+        character.mood=50
+        self.assertEqual(rm.get_mood_state(character),rm.MOOD_HIGH)
         rm.apply_stable_return(character)
-        self.assertEqual(character.disease_state, rm.DISEASE_NONE)
-        self.assertEqual(character.man, 0)
-        self.assertEqual(character.dep, 0)
-
-        character.mood = 100
+        self.assertEqual((character.disease_state,character.man,character.dep),(rm.DISEASE_NONE,0,0))
+        character.mood=100
+        expected=100*rm.sleep_factor(character)
         rm.apply_sleep_recovery(character)
-        self.assertEqual(character.mood, 95)
+        self.assertAlmostEqual(character.mood,expected)
 
     def test_attribute_rest_growth_counters_and_large_rest_degradation(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(2))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(2))
 
-        for _ in range(4):
+        for _ in range(12):
             rm.add_attribute_bonus(character, "str", 1)
         self.assertEqual(character.dice_growth_progress["str"], 0)
         self.assertEqual(character.growth_reward_pending["str"], 1)
@@ -43,11 +36,11 @@ class RMSecondStageTests(unittest.TestCase):
 
         character.attribute_values["str"] = 1
         rm.process_large_rest(character, rng=random.Random(1))
-        self.assertEqual(character.formal_attributes["str"], 4)
+        self.assertEqual(character.formal_attributes["str"], 11)
         self.assertEqual(character.attribute_values["str"], 0)
 
     def test_large_rest_does_not_repeat_small_rest(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(12))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(12))
         character.attribute_bonuses["str"] = [{"value": 1, "source": "test"}]
 
         events = rm.process_large_rest(character, rng=random.Random(0))
@@ -57,9 +50,9 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertEqual(character.attribute_bonuses["str"], [{"value": 1, "source": "test"}])
 
     def test_growth_and_degradation_card_backends(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(3))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(3))
 
-        rm.add_dice_growth_progress(character, "int", 6)
+        rm.add_dice_growth_progress(character, "int", 18)
         events = rm.process_dice_growth_progress_on_small_rest(character)
         self.assertIn("growth_reward_pending:int", events)
         cards = rm.draw_growth_reward_cards(character, "int", draw_count=3, rng=random.Random(4))
@@ -83,7 +76,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertTrue(any(die.enchantment == rm.ENCHANT_SEAL for die in character.dice_for("dex")))
 
     def test_pending_growth_reward_and_degradation_penalty_draws_are_consumed(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(13))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(13))
         character.growth_reward_pending["int"] = 1
         character.degradation_penalty_pending["dex"] = 1
 
@@ -130,7 +123,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertEqual(rm.INCREASE_FACE_AMOUNT_WEIGHTS["increase_chosen_face"], {2: 4, 1: 8})
 
     def test_new_die_reward_card_records_sides_total_and_description(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(24))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(24))
         card = rm.build_growth_reward_card(character, "str", "add_new_die", rng=random.Random(25))
 
         self.assertIn(card["die_sides"], (6, 8, 10))
@@ -138,7 +131,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertIn("骰面总和为{}的{}面骰".format(card["face_total"], card["die_sides"]), rm.card_description(card))
 
     def test_new_die_reward_applies_card_sides_and_face_total(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(26))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(26))
         card = {"type": "add_new_die", "die_sides": 6, "face_total": 24}
 
         rm.apply_growth_reward(character, "str", card, rng=random.Random(27))
@@ -182,7 +175,7 @@ class RMSecondStageTests(unittest.TestCase):
             self.assertEqual(capped.faces, [8] * 8)
             self.assertEqual(state.growth_reward_pending["str"], 0)
 
-    def test_replacement_cards_reveal_values_for_each_target_type(self):
+    def test_replacement_cards_fix_one_value_from_attribute_maximum(self):
         class HighBandLowValue(random.Random):
             def uniform(self, low, high):
                 return low
@@ -192,28 +185,70 @@ class RMSecondStageTests(unittest.TestCase):
         state = rm.create_initial_character(rng=random.Random(82))
         small = state.dice_for("str")[0]
         state.dice_pool.append(rm.RMDice("str_d12", "str", [1] * 12))
+        state.dice_pool.append(rm.RMDice("foreign_d20", "int", [1] * 20))
         for kind in rm.REPLACEMENT_FACE_BAND_WEIGHTS:
             card = rm.build_growth_reward_card(state, "str", kind, HighBandLowValue())
-            self.assertEqual(card["new_face_values"], {"6": 5, "12": 9})
-            self.assertIn("d6：5", rm.card_description(card))
-            self.assertIn("d12：9", rm.card_description(card))
+            self.assertEqual(card, {"type": kind, "new_face_value": 9})
+            self.assertIn("数值为9", rm.card_description(card))
             for die in (small, state.find_die("str_d12")):
                 die.faces = [1] * len(die.faces)
+                self.assertEqual(rm.replacement_face_value(card, die), 9)
                 selected = dict(card, type="replace_chosen_face_chosen_die", die_id=die.id, face_index=0)
                 self.assertTrue(rm.apply_growth_reward(state, "str", selected)["applied"])
-                self.assertEqual(die.faces[0], card["new_face_values"][str(len(die.faces))])
+                self.assertEqual(die.faces[0], min(9, len(die.faces)))
+                self.assertEqual(card["new_face_value"], 9)
         self.assertEqual(rm._face_value_for_band(20, "low", HighBandLowValue()), 2)
         self.assertEqual(rm._face_value_for_band(12, "low", HighBandLowValue()), 2)
 
+    def test_replacement_draws_once_and_does_not_depend_on_target_or_pool_changes(self):
+        state = rm.create_initial_character(rng=random.Random(82))
+        state.dice_pool.extend([rm.RMDice("str_d8", "str", [1]*8), rm.RMDice("str_d12", "str", [1]*12)])
+        for kind in rm.REPLACEMENT_FACE_BAND_WEIGHTS:
+            rng, expected_rng = random.Random(61), random.Random(61)
+            expected = rm._replacement_face_value(kind, 12, expected_rng)
+            card = rm.build_growth_reward_card(state, "str", kind, rng)
+            self.assertEqual(card["new_face_value"], expected)
+            self.assertEqual(rng.getstate(), expected_rng.getstate())
+            for die in state.dice_for('str'):
+                self.assertEqual(rm.replacement_face_value(card, die), expected)
+            # A revealed value stays fixed even if a die's type changes later.
+            changed = rm.RMDice('later', 'str', [1]*20)
+            self.assertEqual(rm.replacement_face_value(card, changed), expected)
+            self.assertEqual(rng.getstate(), expected_rng.getstate())
+
+    def test_replacement_band_weights_select_expected_ranges(self):
+        class BandSample(random.Random):
+            def __init__(self, ticket):
+                super().__init__(0)
+                self.ticket = ticket
+            def uniform(self, low, high):
+                return self.ticket
+            def randint(self, low, high):
+                return low
+        # For D12, the low ends of high/mid/low are 9/5/2.
+        for kind, weights in rm.REPLACEMENT_FACE_BAND_WEIGHTS.items():
+            values = [rm._replacement_face_value(kind,12,BandSample(i+.5)) for i in range(6)]
+            self.assertEqual([values.count(v) for v in (9,5,2)], [weights[b] for b in ('high','mid','low')])
+
+    def test_already_revealed_legacy_replacement_cards_still_apply(self):
+        state = rm.create_initial_character(rng=random.Random(82))
+        state.dice_pool.append(rm.RMDice("str_d12", "str", [1]*12))
+        card = dict(type='replace_chosen_face_chosen_die',new_face_values={'6':5,'12':9})
+        self.assertIn('d6：5', rm.card_description(card))
+        for die in state.dice_for('str'):
+            selected = dict(card,die_id=die.id,face_index=0)
+            self.assertTrue(rm.apply_growth_reward(state,'str',selected)['applied'])
+            self.assertEqual(die.faces[0], card['new_face_values'][str(len(die.faces))])
+
     def test_reward_cards_do_not_mix_chosen_and_random_die_wording(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(30))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(30))
 
         for card_type in rm.GROWTH_REWARD_TYPES:
             card = rm.build_growth_reward_card(character, "str", card_type, rng=random.Random(31))
             self.assertNotIn("选择或随机", rm.card_description(card))
 
     def test_upgrade_die_type_has_separate_random_and_chosen_cards(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(32))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(32))
         character.dice_pool.append(rm.RMDice("str_extra", "str", [9] * 12))
         target = character.dice_for("str")[0]
         other = character.dice_for("str")[1]
@@ -305,23 +340,24 @@ class RMSecondStageTests(unittest.TestCase):
         character = rm.create_initial_character(rng=random.Random(44))
         die = character.dice_for("str")[0]
         die.faces = [12, 1, 9, 2, 10, 3, 8, 4, 11, 5, 6, 7]
-        floor_die = rm.RMDice("str_floor", "str", [1, 2, 3, 4, 5, 6])
+        floor_die = rm.RMDice("str_floor", "str", [1, 2, 3, 4])
         character.dice_pool.append(floor_die)
-        for sides in (10, 8, 6):
+        for sides in (10, 8, 6, 4):
             remaining = list(die.faces)
             for _ in range(2):
                 remaining.remove(min(remaining))
             result = rm.apply_degradation_penalty(character, "str", {"type": "downgrade_die_type"})
             self.assertTrue(result["applied"])
             self.assertEqual(die.faces, [min(value, sides) for value in remaining])
-            self.assertEqual(floor_die.faces, [1, 2, 3, 4, 5, 6])
+            self.assertEqual(floor_die.faces, [1, 2, 3, 4])
         character.degradation_penalty_pending["str"] = 1
         self.assertFalse(rm.apply_pending_degradation_penalty(character, "str", {"type": "downgrade_die_type"})["applied"])
         self.assertEqual(character.degradation_penalty_pending["str"], 1)
 
-    def test_d6_is_not_a_legal_downgrade_target_for_any_allocated_attribute(self):
+    def test_d4_is_not_a_legal_downgrade_target_for_any_allocated_attribute(self):
         character = rm.create_initial_character(rng=random.Random(45))
         for attr in rm.ALLOCATED_ATTRIBUTES:
+            character.dice_for(attr)[0].faces = [1, 2, 3, 4]
             before = list(character.dice_for(attr)[0].faces)
             self.assertEqual(rm.dice_type_change_candidates(character, attr, upgrade=False), [])
             self.assertNotIn("downgrade_die_type", rm.legal_degradation_penalty_types(character, attr))
@@ -332,8 +368,21 @@ class RMSecondStageTests(unittest.TestCase):
             self.assertFalse(result["applied"])
             self.assertEqual(character.dice_for(attr)[0].faces, before)
 
+    def test_d6_can_degrade_to_d4_and_later_upgrade_without_restoring_lost_faces(self):
+        for attr in rm.ALLOCATED_ATTRIBUTES:
+            character = rm.create_initial_character(rng=random.Random(45))
+            die = character.dice_for(attr)[0]
+            die.faces = [1, 2, 4, 5, 6, 6]
+            self.assertIn('downgrade_die_type', rm.legal_degradation_penalty_types(character, attr))
+            self.assertTrue(rm.apply_degradation_penalty(character, attr, {'type':'downgrade_die_type'})['applied'])
+            self.assertEqual(die.faces, [4, 4, 4, 4])
+            self.assertNotIn('downgrade_die_type', rm.legal_degradation_penalty_types(character, attr))
+            card = {'type':'upgrade_chosen_die_type', 'die_id':die.id}
+            self.assertTrue(rm.apply_growth_reward(character, attr, card)['applied'])
+            self.assertEqual(die.faces, [4, 4, 4, 4, 4, 4])
+
     def test_negative_enchant_rewards_require_and_use_chosen_die(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(34))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(34))
         character.dice_pool.append(rm.RMDice("str_extra", "str", [9, 9, 9, 9]))
         first = character.dice_for("str")[0]
         second = character.dice_for("str")[1]
@@ -362,7 +411,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertIn(first.enchantment, rm.POSITIVE_ENCHANTMENTS)
 
     def test_reward_cards_apply_replace_value_and_increase_amount(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(21))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(21))
         die = character.dice_for("str")[0]
         die.faces = [1, 2, 3, 4, 5, 6]
 
@@ -382,7 +431,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertEqual(die.faces, [1, 6, 5, 4, 5, 6])
 
     def test_chosen_die_and_face_cards_use_player_selection(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(18))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(18))
         character.dice_pool.append(rm.RMDice("str_extra", "str", [9, 9, 9, 9]))
         target = character.dice_for("str")[0]
         other = character.dice_for("str")[1]
@@ -415,7 +464,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertEqual(other.faces, [9, 9, 9, 9])
 
     def test_fog_cards_and_temporary_enchant_decay(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(6))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(6))
         cards = [{"type": "add_new_die"}, {"type": "upgrade_random_die_type"}, {"type": "add_light_enchant"}]
 
         fogged = rm.apply_fog_to_cards(cards, rng=random.Random(7))
@@ -432,7 +481,7 @@ class RMSecondStageTests(unittest.TestCase):
         self.assertIsNone(die.enchantment)
 
     def test_full_turn_day_and_week_entry_points(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(8))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(8))
         rm.start_turn(character, "morning_1")
         result = rm.resolve_action(character, rm.ScheduleSpec("mock_study", "Mock Study", mood_delta=5))
         settlement = rm.end_turn(character, result, rng=random.Random(9))

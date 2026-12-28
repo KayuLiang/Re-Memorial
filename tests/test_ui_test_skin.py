@@ -10,6 +10,7 @@ TEST_STORY_PATH = GAME_DIR / "story" / "9-9-9-test-flow.rpy"
 STORY_HUD_PATH = GAME_DIR / "screens_story_hud.rpy"
 SCREENS_PATH = GAME_DIR / "screens.rpy"
 ATTRIBUTE_CHECKS_PATH = GAME_DIR / "screens_attribute_checks.rpy"
+SELECTOR_PATH = GAME_DIR / "ui" / "rm_action_selector.rpy"
 TEST_SCHEDULES_PATH = GAME_DIR / "systems" / "rm_test_schedules.rpy"
 UI_TEST_ASSET_DIR = GAME_DIR / "gui" / "ui_test_skin"
 
@@ -143,7 +144,8 @@ class UiTestSkinTests(unittest.TestCase):
         story_source = TEST_STORY_PATH.read_text(encoding="utf-8")
 
         self.assertIn("gui/ui_test_skin/close_circle.png", skin_source)
-        self.assertGreaterEqual((skin_source + attribute_source + schedule_source).count("use rm_ui_test_close_button"), 7)
+        reward_source = (GAME_DIR / "ui" / "rm_dice_rewards.rpy").read_text(encoding="utf-8")
+        self.assertGreaterEqual((skin_source + attribute_source + schedule_source + reward_source + SELECTOR_PATH.read_text(encoding="utf-8")).count("use rm_ui_test_close_button"), 7)
         self.assertIn('Return("__rm_ui_test_exit__")', skin_source)
         self.assertIn('if selected_schedule == "__rm_ui_test_exit__":', story_source)
         self.assertIn('if selected_die_ids == "__rm_ui_test_exit__":', story_source)
@@ -161,13 +163,15 @@ class UiTestSkinTests(unittest.TestCase):
         flat = (GAME_DIR / "ui/rm_hud_flat.rpy").read_text(encoding="utf-8")
         self.assertIn("or rm_ui_test_skin_active", flat)
 
-    def test_refactored_choices_keep_test_exit_and_legacy_schedule_skin(self):
+    def test_refactored_choices_keep_test_exit_and_selector(self):
         attribute_source = ATTRIBUTE_CHECKS_PATH.read_text(encoding="utf-8")
         schedule_source = TEST_SCHEDULES_PATH.read_text(encoding="utf-8")
         self.assertIn("if rm_ui_test_skin_active:", attribute_source)
         self.assertIn("use rm_ui_test_close_button()", attribute_source)
         self.assertIn("ConditionSwitch", schedule_source)
-        self.assertIn("gui/ui_test_skin/dice_list.png", schedule_source)
+        selector = SELECTOR_PATH.read_text(encoding="utf-8")
+        self.assertIn("screen rm_test_schedule_select(outing=False):", selector)
+        self.assertIn("use rm_ui_test_close_button()", selector)
         self.assertIn('font rememorial_ui_font', attribute_source)
         self.assertIn('bold False', attribute_source)
 

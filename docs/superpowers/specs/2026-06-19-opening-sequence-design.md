@@ -450,7 +450,7 @@ CRT screen 继续保持非 modal。免责声明不使用 CRT。需要交互的�
 - 倒计时 CG 与碎片 CG；
 - 正式属性骰换算公式；
 - 完整 Mood、MAN、DEP 系统；
-- 日程、精力和随机事件系统；
+- 行动、精力和随机事件系统；
 - 多周目 Start/Restart、Exit/Reset 改写；
 - 后续章节 UI；
 - 未经用户确认的新正史内容；

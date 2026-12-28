@@ -1,0 +1,49 @@
+{
+  "library": "Pictogrammers Material Design Icons",
+  "approval": "用户于2026-09-27批准候选图标板整套接入",
+  "license_source": "https://github.com/Templarian/MaterialDesign/blob/master/LICENSE",
+  "items": {
+    "水": "cup-water",
+    "冰": "cube-outline",
+    "米饭": "rice",
+    "方便面": "noodles",
+    "蛋": "egg",
+    "苹果": "food-apple",
+    "橘子": "fruit-citrus",
+    "柠檬": "fruit-citrus",
+    "梨": "fruit-pear",
+    "西瓜": "fruit-watermelon",
+    "葡萄": "fruit-grapes",
+    "菠萝": "fruit-pineapple",
+    "辣椒": "chili-hot",
+    "胡萝卜": "carrot",
+    "普通蘑菇": "mushroom",
+    "松茸": "mushroom",
+    "禽肉": "food-drumstick",
+    "兽肉": "food-steak",
+    "鱼肉": "fish",
+    "果酱": "bottle-tonic",
+    "优质果酱": "bottle-tonic",
+    "番茄酱": "bottle-tonic",
+    "辣椒酱": "bottle-tonic",
+    "老干爹辣椒酱": "bottle-tonic"
+  },
+  "ui": {
+    "kitchen": "pot-steam",
+    "archive": "book-open-page-variant",
+    "stock": "archive",
+    "clear": "delete",
+    "info": "information",
+    "exit": "exit-to-app",
+    "cook": "pot-steam",
+    "close": "close",
+    "previous": "chevron-left",
+    "next": "chevron-right",
+    "search": "magnify"
+  },
+  "recipes": {
+    "recipe_139": "food-variant"
+  },
+  "recipe_fallback": "food-variant",
+  "missing_item_fallback": "text"
+}

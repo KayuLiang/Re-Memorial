@@ -6,7 +6,7 @@ from game.systems import rm_core, rm_case
 
 class CasePresentationTests(unittest.TestCase):
     def setUp(self):
-        self.character = rm_core.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(7))
+        self.character = rm_core.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(7))
 
     def test_snapshot_does_not_migrate_live_character(self):
         del self.character.dice_growth_progress
@@ -20,10 +20,10 @@ class CasePresentationTests(unittest.TestCase):
         self.character.attribute_values["str"] = 25
         self.character.attribute_values["dex"] = -10
         data = rm_case.snapshot(self.character)
-        self.assertEqual(data["attributes"]["str"]["current"], 28)
-        self.assertEqual(data["attributes"]["str"]["effective"], 20)
-        self.assertEqual(data["attributes"]["dex"]["current"], -7)
-        self.assertEqual(rm_case.radar_fractions(data["attributes"])[:2], [1, 0])
+        self.assertEqual(data["attributes"]["str"]["current"], 35)
+        self.assertEqual(data["attributes"]["str"]["effective"], 35)
+        self.assertEqual(data["attributes"]["dex"]["current"], 0)
+        self.assertEqual(rm_case.radar_fractions(data["attributes"])[:2], [.35, 0])
 
     def test_zero_training_is_not_owned_or_unlocked(self):
         rows = rm_case.snapshot(self.character)["statuses"]
@@ -63,10 +63,14 @@ class CasePresentationTests(unittest.TestCase):
 
     def test_historical_mood_description_has_no_stale_value(self):
         self.character.mood = 99
+        self.character.disease_state = rm_core.DISEASE_MANIA
+        self.character.disease_stage = 1
         history = rm_case.remember({}, rm_case.snapshot(self.character)["statuses"])
         self.character.mood = 0
+        self.character.disease_state = rm_core.DISEASE_NONE
+        self.character.disease_stage = 0
         current = rm_case.snapshot(self.character)["statuses"]
-        high = next(row for row in rm_case.dictionary_rows(current, history, "unlocked") if row["id"] == "mood_high")
+        high = next(row for row in rm_case.dictionary_rows(current, history, "unlocked") if row["id"] == "mood_mania_i")
         self.assertFalse(high["owned"])
         self.assertNotIn("99", high["tooltip"])
 

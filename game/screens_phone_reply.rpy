@@ -1,5 +1,5 @@
-# Ordinary story choices. Each choice is (story value, authored message).
-# Commit only after the choices fade out; the phone keeps its reading position.
+# Fixed replies send directly; multiple authored replies use story choices.
+# Each reply is (story value, authored message).
 init python:
     def phone_present_sent(contact_id, previous_count):
         if len(phone_history(contact_id)) <= previous_count:
@@ -14,15 +14,24 @@ label phone_story_reply(contact_id, choices, commit, confirm=True):
     $ phone_reply_selection = 0 if len(choices) == 1 else None
     $ phone_reply_sending = False
     show screen phone_panel(start_app="messages", start_chat=contact_id, story_mode=True, reply_session=True)
-    call screen story_phone_reply_overlay(contact_id, choices, confirm)
-    $ reply_choice = _return
+    if len(choices) == 1:
+        $ renpy.pause(0, modal=False)
+        $ reply_choice = choices[0]
+    else:
+        call screen story_phone_reply_overlay(contact_id, choices, confirm)
+        $ reply_choice = _return
     $ reply_previous_count = len(phone_history(contact_id))
     $ commit(reply_choice)
     $ phone_reply_sending = False
     $ phone_present_sent(contact_id, reply_previous_count)
-    $ renpy.pause(.40, modal=False)
+    call screen phone_story_sent_wait
     hide screen phone_panel
     return reply_choice
+
+screen phone_story_sent_wait():
+    zorder 220
+    modal False
+    key "dismiss" action Return()
 
 transform phone_reply_appear:
     alpha 0.0

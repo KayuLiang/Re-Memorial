@@ -86,9 +86,9 @@ init python:
         if action_type == _rm_core.ACTION_WAKE:
             return "起床·免费"
         if action_type == _rm_core.ACTION_SCHEDULE:
-            return "日程"
+            return "行动"
         if action_type == _rm_core.ACTION_FORCED_SCHEDULE:
-            return "强制日程"
+            return "强制行动"
         return "即时"
 
     def attribute_check_header(attribute, requirement=6, action_type=None, check_kind=None):
@@ -98,8 +98,9 @@ init python:
         profile = _rm_core.mood_check_profile(_rm_core.mood_state(character))
         target = _rm_core.adjusted_requirement(requirement, profile)
         fixed = _rm_core.attribute_modifier(character, attribute, profile)
-        fixed += _rm_core.drowsiness_check_modifier(character, attribute)
-        needed_roll = max(0, int(math.ceil(target - fixed)))
+        spec = _rm_core.CheckSpec(attribute, requirement, action_type=action_type)
+        limits = _rm_core.check_thresholds(character, spec, [])
+        needed_roll = limits['normal']
         return {
             "kind": check_kind or "{}检定".format(_rm_core.ATTRIBUTE_LABELS[attribute]),
             "action_type": action_type,
@@ -178,7 +179,16 @@ init python:
                 selected_attributes.add(die.attribute)
         return all(attribute in selected_attributes for attribute in required)
 
-    def perform_attribute_check(attribute, die_ids=None, energy=1):
+    def attribute_check_spec(attribute, die_ids=None, bonus_die_ids=None):
+        return _rm_core.CheckSpec(attribute, _rm_core.pass_check_requirement(rm_opening_character().formal_attributes[attribute]), normalize_attribute_die_ids(die_ids), action_type=_rm_core.ACTION_INSTANT, check_context="story", growth_eligible=False, bonus_die_ids=bonus_die_ids)
+
+    def attribute_check_bonus_count(attribute, die_ids):
+        spec = attribute_check_spec(attribute, die_ids)
+        dice = [rm_opening_character().find_die(die_id) for die_id in spec.dice_ids]
+        advantage, disadvantage = _rm_core.check_advantage_counts(rm_opening_character(), spec, dice=dice)
+        return max(0, advantage-disadvantage)
+
+    def perform_attribute_check(attribute, die_ids=None, energy=1, bonus_die_ids=None):
         _validate_stat_name(attribute)
         dice = get_attribute_dice(attribute)
         selected_ids = normalize_attribute_die_ids(die_ids)
@@ -191,8 +201,11 @@ init python:
                 "reason": "attribute_dice_not_configured",
                 "rolls": (),
             }
-        spec = _rm_core.CheckSpec(attribute, 6, selected_ids, action_type=_rm_core.ACTION_INSTANT)
+        spec = attribute_check_spec(attribute, selected_ids, bonus_die_ids)
         result = _rm_core.perform_check(rm_opening_character(), spec, rng=renpy.random)
+        return attribute_check_result_dict(result, attribute, selected_ids)
+
+    def attribute_check_result_dict(result, attribute, selected_ids):
         rolled_ids = list(result.dice_ids or selected_ids)
         rolled_dice = [rm_opening_character().find_die(die_id) for die_id in rolled_ids]
         rolled_dice = [die for die in rolled_dice if die is not None]
@@ -222,3 +235,9 @@ init python:
             "success": result.success,
             "rank": result.rank,
         }
+
+    def finalize_attribute_check(result_dict):
+        result = result_dict['_result']
+        result_dict.update(success=result.success, rank=result.rank)
+        _rm_core.settle_instant_check(rm_opening_character(), result, rng=renpy.random)
+        return result_dict

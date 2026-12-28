@@ -88,10 +88,12 @@ def greedy_choice(state, attr, cards):
         if kind == 'add_new_die':
             score = top_three(means + [card['face_total']/card['die_sides']])
         elif kind == 'add_light_enchant':
+            # The core replaces an existing enchantment on a random die.
+            # Light has no roll-mean effect, but it remains a legal choice.
             score = top_three(means)
         elif kind == 'add_swift_enchant':
             scores = [changed_score(i, roll_mean(d.faces, rm.ENCHANT_SWIFT))
-                      for i, d in enumerate(dice) if d.enchantment is None]
+                      for i, d in enumerate(dice)]
             score = sum(scores)/len(scores)
         elif kind.startswith('upgrade_'):
             candidates = rm.dice_type_change_candidates(state, attr)
@@ -139,8 +141,18 @@ def greedy_choice(state, attr, cards):
 
 
 def initial_state(attr, initial, seed):
-    allocation = {'str': initial, 'dex': 1, 'int': 7-initial} if attr == 'str' else None
-    return rm.create_initial_character(allocation, random.Random(seed))
+    # Construct a valid current opening allocation, then use the requested
+    # formal axis as the controlled simulation input. The game now requires
+    # STR/DEX/INT to total 30 (rather than the former 7-point prototype).
+    allocation = {'str': 1, 'dex': 1, 'int': 28}
+    if attr in rm.ALLOCATED_ATTRIBUTES:
+        other = next(name for name in rm.ALLOCATED_ATTRIBUTES if name != attr)
+        last = next(name for name in rm.ALLOCATED_ATTRIBUTES if name not in (attr, other))
+        allocation = {attr: initial, other: 1, last: 29-initial}
+    state = rm.create_initial_character(allocation, random.Random(seed))
+    if attr not in rm.ALLOCATED_ATTRIBUTES:
+        state.formal_attributes[attr] = initial
+    return state
 
 
 def simulate(scenario, policy, trials, max_attribute, seed):
@@ -170,10 +182,11 @@ def simulate(scenario, policy, trials, max_attribute, seed):
             dice_count[trial, step] = len(dice)
             if step == rewards:
                 break
-            # Formal-growth-only reference: exercise the game's real counters.
+            # Formal growth grants a pending reward through the current
+            # three-point formal counter; it is not dice-progress directly.
             rm.add_formal_attribute(state, attr, 1)
-            rm.process_dice_growth_progress_on_small_rest(state)
-            assert state.growth_reward_pending[attr] == 1
+            if not state.growth_reward_pending[attr]:
+                continue
             cards = rm.draw_pending_growth_reward_cards(state, attr, 3, rng)
             card = random_choice(state, attr, cards, rng) if policy == 'random' else greedy_choice(state, attr, cards)[0]
             before = [(tuple(d.faces), d.enchantment) for d in dice]

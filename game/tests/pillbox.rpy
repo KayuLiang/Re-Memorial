@@ -39,62 +39,82 @@ testcase pillbox.render:
     run Function(renpy.set_physical_size, (1280,720))
     pause .4
     assert eval renpy.get_physical_size() == (1280,720)
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/1280x720.png"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/1280x720.png"
     pause .2
     run Function(renpy.set_physical_size, (1920,1080))
     pause .4
     assert eval renpy.get_physical_size() == (1920,1080)
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/1920x1080.png"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/1920x1080.png"
     pause .2
     run Function(renpy.set_physical_size, (2560,1440))
     pause .4
     assert eval renpy.get_physical_size() == (2560,1440)
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/2560x1440.png"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/2560x1440.png"
     pause .2
+    run SetDict(rm_player.medicine_counts, "venlafaxine", 1)
+    pause .2
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/short.png"
+    assert eval renpy.get_displayable('medicine_panel','pillbox_short').text == ['不足一次剂量']
+    assert not eval renpy.get_displayable("medicine_panel","pillbox_take").is_sensitive()
     run Function(rm_pillbox.set_prescription, rm_player, [None]*8, {})
     assert "空槽"
     assert not eval renpy.get_displayable('medicine_panel','pillbox_take').is_sensitive()
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/empty.png"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/empty.png"
     run Function(rm_pillbox.set_prescription, rm_player, ['trazodone']+[None]*7, {})
     assert "曲唑酮"
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/single.png"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/single.png"
     python:
         for drug in rm_core.PSYCHIATRIC_MEDICINES:
             rm_core.add_medicine_stock(rm_player, drug, 8)
         rm_pillbox.set_prescription(rm_player, list(rm_core.PSYCHIATRIC_MEDICINES)+['lithium','trazodone'], {})
         renpy.restart_interaction()
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/eight.png"
+    pause .2
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/eight.png"
 
 testcase pillbox.interaction:
     run Start("rm_pillbox_test_preview")
     advance until screen "medicine_panel"
     pause .3
     assert id "pillbox_recommended"
-    click id "pillbox_left"
-    pause .3
-    assert eval rm_player.current_rotation_step == 7
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/turned.png"
-    assert eval rm_pillbox.selection(rm_player,'morning')['drug'] == 'trazodone'
-    click id "pillbox_right"
+    keysym "K_UP"
     pause .3
     assert eval rm_player.current_rotation_step == 0
-    # A broad upper compartment hit, not a tiny tablet hit.
-    click pos (1280,285)
+    keysym "K_LEFT"
+    pause .3
+    assert eval rm_player.current_rotation_step == 0
+    keysym "K_RIGHT"
+    pause .3
+    assert eval rm_player.current_rotation_step == 7
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/selected.png"
+    assert eval rm_pillbox.selection(rm_player,'morning')['drug'] == 'trazodone'
+    keysym "K_DOWN"
+    pause .3
+    assert eval rm_player.current_rotation_step == 3
+    keysym "K_DOWN"
+    pause .3
+    assert eval rm_player.current_rotation_step == 3
+    keysym "K_LEFT"
     pause .3
     assert eval rm_player.current_rotation_step == 4
-    assert eval rm_pillbox.selection(rm_player,'morning')['drug'] is None
-    python:
-        rm_pillbox_rotate(slot=0)
-        rm_pillbox_rotate(1)
-        rm_pillbox_take('morning')
-        renpy.restart_interaction()
+    keysym "K_UP"
     pause .3
+    assert eval rm_player.current_rotation_step == 0
+    click id "pillbox_slot_3"
+    pause .2
+    assert eval rm_player.current_rotation_step == 5
+    keysym "K_RIGHT"
+    assert eval rm_player.current_rotation_step == 5
+    assert eval rm_pillbox.selection(rm_player,'morning')['drug'] is None
+    click id "pillbox_slot_0"
+    pause .2
     assert eval rm_player.current_rotation_step == 0
     assert eval rm_player.medicine_counts['venlafaxine'] == 6
     click id "pillbox_take"
     pause .16
     assert eval renpy.get_screen_variable('busy','medicine_panel') == 'take'
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/take-motion.png"
+    click id "pillbox_slot_1"
+    assert eval rm_player.current_rotation_step == 0
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/take-motion.png"
     pause .4
     assert eval rm_player.medicine_counts['venlafaxine'] == 4
     assert eval rm_player.medicine_taken_today['venlafaxine'] == 1
@@ -102,7 +122,11 @@ testcase pillbox.interaction:
     assert id "pillbox_taken"
     click id "pillbox_take"
     assert id "pillbox_cancel_repeat"
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/repeat.png"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/repeat.png"
+    keysym "K_ESCAPE"
+    assert not id "pillbox_cancel_repeat"
+    assert screen "medicine_panel"
+    click id "pillbox_take"
     click id "pillbox_cancel_repeat"
     assert eval rm_player.medicine_counts['venlafaxine'] == 4
     click id "pillbox_take"
@@ -110,7 +134,7 @@ testcase pillbox.interaction:
     pause .5
     assert eval rm_player.medicine_counts['venlafaxine'] == 2
     assert eval rm_player.medicine_taken_today['venlafaxine'] == 2
-    click id "pillbox_left"
+    click id "pillbox_slot_1"
     pause .3
     click id "pillbox_take"
     pause .5
@@ -120,8 +144,8 @@ testcase pillbox.interaction:
     assert eval renpy.get_displayable('medicine_panel','pillbox_stock').text == ['缺药']
     assert not eval renpy.get_displayable('medicine_panel','pillbox_take').is_sensitive()
     assert eval rm_player.trazodone_sleep_bonus_day == rm_player.day
-    screenshot "E:/ChatGPT/Temp/rememorial-pillbox/exhausted.png"
-    click id "pillbox_left"
+    screenshot "E:/ChatGPT/Temp/rememorial-flat-inventory/pillbox/exhausted.png"
+    click id "pillbox_slot_2"
     pause .3
     assert eval rm_pillbox.selection(rm_player,'manual')['definition']['prn']
     run Function(rm_core.add_emotion, rm_player, rm_core.EMOTION_ANXIETY)
@@ -143,7 +167,7 @@ testcase pillbox.save_rollback:
     pause .3
     click id "pillbox_take"
     pause .5
-    click id "pillbox_left"
+    click id "pillbox_slot_1"
     pause .3
     click id "pillbox_finish"
     assert "药盒节点已完成"
@@ -172,14 +196,14 @@ testcase pillbox.contexts_and_hud:
     click id "pillbox_finish"
     assert eval rm_player.pillbox_last_session['taken'] == {}
     run Show("medicine_panel", context="evening")
-    click id "pillbox_left"
+    click id "pillbox_slot_1"
     pause .3
     assert id "pillbox_recommended"
     click id "pillbox_finish"
     run Function(rm_pillbox.set_prescription, rm_player, ['lithium','aripiprazole','lamotrigine']+[None]*5, {'morning':['lithium']})
     run Function(rm_core.add_medicine_stock, rm_player, 'lithium', 2)
     run Show("medicine_panel")
-    click id "pillbox_right"
+    click id "pillbox_slot_0"
     pause .3
     assert not id "pillbox_recommended"
     click id "pillbox_take"

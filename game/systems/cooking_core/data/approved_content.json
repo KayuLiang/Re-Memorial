@@ -1,0 +1,936 @@
+{
+  "version": "0.5.3-preview",
+  "source": "2026-09-27 接入审核稿及用户逐项回复",
+  "ingredients": {
+    "面包": {
+      "fixed": 1,
+      "edible": true,
+      "can_continue_process": true,
+      "processed": true,
+      "categories": [],
+      "signals": {
+        "bread_signal": 1
+      },
+      "source_recipe": "recipe_040",
+      "base_effect": {
+        "energy": 1,
+        "mood": 1,
+        "fullness": 2
+      },
+      "natural_effect": "可食用。精力+1，心境+1，饱腹感+2。可以作为原料继续烹饪。"
+    },
+    "巧克力": {
+      "sandbox_available": true
+    },
+    "白巧克力": {
+      "sandbox_available": true
+    }
+  },
+  "recipes": {
+    "recipe_140": {
+      "id": "recipe_140",
+      "name": "草莓白巧慕斯",
+      "description": "",
+      "required": [
+        "草莓",
+        "白巧克力",
+        "兽奶",
+        "冰"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "vegetable==0",
+        "mushroom==0",
+        "bean==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "vegetable",
+        "mushroom",
+        "bean"
+      ],
+      "spec": "甜品",
+      "Technique": 0.15,
+      "R": 9.0,
+      "Target": 28,
+      "Budget": 7.6,
+      "flavor_domain": "dessert",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "草莓 + 白巧克力 + 兽奶 + 冰",
+      "source_limit": "meat=0；seafood=0；vegetable=0；mushroom=0；bean=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "structural_ingredients": [
+          "兽奶",
+          "冰"
+        ],
+        "concrete_slots": [
+          "草莓",
+          "白巧克力"
+        ]
+      },
+      "budget_bonus": 1,
+      "target_adjustment": 0,
+      "serving_tier": "dessert_feast"
+    },
+    "recipe_141": {
+      "id": "recipe_141",
+      "name": "蓝莓巧克力曲奇",
+      "description": "",
+      "required": [
+        "蓝莓",
+        "巧克力",
+        "面粉",
+        "黄油"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "vegetable==0",
+        "mushroom==0",
+        "bean==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "vegetable",
+        "mushroom",
+        "bean"
+      ],
+      "spec": "甜品",
+      "Technique": 0.05,
+      "R": 11.0,
+      "Target": 28,
+      "Budget": 8.9,
+      "flavor_domain": "dessert",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "蓝莓 + 巧克力 + 面粉 + 黄油",
+      "source_limit": "meat=0；seafood=0；vegetable=0；mushroom=0；bean=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {
+        "joy": 1
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "structural_ingredients": [
+          "面粉",
+          "黄油"
+        ],
+        "concrete_slots": [
+          "蓝莓",
+          "巧克力"
+        ]
+      },
+      "budget_bonus": 1,
+      "target_adjustment": -2,
+      "serving_tier": "dessert_feast"
+    },
+    "recipe_142": {
+      "id": "recipe_142",
+      "name": "西瓜冰酪",
+      "description": "",
+      "required": [
+        "西瓜",
+        "干酪",
+        "冰"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "vegetable==0",
+        "mushroom==0",
+        "bean==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "vegetable",
+        "mushroom",
+        "bean"
+      ],
+      "spec": "甜品",
+      "Technique": -0.2,
+      "R": 5.0,
+      "Target": 13,
+      "Budget": 4.0,
+      "flavor_domain": "dessert",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "西瓜 + 干酪 + 冰",
+      "source_limit": "meat=0；seafood=0；vegetable=0；mushroom=0；bean=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "special_effects": [
+        "dairy_comfort",
+        "cooling_drink"
+      ],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "structural_ingredients": [
+          "干酪",
+          "冰"
+        ],
+        "concrete_slots": [
+          "西瓜"
+        ]
+      },
+      "budget_bonus": 0,
+      "target_adjustment": 0
+    },
+    "recipe_143": {
+      "id": "recipe_143",
+      "name": "榴莲千层蛋糕",
+      "description": "",
+      "required": [
+        "面粉",
+        "蛋",
+        "榴莲",
+        "兽奶"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "vegetable==0",
+        "mushroom==0",
+        "bean==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "vegetable",
+        "mushroom",
+        "bean"
+      ],
+      "spec": "甜品",
+      "Technique": 0.25,
+      "R": 7.5,
+      "Target": 27,
+      "Budget": 6.625,
+      "flavor_domain": "dessert",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "面粉 + 蛋 + 榴莲 + 兽奶",
+      "source_limit": "meat=0；seafood=0；vegetable=0；mushroom=0；bean=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "structural_ingredients": [
+          "面粉",
+          "蛋"
+        ],
+        "concrete_slots": [
+          "榴莲",
+          "兽奶"
+        ]
+      },
+      "budget_bonus": 1,
+      "target_adjustment": 0,
+      "serving_tier": "dessert_feast"
+    },
+    "recipe_144": {
+      "id": "recipe_144",
+      "name": "炸薯条",
+      "description": "",
+      "required": [
+        "土豆",
+        "油"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "egg==0",
+        "rice==0",
+        "noodle==0",
+        "flour==0",
+        "water_degree==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "egg",
+        "rice",
+        "noodle",
+        "flour",
+        "water_degree"
+      ],
+      "spec": "简餐",
+      "Technique": 0.1,
+      "R": 3,
+      "Target": 16,
+      "Budget": 3.25,
+      "flavor_domain": "savory_egg_tofu",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "土豆 + 油",
+      "source_limit": "meat=0；seafood=0；egg=0；rice=0；noodle=0；flour=0；water_degree=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "结构菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 1,
+        "fullness": 3
+      },
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "joy": 1
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "concrete_slots": [
+          "土豆"
+        ]
+      }
+    },
+    "recipe_145": {
+      "id": "recipe_145",
+      "name": "奶油蘑菇汤",
+      "description": "",
+      "required": [
+        "mushroom>=1",
+        "兽奶",
+        "water_degree>=1"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "rice==0",
+        "noodle==0",
+        "flour==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "rice",
+        "noodle",
+        "flour"
+      ],
+      "spec": "简餐",
+      "Technique": 0,
+      "R": 4,
+      "Target": 15,
+      "Budget": 4,
+      "flavor_domain": "savory_egg_tofu",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "mushroom>=1 + 兽奶 + water_degree>=1",
+      "source_limit": "meat=0；seafood=0；rice=0；noodle=0；flour=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "concrete_slots": [
+          "兽奶"
+        ],
+        "category_slots": [
+          "mushroom"
+        ]
+      }
+    },
+    "recipe_146": {
+      "id": "recipe_146",
+      "name": "番茄肉酱意面",
+      "description": "",
+      "required": [
+        "noodle>=1",
+        "meat>=1",
+        "tomato_degree>=1"
+      ],
+      "limit": [
+        "water_degree==0",
+        "seafood==0"
+      ],
+      "anti": [
+        "water_degree",
+        "seafood"
+      ],
+      "spec": "简餐",
+      "Technique": 0.15,
+      "R": 3,
+      "Target": 17,
+      "Budget": 3.25,
+      "flavor_domain": "savory_rice_noodle",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "noodle>=1 + meat>=1 + tomato_degree>=1",
+      "source_limit": "water_degree=0；seafood=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 3
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "category_slots": [
+          "meat",
+          "tomato"
+        ]
+      }
+    },
+    "recipe_147": {
+      "id": "recipe_147",
+      "name": "咖喱饭",
+      "description": "",
+      "required": [
+        "rice>=1",
+        "meat>=1",
+        "curry_degree>=1"
+      ],
+      "limit": [
+        "water_degree==0",
+        "seafood==0"
+      ],
+      "anti": [
+        "water_degree",
+        "seafood"
+      ],
+      "spec": "简餐",
+      "Technique": 0.15,
+      "R": 4,
+      "Target": 17,
+      "Budget": 4,
+      "flavor_domain": "savory_rice_noodle",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [
+        "recipe_082"
+      ],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "rice>=1 + meat>=1 + curry_degree>=1",
+      "source_limit": "water_degree=0；seafood=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "结构菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "category_slots": [
+          "meat",
+          "spice",
+          "curry_vegetable"
+        ]
+      }
+    },
+    "recipe_148": {
+      "id": "recipe_148",
+      "name": "汉堡",
+      "description": "",
+      "required": [
+        "面包",
+        "meat>=1"
+      ],
+      "limit": [
+        "seafood==0",
+        "rice==0",
+        "noodle==0",
+        "flour==0",
+        "water_degree==0"
+      ],
+      "anti": [
+        "seafood",
+        "rice",
+        "noodle",
+        "flour",
+        "water_degree"
+      ],
+      "spec": "简餐",
+      "Technique": 0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 3,
+      "flavor_domain": "savory_flour",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 400,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "面包 + meat>=1",
+      "source_limit": "seafood=0；rice=0；noodle=0；flour=0；water_degree=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "结构菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "joy": 1
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "budget_bonus": 0.5,
+      "r_slots": {
+        "structure": true,
+        "structural_ingredients": [
+          "面包"
+        ],
+        "category_slots": [
+          "meat"
+        ]
+      }
+    },
+    "recipe_009": {
+      "id": "recipe_009",
+      "name": "冰淇淋",
+      "description": "",
+      "required": [
+        "兽奶",
+        "糖",
+        "冰"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "vegetable==0",
+        "mushroom==0",
+        "bean==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "vegetable",
+        "mushroom",
+        "bean"
+      ],
+      "spec": "甜品",
+      "Technique": -0.2,
+      "R": 3,
+      "Target": 12,
+      "Budget": 2.7,
+      "flavor_domain": "dessert",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 100,
+      "overrides": [],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "兽奶 + 糖 + 冰",
+      "source_limit": "meat=0；seafood=0；vegetable=0；mushroom=0；bean=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "concrete_slots": [
+          "糖"
+        ]
+      }
+    },
+    "recipe_149": {
+      "id": "recipe_149",
+      "name": "蛋挞",
+      "description": "",
+      "required": [
+        "面粉",
+        "蛋",
+        "兽奶",
+        "黄油"
+      ],
+      "limit": [
+        "meat==0",
+        "seafood==0",
+        "vegetable==0",
+        "mushroom==0",
+        "bean==0"
+      ],
+      "anti": [
+        "meat",
+        "seafood",
+        "vegetable",
+        "mushroom",
+        "bean"
+      ],
+      "spec": "甜品",
+      "Technique": 0.25,
+      "R": 7,
+      "Target": 26,
+      "Budget": 5.3,
+      "flavor_domain": "dessert",
+      "flavor_allow": [],
+      "flavor_tolerance_override": {},
+      "parse_priority": 350,
+      "overrides": [
+        "recipe_040",
+        "recipe_053",
+        "recipe_028",
+        "recipe_009"
+      ],
+      "filler_exclude": [],
+      "accompaniment_exclude": [],
+      "display_variants": {},
+      "status": "用户已批准",
+      "source_required": "面粉 + 蛋 + 兽奶 + 黄油",
+      "source_limit": "meat=0；seafood=0；vegetable=0；mushroom=0；bean=0",
+      "food_text": {
+        "description": ""
+      },
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 2
+      },
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "effects_configured": true,
+      "r_slots": {
+        "structure": true,
+        "structural_ingredients": [
+          "面粉",
+          "蛋"
+        ],
+        "concrete_slots": [
+          "兽奶",
+          "黄油"
+        ]
+      }
+    },
+    "recipe_123": {
+      "R": 3,
+      "Technique": 0.15,
+      "Target": 17,
+      "Budget": 3.25,
+      "dish_class": "特殊菜",
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "positive_layers": {
+        "ritual": 3
+      },
+      "effects_configured": true,
+      "special_effects": []
+    },
+    "recipe_040": {
+      "spec": "甜品",
+      "R": 1,
+      "Technique": 0.05,
+      "Target": 15,
+      "Budget": 1.4,
+      "base_effect": {
+        "energy": 1,
+        "mood": 1,
+        "fullness": 2
+      },
+      "special_effects": [],
+      "effects_configured": true,
+      "output_item": "面包",
+      "dish_class": "结构菜"
+    },
+    "recipe_085": {
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "positive_layers": {
+        "joy": 1
+      },
+      "special_effects": [],
+      "effects_configured": true
+    },
+    "recipe_139": {
+      "overrides": [
+        "recipe_063",
+        "recipe_144"
+      ]
+    }
+  },
+  "rules": {
+    "display_name_aliases": {
+      "牛奶冰": "冰淇淋",
+      "美式咖啡": "美式",
+      "芒果虾球": "芒果鲜虾冷盏"
+    },
+    "food_effect_labels": {
+      "joy": "喜悦",
+      "happiness": "幸福感",
+      "meaning": "意义感",
+      "ritual": "仪式感",
+      "dairy_comfort": "奶类舒缓",
+      "cooling_drink": "清凉",
+      "warm_drink": "温暖",
+      "luck": "幸运"
+    },
+    "fast_food_risk": {
+      "recipe_ids": [
+        "recipe_085",
+        "recipe_144",
+        "recipe_148"
+      ],
+      "ready_food_ids": [
+        "cola"
+      ],
+      "plain_noodle_recipe": "recipe_014",
+      "plain_noodle_required": [
+        "方便面",
+        "水"
+      ],
+      "exempt_categories": [
+        "egg",
+        "meat",
+        "seafood",
+        "vegetable"
+      ],
+      "window_days": 7,
+      "grace_meals": 2,
+      "increment": 0.05,
+      "cap": 0.5
+    },
+    "ready_foods": {
+      "cola": {
+        "id": "cola",
+        "name": "可乐",
+        "description": "",
+        "base_effect": {
+          "energy": 0,
+          "mood": 3,
+          "fullness": null
+        },
+        "positive_layers": {
+          "joy": 1
+        }
+      }
+    },
+    "item_effects": {
+      "cooked_vegetable_basic": {
+        "base_effect": {
+          "mood": 1
+        }
+      },
+      "cooked_mushroom_basic": {
+        "base_effect": {
+          "mood": 1
+        }
+      },
+      "jam_effect": {
+        "base_effect": {
+          "mood": 3
+        }
+      },
+      "premium_jam_effect": {
+        "base_effect": {
+          "mood": 5
+        }
+      },
+      "chocolate_confection": {
+        "base_effect": {
+          "energy": 1,
+          "mood": 15
+        }
+      },
+      "white_chocolate_confection": {
+        "base_effect": {
+          "energy": 1,
+          "mood": 5
+        },
+        "special_effects": [
+          "dairy_comfort"
+        ]
+      }
+    }
+  }
+}

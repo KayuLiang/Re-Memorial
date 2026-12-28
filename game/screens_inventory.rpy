@@ -1,21 +1,14 @@
-# Native inventory, approved 2026-09-22 six-column composition.
 default inventory_message = ""
 default rm_inventory_seen = []
 
 init -5 python:
     from game.systems import rm_inventory
-    INV_INK = "#111c20"
-    INV_MUTED = "#777970"
-    INV_PAPER = "#f7f5ee"
-    INV_GOLD = "#b38e50"
 
     def rm_inventory_art(item, size):
-        index = item.get("art")
-        if index is None:
-            return Text("图片待补", font=rememorial_ui_font, size=32, color=INV_MUTED)
-        x0, x1 = round(index % 4 * 1774 / 4), round((index % 4 + 1) * 1774 / 4)
-        y0, y1 = round(index // 4 * 887 / 2), round((index // 4 + 1) * 887 / 2)
-        return Transform(Crop((x0,y0,x1-x0,y1-y0), "gui/inventory/items-placeholder.png"), xysize=(size,size), fit="contain")
+        art = item.get("art")
+        if art is None:
+            return Text("图片待补", font=rememorial_ui_font, size=32, color=RM_CARRY_PAPER)
+        return Transform(art, xysize=(size, size), fit="contain")
 
     def rm_inventory_seen_item(item_id):
         if item_id and item_id not in store.rm_inventory_seen:
@@ -33,31 +26,23 @@ init -5 python:
         rm_inventory_choose(first["id"] if first else None)
         renpy.get_screen_variable("grid_scroll", "inventory_panel").change(0)
 
+    def rm_inventory_inspection(item_id, zoom):
+        item = rm_inventory.info(item_id)
+        art, width, height = item.get("inspection", (item["art"], 1040, 1040))
+        return art, int(width * zoom), int(height * zoom)
+
     def rm_inventory_zoom(delta=0, reset=False):
         get = lambda key: renpy.get_screen_variable(key,"inventory_panel")
         zoom = 1.0 if reset else max(.5,min(2.0,get("image_zoom")+delta))
         renpy.set_screen_variable("image_zoom",zoom,"inventory_panel")
-        get("image_x").change(max(0,(1200*zoom-1900)/2))
-        get("image_y").change(max(0,(1200*zoom-980)/2))
+        art, width, height = rm_inventory_inspection(get("selected_item"), zoom)
+        get("image_x").change(max(0,(width-1900)/2))
+        get("image_y").change(max(0,(height-980)/2))
 
-    class RMInventoryMark(renpy.Displayable):
-        def __init__(self, kind="search", color=INV_PAPER, **kwargs):
-            super(RMInventoryMark,self).__init__(**kwargs)
-            self.kind,self.color = kind,color
-        def render(self,width,height,st,at):
-            rv = renpy.Render(60,60)
-            canvas = rv.canvas()
-            if self.kind == "dot":
-                canvas.circle(self.color,(30,30),8)
-            else:
-                canvas.circle(self.color,(25,25),17,5)
-                canvas.line(self.color,(38,38),(53,53),6)
-            return rv
 
 screen inventory_panel(start_category="all"):
     modal True
     zorder 200
-    style_prefix "rm_inventory"
     default current_category = start_category
     default selected_item = None
     default grid_scroll = ui.adjustment()
@@ -66,25 +51,18 @@ screen inventory_panel(start_category="all"):
     default image_zoom = 1.0
     default image_x = ui.adjustment()
     default image_y = ui.adjustment()
-    $ rows = rm_inventory.rows(inventory,current_category)
-    $ item = rm_inventory.selected(rows,selected_item)
-    on "show" action If(selected_item is None,Function(rm_inventory_filter,start_category))
-
-    add "gui/inventory/paper.png" xysize (2560,1440)
-    add Solid("#fffdf716") xysize (2560,1440)
-    add Solid(INV_INK) pos (40,134) xysize (2460,2)
+    $ rows = rm_inventory.rows(inventory, current_category)
+    $ item = rm_inventory.selected(rows, selected_item)
+    on "show" action If(selected_item is None, Function(rm_inventory_filter,start_category))
 
     if inspect and item:
         key "game_menu" action SetScreenVariable("inspect",False)
         key "mousedown_4" action Function(rm_inventory_zoom,.1)
         key "mousedown_5" action Function(rm_inventory_zoom,-.1)
-        text item["name"] pos (72,28) size 66
-        button:
-            id "inventory_image_back"
-            pos (2400,28) xysize (104,94)
-            action SetScreenVariable("inspect",False)
-            alt "返回背包"
-            add RMCaseMark() align (.5,.5)
+        add Solid(RM_CARRY_BG)
+        text item["name"] style "rm_carry_label" pos (100,40) size 80 color RM_CARRY_GOLD
+        textbutton "返回" id "inventory_image_back" alt "返回背包" style "rm_carry_back" action SetScreenVariable("inspect",False)
+        $ detail_art, art_width, art_height = rm_inventory_inspection(item["id"], image_zoom)
         viewport:
             id "inventory_image_viewport"
             pos (330,180) xysize (1900,980)
@@ -92,149 +70,119 @@ screen inventory_panel(start_category="all"):
             draggable True
             arrowkeys True
             fixed:
-                xysize (max(1900,int(1200*image_zoom)),max(980,int(1200*image_zoom)))
-                add rm_inventory_art(item,int(1200*image_zoom)) align (.5,.5)
+                xysize (max(1900, art_width), max(980, art_height))
+                add detail_art xysize (art_width, art_height) align (.5,.5)
         hbox:
-            pos (860,1220) spacing 22
-            textbutton "缩小" id "inventory_zoom_out" style "rm_inventory_textbutton" action Function(rm_inventory_zoom,-.25)
-            textbutton "还原" id "inventory_zoom_reset" style "rm_inventory_textbutton" action Function(rm_inventory_zoom,reset=True)
-            textbutton "放大" id "inventory_zoom_in" style "rm_inventory_textbutton" action Function(rm_inventory_zoom,.25)
+            xalign .5 ypos 1256 spacing 32
+            textbutton "缩小" id "inventory_zoom_out" style "rm_carry_button" action Function(rm_inventory_zoom,-.25)
+            textbutton "还原" id "inventory_zoom_reset" style "rm_carry_button" action Function(rm_inventory_zoom,reset=True)
+            textbutton "放大" id "inventory_zoom_in" style "rm_carry_button" action Function(rm_inventory_zoom,.25)
     else:
         key "game_menu" action Hide("inventory_panel")
-        text "背包" pos (72,20) size 80
-        button:
-            id "inventory_close"
-            pos (2400,28) xysize (104,94)
-            action Hide("inventory_panel")
-            alt "关闭背包"
-            add RMCaseMark() align (.5,.5)
-        for index,(key,label) in enumerate(rm_inventory.CATEGORIES):
-            button:
-                id ("inventory_category_"+key)
-                pos (60,220+index*132) xysize (262,96)
-                background (INV_INK if current_category == key else None)
-                hover_background ("#28363a" if current_category == key else "#dbd6c9")
-                action Function(rm_inventory_filter,key)
-                text label align (.5,.5) size 52 color (INV_PAPER if current_category == key else INV_INK)
+
+        use rm_carry_stage("背包","backpack")
+        textbutton "关闭" id "inventory_close" style "rm_carry_back" action Hide("inventory_panel")
+        hbox:
+            xpos 1026 ypos 78 spacing 40
+            for key,label in rm_inventory.CATEGORIES:
+                $ current = current_category == key
+                button:
+                    id ("inventory_category_"+key)
+                    style "rm_carry_control"
+                    xysize (206,102)
+                    background (RM_CARRY_PAPER if current else "#e7efd100")
+                    hover_background RM_CARRY_PAPER
+                    action Function(rm_inventory_filter,key)
+                    fixed:
+                        text label style "rm_carry_label" size 36 align (.5,.46) color (RM_CARRY_INK if current else "#183933") hover_color RM_CARRY_INK
+                        if current:
+                            add Solid(RM_CARRY_GOLD) pos (18,92) xysize (170,8)
 
         if rows:
             viewport:
                 id "inventory_grid"
-                pos (366,210) xysize (1334,1092)
+                pos (1008,304) xysize (1452,914)
                 yadjustment grid_scroll
                 mousewheel True
                 draggable True
                 arrowkeys True
                 pagekeys True
                 vbox:
-                    spacing 16
-                    for row_index in range(max(5,(len(rows)+5)//6)):
+                    spacing 28
+                    for row_index in range((len(rows)+3)//4):
                         hbox:
-                            spacing 16
-                            for col in range(6):
-                                $ index = row_index*6+col
-                                if index < len(rows):
-                                    $ cell = rows[index]
-                                    $ chosen = item and item["id"] == cell["id"]
-                                    button:
-                                        id ("inventory_item_%d" % index)
-                                        xysize (209,205)
-                                        padding (2,2)
-                                        background (INV_GOLD if chosen else "#bfbcb2")
-                                        hover_background INV_GOLD
-                                        action Function(rm_inventory_choose,cell["id"])
-                                        alt (cell["name"]+"，%d 件" % cell["count"])
-                                        fixed:
-                                            add Solid("#f7f1e4" if chosen else INV_PAPER)
-                                            add Solid("#c9c5ba66") ysize 2
-                                            if cell.get("art") is not None:
-                                                add rm_inventory_art(cell,184) align (.5,.5)
-                                            text str(cell["count"]) pos (157,149) size 34
-                                            if cell["id"] not in rm_inventory_seen:
-                                                add RMInventoryMark("dot","#9c4239") pos (153,-6)
-                                else:
-                                    frame:
-                                        xysize (209,205) padding (2,2)
-                                        background "#bfbcb2"
-                                        add Solid(INV_PAPER)
-            if len(rows)>30:
+                            spacing 28
+                            for col,cell in enumerate(rows[row_index*4:row_index*4+4]):
+                                $ index = row_index*4 + col
+                                $ chosen = item["id"] == cell["id"]
+                                button:
+                                    id ("inventory_item_%d" % index)
+                                    style "rm_carry_control"
+                                    xysize (342,438)
+                                    background (RM_CARRY_GOLD if chosen else "#f8f4e9")
+                                    hover_background (RM_CARRY_GOLD if chosen else "#caebe4")
+                                    action Function(rm_inventory_choose,cell["id"])
+                                    alt (cell["name"]+"，%d 件" % cell["count"])
+                                    fixed:
+                                        add Solid(RM_CARRY_FOCUS if chosen else RM_CARRY_TILE) pos (8,8) xysize (326,336)
+                                        if cell.get("art") is not None:
+                                            add rm_inventory_art(cell,268) pos (171,172) anchor (.5,.5)
+                                        else:
+                                            text cell["name"] style "rm_carry_label" size 34 xsize 290 text_align .5 pos (171,172) anchor (.5,.5) color RM_CARRY_INK
+                                        text cell["name"] style "rm_carry_label" size 38 xsize 300 text_align .5 pos (171,382) anchor (.5,.5) color RM_CARRY_INK
+                                        text ("×%d" % cell["count"]) style "rm_carry_label" size 32 color RM_CARRY_INK pos (318,320) anchor (1.0,1.0)
+                                        if cell["id"] not in rm_inventory_seen:
+                                            add Solid("#bd3825") pos (272,0) xysize (60,44)
+                                            text "新" style "rm_carry_label" size 26 pos (302,20) anchor (.5,.5)
+            if len(rows)>8:
                 vbar:
                     id "inventory_scrollbar"
-                    pos (1713,210) xysize (8,1092)
+                    pos (2470,304) xysize (12,914)
+                    base_bar "#90d9d2"
+                    thumb RM_CARRY_GOLD
+                    bar_invert True
+                    thumb_offset 0
                     adjustment grid_scroll
         else:
-            text "暂无物品" id "inventory_empty" pos (810,590) size 48 color INV_MUTED
+            text "暂无物品" id "inventory_empty" style "rm_carry_label" color RM_CARRY_INK pos (1712,720) anchor (.5,.5)
+            if current_category == "medicine" and story_hud_medicine_unlocked:
+                text "可在药盒中查看处方药。" style "rm_carry_copy" color RM_CARRY_INK pos (1712,820) anchor (.5,.5)
 
+        text ("共 %d 种物品" % len(rows)) style "rm_carry_copy" color "#24544e" pos (2270,1306) yanchor .5
         if item:
-            text item["name"] id "inventory_name" pos (1780,199) xsize 722 ysize 96 size 58 layout "subtitle"
-            button:
-                id "inventory_preview"
-                pos (1780,297) xysize (720,525)
-                background INV_INK
-                hover_background "#202e32"
-                action [SetScreenVariable("inspect",True),Function(rm_inventory_zoom,reset=True)]
-                sensitive item.get("art") is not None
-                alt "检视物品图片"
-                if item.get("art") is not None:
-                    add rm_inventory_art(item,500) align (.5,.5)
-                else:
-                    text "图片待补" align (.5,.5) size 40 color "#c6c6bd"
-                if item.get("art") is not None:
-                    add RMInventoryMark() pos (620,412)
+            $ has_art = item.get("art") is not None
+            $ picture = rm_inventory_art(item,394) if has_art else None
+            use rm_carry_detail(item["name"],"inventory_name",dict(rm_inventory.CATEGORIES)[item["category"]],picture,"持有 %d" % item["count"])
             viewport:
                 id "inventory_details"
-                pos (1780,858) xysize (720,285)
+                pos (142,1018) xysize (704,150)
                 yadjustment detail_scroll
                 mousewheel True
                 draggable True
                 vbox:
-                    spacing 26
-                    text item["description"] size 39
+                    spacing 8
+                    text item["description"] style "rm_carry_body"
+                    if item.get("source") or item.get("effect"):
+                        add Solid("#26293236") xysize (704,3)
                     if item.get("source"):
-                        text item["source"] size 32 color INV_MUTED
+                        text item["source"] style "rm_carry_body" color "#515661"
                     if item.get("effect"):
-                        null height 10
-                        text ("食用后" if item["category"] == "food" else "服用后") size 44
-                        text item["effect"] size 34 color INV_MUTED
+                        text item["effect"] style "rm_carry_body" color "#515661"
+            button:
+                id "inventory_preview"
+                style "rm_carry_button"
+                pos (96,1242)
+                idle_background Frame(rm_sel_image("change-ink"),20,20)
+                action [SetScreenVariable("inspect",True),Function(rm_inventory_zoom,reset=True)]
+                sensitive has_art
+                text "检视" style "rm_carry_button_text" color RM_CARRY_PAPER hover_color RM_CARRY_INK
             if item.get("verb"):
                 button:
                     id "inventory_use"
-                    style "rm_inventory_textbutton"
-                    pos (1780,1190) xysize (405,118)
+                    style "rm_carry_button"
+                    pos (448,1242)
+                    idle_background Frame(rm_sel_image("change-cream"),20,20)
+                    text item["verb"] style "rm_carry_button_text"
                     action NullAction()
                     sensitive False
                     alt (item["verb"]+"，"+rm_inventory.use_blocked_reason(item))
-                    text item["verb"] style "rm_inventory_textbutton_text"
-    text "物品美术为示意" pos (58,1363) size 27 color "#85877d"
-
-style rm_inventory_text is gui_text:
-    font rememorial_ui_font
-    color INV_INK
-    outlines []
-    line_spacing 8
-
-style rm_inventory_button is button:
-    padding (0,0)
-    background None
-    hover_background "#d9d3c7"
-
-style rm_inventory_frame is frame:
-    padding (0,0)
-
-style rm_inventory_textbutton is rm_inventory_button:
-    background INV_INK
-    hover_background "#354347"
-    insensitive_background "#343d3e"
-    padding (36,16)
-
-style rm_inventory_textbutton_text is rm_inventory_text:
-    size 55
-    color INV_PAPER
-    insensitive_color "#c6c6bd"
-    xalign .5
-    yalign .5
-
-style rm_inventory_vbar is vbar:
-    base_bar "#d7d1c4"
-    thumb "#857a63"
-    thumb_offset 0

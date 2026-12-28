@@ -4,8 +4,4 @@ init -16 python:
         character = character or rm_ensure_player()
         return rm_core.energy_max(character)
 
-    def rm_refresh_energy(character=None):
-        character = character or rm_ensure_player()
-        character.energy = rm_core.energy_max(character)
-        return character.energy
 

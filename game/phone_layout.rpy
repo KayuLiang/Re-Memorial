@@ -16,7 +16,7 @@ define PHONE_MODE_Y = {
     "bottom": int(1440 * .80 - PHONE_HEIGHT * PHONE_MODE_SCALE[PHONE_MODE_BOTTOM]),
 }
 define PHONE_PAGE_MODES = {
-    "home": "full", "messages": "content", "phone": "content",
+    "home": "content", "messages": "content", "phone": "content",
     "weather": "content", "calendar": "content", "clock": "content",
     "album": "content", "notes": "content", "recorder": "content",
     "calculator": "content", "chat": "content", "reply": "content",

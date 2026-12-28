@@ -39,18 +39,15 @@ def renpy_define_int(source, name):
 
 
 class NotebookDialogueUiTests(unittest.TestCase):
-    def test_say_screen_uses_centered_bleed_canvas_layers(self):
+    def test_say_screen_uses_sticker_art_and_native_dismiss(self):
         source = SCREENS_PATH.read_text(encoding="utf-8")
         say = block_with_header(source, "screen say(who, what):")
-        surface = block_with_header(source, "screen quick_menu():")
-        self.assertIn('gui/hud_flat/notebook_page.svg', surface)
-        self.assertIn('gui/hud_flat/photo_mount.svg', say)
-        self.assertIn('照片待绘', say)
+        self.assertIn('gui/hud_sticker/dialogue.png', say)
         self.assertNotIn('rm_hud_portrait', say)
         self.assertNotIn('use phone_panel', say)
         self.assertNotIn('ui_notebook_canvas', say)
         self.assertIn('use quick_menu', say)
-        self.assertIn('QueueEvent("dismiss_unfocused")', say)
+        self.assertNotIn('textbutton "继续"', say)
         self.assertIn('id "what"', say)
 
     def test_bleed_canvas_transform_uses_qhd_scale_centering(self):
@@ -71,58 +68,59 @@ class NotebookDialogueUiTests(unittest.TestCase):
         self.assertIn("xpos notebook_dialogue_x", window)
         self.assertIn("ypos notebook_dialogue_y", window)
         self.assertIn("xsize notebook_dialogue_width", window)
-        self.assertIn("color RM_HUD_INK", window)
+        self.assertIn('style "notebook_say_dialogue"', window)
+        # The approved sticker HUD uses light subtitle text over its dark
+        # dialogue art; keep the readable foreground explicit in the screen.
+        self.assertIn('color "#fff7de"', window)
 
     def test_notebook_dialogue_layout_constants_clear_portrait_area(self):
         source = SCREENS_PATH.read_text(encoding="utf-8")
         x = renpy_define_int(source, "notebook_dialogue_x")
         y = renpy_define_int(source, "notebook_dialogue_y")
         width = renpy_define_int(source, "notebook_dialogue_width")
-        self.assertGreaterEqual(x, 91 + 213 + 32)
-        self.assertLessEqual(x + width, 2133)
-        self.assertEqual(y, 1173)
+        # The sticker dialogue has no portrait column. Its live text remains
+        # inside the exported 2560-wide dialogue composition.
+        self.assertEqual(x, 480)
+        self.assertEqual(y, 1209)
+        self.assertEqual(width, 1822)
+        self.assertLessEqual(x + width, 2560)
 
     def test_name_is_larger_than_body_and_centered_within_title_row(self):
         source = SCREENS_PATH.read_text(encoding="utf-8")
         say = block_with_header(source, "screen say(who, what):")
         name = block_with_header(say, 'text who:')
         body = block_with_header(source, 'style notebook_say_dialogue is say_dialogue:')
-        self.assertIn('yalign .5', name)
-        self.assertIn('size 51', name)
+        self.assertIn('pos (480, 1124)', name)
+        self.assertIn('anchor (0.0, 0.0)', name)
+        self.assertIn('size 53', name)
         self.assertIn('size 43', body)
-        self.assertIn('xysize (notebook_dialogue_width, 75)', say)
+        self.assertLess(say.index('pos (480, 1124)'), say.index('ypos notebook_dialogue_y'))
         flat = (GAME_DIR / 'ui/rm_hud_flat.rpy').read_text(encoding='utf-8')
         self.assertNotIn('crop=', flat)
 
     def test_dialogue_controls_are_five_aligned_icon_tabs(self):
         source = SCREENS_PATH.read_text(encoding="utf-8")
         quick_block = block_with_header(source, "screen quick_menu():")
-        controls = re.findall(r'\("([a-z-]+)", "([^"]+)", (\d+),', quick_block)
-        self.assertEqual([row[1] for row in controls], ['历史', '隐藏 UI', '自动', '快进', '设置'])
+        controls = re.findall(r'\("([a-z-]+)", "([^"]+)", "([^"]+)", (\d+), (\d+),', quick_block)
+        self.assertEqual([row[2] for row in controls], ['历史', '隐藏 UI', '自动', '快进', '设置'])
+        self.assertEqual([row[0] for row in controls], ['article', 'eye-slash', 'arrows-clockwise', 'fast-forward', 'sliders-horizontal'])
         self.assertIn('HideInterface()', quick_block)
         self.assertIn('background None', quick_block)
         self.assertIn('hover_background None', quick_block)
         self.assertIn('alt caption', quick_block)
         self.assertIn('renpy.is_selected(target)', quick_block)
-        self.assertIn('xysize (96, 117)', quick_block)
-        self.assertIn('RM_HUD_DIALOGUE_Y - 96', quick_block)
-        self.assertIn('at notebook_tab_pull', quick_block)
-        self.assertLess(quick_block.index('button:'), quick_block.index('add "gui/hud_flat/notebook_page.svg"'))
+        self.assertIn('xysize (118, 118)', quick_block)
+        self.assertIn('add (RM_STICKER + "icon-" + artwork + ".png")', quick_block)
         self.assertNotIn('text "AUTO"', quick_block)
-        self.assertEqual([int(row[2]) for row in controls], [1931, 2037, 2144, 2251, 2357])
+        self.assertEqual([int(row[3]) for row in controls], [1687, 1847, 2004, 2167, 2326])
         for removed_action in ('Rollback()', 'QuickSave()', 'QuickLoad()', 'ShowMenu("save")'):
             self.assertNotIn(removed_action, quick_block)
-        height = renpy_define_int(source, "notebook_dialogue_height")
-        flat = (GAME_DIR / 'ui/rm_hud_flat.rpy').read_text(encoding='utf-8')
-        self.assertEqual(renpy_define_int(flat, 'RM_HUD_DIALOGUE_Y') + height, 1382)
-        for icon, _, x in controls:
-            self.assertLessEqual(int(x) + 96, 2453)
-            for state in ('idle', 'hover', 'selected'):
-                asset = (GAME_DIR / 'gui/hud_flat' / ('dialogue_' + icon + '_' + state + '.svg')).read_text(encoding='utf-8')
-                self.assertIn('viewBox="0 0 72 88"', asset)
-                self.assertIn('translate(16 4) scale(.15625)', asset)
-                self.assertNotIn('<polyline points=', asset)
-                self.assertNotIn('clipPath id="graphite"', asset)
+        for icon, artwork, _, x, y in controls:
+            self.assertLessEqual(int(x) - 20 + 118, 2560)
+            self.assertGreaterEqual(int(y) - 20, 0)
+            asset = GAME_DIR / 'gui/hud_sticker' / ('icon-' + artwork + '.png')
+            self.assertTrue(asset.is_file(), asset)
+            self.assertEqual(asset.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
     def test_touch_and_desktop_share_controls_without_a_detached_overlay(self):
         source = SCREENS_PATH.read_text(encoding="utf-8")
@@ -135,7 +133,8 @@ class NotebookDialogueUiTests(unittest.TestCase):
         say_block = block_with_header(source, "screen say(who, what):")
 
         self.assertIn("if who is not None:", say_block)
-        self.assertNotIn("else:", say_block)
+        name_section = say_block.split("if who is not None:", 1)[1].split("window:", 1)[0]
+        self.assertIn("text who:", name_section)
         self.assertNotIn("player_name", say_block)
 
     def test_reference_ui_assets_exist(self):
@@ -195,8 +194,12 @@ class NotebookDialogueUiTests(unittest.TestCase):
         self.assertIn('config.overlay_screens.append("top_status")', source)
         self.assertIn("use rm_flat_status", source)
         flat = (GAME_DIR / "ui/rm_hud_flat.rpy").read_text(encoding="utf-8")
+        sticker = (GAME_DIR / "ui/rm_hud_sticker.rpy").read_text(encoding="utf-8")
+        self.assertIn("use rm_sticker_meters", flat)
         for helper in ("rm_status_mood_value()", "rm_status_energy_points()", "rm_status_energy_max()"):
-            self.assertIn(helper, flat)
+            self.assertIn(helper, sticker)
+        self.assertIn('id ("hud_" + kind + "_value")', sticker)
+        self.assertIn('id "hud_health_value"', sticker)
         self.assertIn("RM_HUD_ENERGY_WIDTH = 480", flat)
         self.assertIn("RM_HUD_TRACK_WIDTH = 720", flat)
 

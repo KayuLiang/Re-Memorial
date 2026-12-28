@@ -41,23 +41,22 @@ class StoryHudUnlockTests(unittest.TestCase):
     def test_status_hud_uses_new_canvas_assets_and_dynamic_values(self):
         source = STORY_HUD_PATH.read_text(encoding="utf-8")
         flat = (GAME_DIR / "ui/rm_hud_flat.rpy").read_text(encoding="utf-8")
+        sticker = (GAME_DIR / "ui/rm_hud_sticker.rpy").read_text(encoding="utf-8")
         self.assertIn("use rm_flat_status", source)
-        for asset in ("mood_track.svg", "lightning_track.svg", "heart_reserved.svg", "star_reserved.svg"):
-            self.assertIn(asset, flat)
+        for asset in ("mood.png", "energy.png", "health-empty.png", "magic-empty.png"):
+            self.assertTrue((GAME_DIR / "gui/hud_sticker" / asset).is_file())
         for helper in ("rm_status_mood_value()", "rm_status_energy_points()", "rm_status_energy_max()", "rm_status_mood_tooltip()", "rm_status_energy_tooltip()"):
-            self.assertIn(helper, flat)
+            self.assertIn(helper, sticker)
         self.assertIn("if rm_hud_visible() and story_hud_status_unlocked:", flat)
-        self.assertIn("RM_HUD_ENERGY_WIDTH = 480", flat)
-        self.assertIn("RM_HUD_TRACK_WIDTH = 720", flat)
-        self.assertNotIn("star_fill.svg", flat)
+        self.assertIn("use rm_sticker_meters", flat)
 
     def test_status_hud_helpers_define_required_ranges(self):
         source = STORY_HUD_PATH.read_text(encoding="utf-8")
 
         self.assertIn("def story_hud_clamp(value, minimum, maximum):", source)
         self.assertIn("def story_hud_mood_cursor_offset(value):", source)
-        self.assertIn("story_hud_clamp(value, -200, 200)", source)
-        self.assertIn("400.0", source)
+        self.assertIn("story_hud_clamp(value, -100, 100)", source)
+        self.assertIn("200.0", source)
         self.assertIn("def story_hud_energy_fill_width(points, maximum):", source)
         self.assertIn("def story_hud_clock_rotation(minutes):", source)
 
@@ -102,7 +101,7 @@ class StoryHudUnlockTests(unittest.TestCase):
         for flag in ("story_hud_character_panel_unlocked", "story_hud_inventory_unlocked", "story_hud_medicine_unlocked"):
             self.assertIn("if " + flag + ":", source)
         self.assertIn('if "手机" in inventory:', source)
-        for index, icon in enumerate(("pill", "device-mobile", "backpack", "dice-five", "user-square")):
+        for index, icon in enumerate(("device-mobile", "pill", "backpack", "dice-five", "user-square")):
             self.assertIn('rm_hud_nav_item({}, "{}"'.format(index, icon), source)
         self.assertIn('Show("character_panel", start_tab="dice")', source)
         self.assertIn('Show("medicine_panel")', source)

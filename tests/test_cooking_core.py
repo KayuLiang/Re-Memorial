@@ -18,14 +18,14 @@ class CookingCoreTests(unittest.TestCase):
         return [item["recipe"]["name"] for item in view.get("candidates", [])]
 
     def test_recipe_table_is_complete_and_formula_driven(self):
-        self.assertEqual(len(self.recipes), 138)
+        self.assertEqual(len(self.recipes), 150)
+        approved_overrides = {
+            "recipe_085", "recipe_135", "recipe_140", "recipe_141", "recipe_143", "recipe_148",
+        }
         for recipe in self.recipes:
             for key in ("required", "limit", "Technique", "R", "Target", "Budget", "anti"):
                 self.assertIn(key, recipe)
-            if recipe["name"] == "扬州炒饭":
-                self.assertIsNone(recipe["Target"])
-                self.assertIsNone(recipe["Budget"])
-            else:
+            if recipe["id"] not in approved_overrides:
                 self.assertEqual(recipe["Target"], cooking.formula_target(recipe, self.config), recipe["name"])
                 self.assertAlmostEqual(recipe["Budget"], cooking.formula_budget(recipe, self.config), places=6)
         self.assertEqual(cooking.r_from_slots(structure=True, structural_ingredients=["干酪"],
@@ -142,10 +142,10 @@ class CookingCoreTests(unittest.TestCase):
     def test_single_ingredient_processing_and_passthrough(self):
         self.assertEqual(self.view("茶叶")["item"], {"id": "抹茶粉", "fixed": 3})
         self.assertEqual(self.view("抹茶粉")["item"], {"id": "抹茶粉", "fixed": 3})
-        self.assertEqual(self.view("榴莲")["item"], {"id": "果酱", "fixed": 5})
+        self.assertEqual(self.view("榴莲")["item"], {"id": "优质果酱", "fixed": 5})
 
     def test_mastery_and_quick_cook(self):
-        recipe = next(row for row in self.recipes if row["name"] == "美式咖啡")
+        recipe = next(row for row in self.recipes if row["name"] == "美式")
         mastery = {recipe["id"]: {"total": 20, "美味的": 20}}
         self.assertTrue(cooking.quick_cook_unlocked(mastery, recipe["id"], "美味的"))
         self.assertFalse(cooking.quick_cook_unlocked(mastery, recipe["id"], "完美的"))
@@ -153,19 +153,46 @@ class CookingCoreTests(unittest.TestCase):
                                     mastery, "美味的", energy=1, ingredients=self.ingredients,
                                     recipes=self.recipes, config=self.config)
         self.assertEqual(result["status"], "cooked")
+        self.assertEqual(result["spec"], recipe["spec"])
         self.assertIsNone(result["rank"])
         self.assertEqual(result["energy_cost"], 1)
 
-    def test_hunger_record_on_increase_not_at_meal_end(self):
+    def test_cook_results_preserve_recipe_spec_and_intermediate_output(self):
+        recipe = next(row for row in self.recipes if row.get("intermediate_output"))
+        ingredient = next(iter(recipe["display_variants"]))
+        expected_name = recipe["display_variants"][ingredient]
+        result = cooking.cook({"ingredients": [ingredient], "saved_random": {}}, [20], 99,
+                              ingredients=self.ingredients, recipes=self.recipes,
+                              config=self.config, rng=random.Random(1))
+        self.assertEqual(result["status"], "cooked")
+        self.assertEqual(result["spec"], recipe["spec"])
+        self.assertEqual(result["name"], expected_name)
+        self.assertEqual(result["produced_item"], {
+            "id": expected_name,
+            "fixed": self.ingredients[ingredient]["fixed"],
+        })
+
+    def test_processing_result_has_produced_item(self):
+        result = cooking.cook({"ingredients": ["茶叶"], "saved_random": {}}, [6], 0,
+                              ingredients=self.ingredients, recipes=self.recipes,
+                              config=self.config)
+        self.assertEqual(result["status"], "processed")
+        self.assertEqual(result["produced_item"], result["item"])
+
+    def test_severe_hunger_is_recorded_after_formal_meal(self):
         player = rm_core.create_initial_character()
         player.hunger_level = 2
         rm_core.begin_meal_node(player)
         self.assertEqual(len(player.severe_hunger_history), 0)
         rm_core.finish_meal_node(player)
-        self.assertEqual(len(player.severe_hunger_history), 0)
-        rm_core.add_hunger(player)
         self.assertEqual(len(player.severe_hunger_history), 1)
         rm_core.add_hunger(player, 2, rng=random.Random(1))
+        self.assertEqual(len(player.severe_hunger_history), 1)
+        self.assertIsNone(player.malnutrition)
+        rm_core.begin_meal_node(player)
+        rm_core.finish_meal_node(player, rng=random.Random(1))
+        rm_core.begin_meal_node(player)
+        rm_core.finish_meal_node(player, rng=random.Random(1))
         self.assertIsNotNone(player.malnutrition)
 
     def test_satiety_progress_lasts_until_next_formal_meal(self):

@@ -80,43 +80,31 @@ class SleepCycleTests(unittest.TestCase):
         self.assertEqual(len(result.dice_results), 3)
         self.assertEqual((result.energy_cost, p.energy), (0, 0))
 
-    def test_initial_all_out_success_is_72_5_percent_at_target_15(self):
-        dice = self.player.dice_for("pow")
-        totals = [sum(values) + 3 for values in itertools.product(*(die.faces for die in dice))]
-        self.assertEqual(sum(totals) / len(totals), 19)
-        self.assertEqual(rm.WAKE_REQUIREMENT, 15)
-        self.assertEqual(sum(total >= rm.WAKE_REQUIREMENT for total in totals) / len(totals), .725)
-        result = rm.perform_wake_check(self.player, rm.WAKE_REQUIREMENT, [die.id for die in dice], random.Random(8))
-        self.assertEqual(result.attribute_modifier, 3)
-        self.assertEqual(result.extra_modifier, 0)
-        self.assertEqual(result.total, result.dice_total + 3)
-        ranks = [rm.result_rank(sum(values) + 3, rm.WAKE_REQUIREMENT, sum(values), dice)
-                 for values in itertools.product(*(die.faces for die in dice))]
-        self.assertIn(rm.RESULT_HARD_SUCCESS, ranks)
-        self.assertIn(rm.RESULT_BIG_SUCCESS, ranks)
+    def test_initial_all_out_success_is_72_5_percent_at_target_13(self):
+        dice=self.player.dice_for('pow')
+        raw=[sum(v) for v in itertools.product(*(d.faces for d in dice))]
+        self.assertEqual(rm.WAKE_REQUIREMENT,13)
+        self.assertEqual(sum(v>=12 for v in raw)/len(raw),.725)
+        result=rm.perform_wake_check(self.player,rm.WAKE_REQUIREMENT,[d.id for d in dice],random.Random(8))
+        self.assertEqual((result.attribute_modifier,result.requirement),(1,12))
+        self.assertEqual(result.total,result.dice_total)
 
-    def test_wake_curve_uses_formal_pow_and_half_up_rounding(self):
-        expected = [15,17,19,20,22,23,24,25,26,27,28,28,28,29,29]
-        for value,target in zip(range(6,21),expected):
-            self.player.formal_attributes['pow'] = value
-            self.assertEqual(rm.wake_requirement(self.player),target)
-        for value,target in ((0,15),(5,15),(21,29),(30,29)):
-            self.player.formal_attributes['pow'] = value
-            self.assertEqual(rm.wake_requirement(self.player),target)
-        self.player.formal_attributes['pow'] = 15
-        self.player.fatigue_layers = 1
-        rm.add_emotion(self.player, rm.EMOTION_DISTRACTION, 1)
-        self.player.attribute_values['pow'] = 2
+    def test_wake_curve_uses_formal_pow_and_final_threshold_floor(self):
+        for value,target in ((10,13),(30,16.428571428571427),(60,20.5),(100,25.214285714285715)):
+            self.player.formal_attributes['pow']=value
+            self.assertAlmostEqual(rm.wake_requirement(self.player),target)
+        self.player.formal_attributes['pow']=30
+        before=rm.wake_requirement(self.player)
+        self.player.fatigue_layers=1
+        rm.add_emotion(self.player,rm.EMOTION_DISTRACTION,1)
+        self.player.attribute_values['pow']=2
         rm.add_attribute_bonus(self.player,'pow',1)
-        self.assertEqual(rm.wake_requirement(self.player),27)
-        self.player.mood = 61
-        self.player.energy = 0
-        result = rm.perform_wake_check(self.player,dice_ids=['pow_1','pow_2'],rng=random.Random(8))
-        self.assertEqual(result.base_requirement,27)
-        self.assertEqual(result.requirement,32)
-        self.assertEqual(result.attribute_modifier,9)
-        self.assertEqual(result.extra_modifier,0)
-        self.assertEqual(result.energy_cost,0)
+        self.assertEqual(rm.wake_requirement(self.player),before)
+        self.player.energy=0
+        result=rm.perform_wake_check(self.player,dice_ids=['pow_1','pow_2'],rng=random.Random(8))
+        self.assertEqual(result.base_requirement,before)
+        self.assertAlmostEqual(result.attribute_modifier,3.3)
+        self.assertEqual((result.requirement,result.energy_cost),(13,0))
 
     def test_fatigue_and_distraction_do_not_reduce_attributes(self):
         p = self.player
@@ -125,8 +113,10 @@ class SleepCycleTests(unittest.TestCase):
         rm.add_emotion(p, rm.EMOTION_DISTRACTION, 2)
         p.day = 100
         self.assertEqual(rm.energy_max(p), before - 2)
-        self.assertEqual(rm.current_attribute(p, "pow"), 6)
-        self.assertEqual(rm.drowsiness_check_modifier(p, "pow"), 0)
+        self.assertEqual(rm.current_attribute(p, "pow"), 10)
+        result=rm.perform_wake_check(p,dice_ids=['pow_1','pow_2'],rng=random.Random(8))
+        self.assertTrue(result.available)
+        self.assertEqual((result.attribute_modifier,result.extra_modifier,result.energy_cost),(1,0,0))
         self.assertEqual(rm.emotion_layers(p, rm.EMOTION_DISTRACTION), 2)
         self.assertEqual(p.attribute_values["pow"], 0)
         self.assertEqual(p.attribute_bonuses["pow"], [])
@@ -134,13 +124,13 @@ class SleepCycleTests(unittest.TestCase):
     def test_formal_loss_uses_manual_degradation_but_temporary_loss_does_not(self):
         p = self.player
         rm.start_deep_fatigue(p)
-        self.assertEqual(p.current_attribute("con"), 5)
+        self.assertEqual(p.current_attribute("con"), 9)
         self.assertEqual(p.degradation_penalty_pending["con"], 0)
         rm.add_formal_attribute(p, "con", -2)
         self.assertEqual(p.degradation_penalty_pending["con"], 2)
         rm.add_formal_attribute(p, "con", -10)
         self.assertEqual(p.formal_attributes["con"], 0)
-        self.assertEqual(p.degradation_penalty_pending["con"], 6)
+        self.assertEqual(p.degradation_penalty_pending["con"], 10)
 
     def test_optional_night_holes_appear_only_when_entered(self):
         p = self.player
@@ -198,7 +188,7 @@ class SleepCycleTests(unittest.TestCase):
         self.assertEqual(p.deep_fatigue["layers"], 1)
         self.assertEqual(p.deep_fatigue["first_day"], 4)
         self.assertEqual(p.deep_fatigue["last_night"], 10)
-        self.assertEqual((p.current_attribute("pow"), p.current_attribute("con")), (6, 5))
+        self.assertEqual((p.current_attribute("pow"), p.current_attribute("con")), (13, 9))
         self.sleep_night(1)
         self.assertEqual(p.deep_fatigue["layers"], 2)
         self.assertEqual(p.deep_fatigue["last_night"], 10)
@@ -230,7 +220,7 @@ class SleepCycleTests(unittest.TestCase):
         self.assertIsNone(p.deep_fatigue)
         self.assertEqual(p.energy, rm.energy_max(p))
         self.assertEqual(p.energy, 5)
-        self.assertEqual(rm.sleep_factor(p), .95)
+        self.assertAlmostEqual(rm.sleep_factor(p), 1-(1+.153711*11-.000131982*11**2)/100)
 
     def test_sufficient_late_sleep_preserves_shield_and_old_fatigue(self):
         p = self.player
@@ -265,8 +255,8 @@ class SleepCycleTests(unittest.TestCase):
             self.assertFalse(p.good_routine)
             self.assertEqual(p.good_routine_streak, 0)
             self.assertEqual(p.deep_fatigue is None, night == 7)
-        self.assertEqual(p.formal_attributes["con"], 6)
-        self.assertEqual(p.current_attribute("con"), 6)
+        self.assertEqual(p.formal_attributes["con"], 10)
+        self.assertEqual(p.current_attribute("con"), 10)
         self.assertEqual(p.degradation_penalty_pending["con"], 0)
         for night in range(1, 8):
             self.sleep_night()
@@ -281,7 +271,7 @@ class SleepCycleTests(unittest.TestCase):
         self.assertEqual(wake["fatigue"], 1)
         self.assertEqual(wake["distraction"], 0)
         self.assertEqual(p.deep_fatigue["layers"], 2)
-        self.assertEqual(p.current_attribute("con"), 4)
+        self.assertEqual(p.current_attribute("con"), 8)
         for _ in range(5):
             self.sleep_night()
         self.assertIsNotNone(p.deep_fatigue)
@@ -289,7 +279,7 @@ class SleepCycleTests(unittest.TestCase):
         sleep, _ = self.sleep_night()
         self.assertIn("deep_fatigue_permanent_loss:2", sleep["events"])
         self.assertIsNone(p.deep_fatigue)
-        self.assertEqual((p.formal_attributes["con"], p.current_attribute("con")), (4, 4))
+        self.assertEqual((p.formal_attributes["con"], p.current_attribute("con")), (8, 8))
         self.assertEqual(p.degradation_penalty_pending["con"], 2)
         self.assertFalse(p.good_routine)
 
@@ -406,7 +396,7 @@ class SleepCycleTests(unittest.TestCase):
                 self.assertEqual(result.extra_modifier, 4)
                 if len(ids) >= 2:
                     self.assertEqual(result.final_multiplier, .75)
-        self.assertEqual(p.current_attribute("pow"), 6)
+        self.assertEqual(p.current_attribute("pow"), 10)
 
     def test_final_disease_night_counts_receipt_before_expiry(self):
         p = self.player
@@ -419,7 +409,7 @@ class SleepCycleTests(unittest.TestCase):
         self.assertIn("deep_fatigue_added:2", wake["events"])
         self.assertIn("deep_fatigue_permanent_loss:2", wake["events"])
         self.assertIsNone(p.deep_fatigue)
-        self.assertEqual(p.formal_attributes["con"], 4)
+        self.assertEqual(p.formal_attributes["con"], 8)
         self.assertEqual(p.fatigue_history, [])
         self.sleep_night(1)
         self.assertIsNone(p.deep_fatigue)

@@ -1,0 +1,3629 @@
+{
+  "ingredients": {
+    "苹果": {
+      "fixed": 2,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_low",
+      "master_id": "apple",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:2",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "正在攻读博士学位的兽人不建议食用。"
+    },
+    "橘子": {
+      "fixed": 2,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {
+        "acid_degree": 1,
+        "acid_load": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_low",
+      "master_id": "citrus",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:3",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "剥开就能吃，汁水很多，也有相当明显的酸味。而甜品之外，偶尔也能在一些需要酸味的料理里找到它们的身影。"
+    },
+    "梨": {
+      "fixed": 2,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_low",
+      "master_id": "pear",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:4",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "清甜多汁的水果。放久了会从爽脆逐渐变成一种很难准确描述的口感。"
+    },
+    "香蕉": {
+      "fixed": 2,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_low",
+      "master_id": "banana",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:5",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "不需要清洗，也不需要刀，连包装都是一次性的。唯一的问题是最好别忘了它还放在包里。"
+    },
+    "西瓜": {
+      "fixed": 2,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_low",
+      "master_id": "watermelon",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:6",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "一种主要由水组成、顺便长成了水果的东西，切开以后很难只吃一口。它有一种独属于童年夏天的味道，伴随着老旧电视机穿过风扇叶褪色的声音，只是长大以后再难一个人吃下一整个了。"
+    },
+    "柠檬": {
+      "fixed": 2,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {
+        "acid_degree": 1,
+        "acid_load": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_negative_acid",
+      "master_id": "lemon",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:7",
+      "process_result": null,
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "酸味非常明显的柑橘类水果。在需要酸味的料理和饮品里，它通常很受欢迎。别说我没有警告过你：很少有人会直接吃它。"
+    },
+    "桃": {
+      "fixed": 3,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_mid",
+      "master_id": "peach",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:8",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "香气很明显，成熟以后也很甜。唯一需要警惕的是果汁沿着手腕流进袖子。"
+    },
+    "葡萄": {
+      "fixed": 3,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_mid",
+      "master_id": "grape",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:9",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "一颗似乎没什么，一串很快就没有了。我曾经听牧民说起过一项异域的习俗：再跨年时连续吃下12颗葡萄之后，许的愿望便能成真。除了直接吃，也很适合和冰、甜味或酒一起搭配。"
+    },
+    "草莓": {
+      "fixed": 3,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_mid",
+      "master_id": "strawberry",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:10",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "没有人能拒绝草莓。没有！颜色漂亮，味道也很适合甜品，摆在蛋糕上尤其具有说服力。也可以和其他莓果一起使用。"
+    },
+    "蓝莓": {
+      "fixed": 3,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_mid",
+      "master_id": "blueberry",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:11",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "小小一颗，酸甜得恰到好处，很适合直接吃，也很适合丢进甜品里。唯一的问题是它似乎总能找到机会把颜色留在不该留下的地方。"
+    },
+    "菠萝": {
+      "fixed": 3,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_mid",
+      "master_id": "pineapple",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:12",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "外表非常不欢迎食用，处理以后倒是又甜又酸。冷知识：你在吃菠萝的同时，菠萝也在吃你。泡盐水可以让它的生物酶失活。除了甜品，它和肉类、海鲜意外地也很合得来——关于它该不该出现在披萨里的争论暂且不在本游戏处理范围内。"
+    },
+    "芒果": {
+      "fixed": 3,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_mid",
+      "master_id": "mango",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:13",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "成熟以后香甜柔软，能够满足你对热带风味的全部想象。除了甜品，也可以拿来搭配一些口味更重的食材。"
+    },
+    "榴莲": {
+      "fixed": 5,
+      "categories": [
+        "fruit"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_fruit_high",
+      "master_id": "durian",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:14",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复适量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+5；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "一种很难悄悄吃掉的水果。喜欢它的人会认为这是浓郁香甜，不喜欢它的人通常在你打开之前就已经知道了。"
+    },
+    "番茄": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {
+        "tomato_degree": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "raw_vegetable_neutral",
+      "master_id": "tomato",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:15",
+      "process_result": "番茄酱",
+      "natural_effect": "可食用。饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境不变；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "别问它到底算水果还是蔬菜，至少在厨房里大家都知道该拿它怎么办。据说吸血鬼在斋戒月的时候会喝番茄汁，有没有博物学家前去考证一下？可以直接吃，也很适合和蛋、肉类或者汤一起出现；单独烹饪还能做成番茄酱。"
+    },
+    "青菜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "green_vegetable",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:16",
+      "process_result": "熟青菜",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一个对绿色叶菜极其粗暴的统称。直接啃多少有点为难自己，不过和其他蔬果拌在一起做成沙拉，事情就合理多了。"
+    },
+    "土豆": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "potato",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:17",
+      "process_result": "熟土豆",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "埋在地下的淀粉块，朴实得几乎没有缺点。虽然在北地风味餐厅的菜单里很常见，但是据我所知大部分的北方居民并不喜欢这种食材。煮熟以后可以独自成菜，也很擅长吸收奶香、香料以及锅里其他东西的味道。"
+    },
+    "洋葱": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_negative_pungent",
+      "master_id": "onion",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:18",
+      "process_result": "熟洋葱",
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "弗洛最讨厌的蔬菜（之一）。当然可以生吃，没人拦着你。切开以后辛辣的气味很容易让人流泪，烹饪之后却会变得柔软而甜，是很多炖煮料理里常见的那一个。"
+    },
+    "辣椒": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {
+        "spicy_degree": 1,
+        "spicy_load": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "raw_negative_spicy",
+      "master_id": "chili",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:19",
+      "process_result": "辣椒酱",
+      "base_effect": {
+        "energy": 0,
+        "mood": -1,
+        "fullness": 1
+      },
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。炎热天气下食用可能带来额外负担。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。夏季食用时，中暑保底进度+1。可以作为原料用于烹饪。",
+      "description": "一种对“疼痛也算味觉体验”这一观点身体力行的蔬菜。单独烹饪可以做成辣椒酱，也能给很多料理提供辣味。如果打算吃很多的话，就得做好“屁股痛痛的也没关系”的觉悟。"
+    },
+    "胡萝卜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_vegetable_neutral",
+      "master_id": "carrot",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:20",
+      "process_result": "熟胡萝卜",
+      "natural_effect": "可食用。饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境不变；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "刻板印象里兔子兽人的最爱，据说有利于在夜里看得更清楚。脆、甜，而且颜色很有存在感。可以直接吃，也很适合被切成块以后扔进炖菜里，最后和土豆一起承担“这里确实放了蔬菜”的责任。"
+    },
+    "白萝卜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_vegetable_neutral",
+      "master_id": "white_radish",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:21",
+      "process_result": "熟白萝卜",
+      "natural_effect": "可食用。饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境不变；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "生吃清脆微辣，煮熟以后却会变得软甜，是一种性格前后差异很大的蔬菜。很擅长待在汤里，直到味道和自己都分不太开。"
+    },
+    "南瓜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "pumpkin",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:22",
+      "process_result": "熟南瓜",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一种丰收的象征，又甜又粉，熟了以后很容易变成泥，也因此经常出现在甜品、汤和派里。万圣节的时候还有另一份兼职，不过通常不建议把负责照明的那一个拿来吃。"
+    },
+    "玉米": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "corn",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:23",
+      "process_result": "熟玉米",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一整排一整排长得过分整齐的谷物。煮熟以后可以直接吃，加点油或者黄油还能变成另一种完全不同、但同样适合坐在电视机前解决掉的东西。"
+    },
+    "西兰花": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "broccoli",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:24",
+      "process_result": "熟西兰花",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一棵被缩小很多倍的树。煮熟以后口感会温和不少，也很擅长挂住酱汁——以及在盘子里承担“这顿饭里确实有绿色蔬菜”的视觉证明。"
+    },
+    "莲藕": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "lotus_root",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:25",
+      "process_result": "熟莲藕",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "切开以后自带非常规整的孔洞，不知道莲花在地下到底为什么需要这种结构。表面和切口偶尔会渗出一点很像史莱姆的黏液，真正做菜之前记得洗干净，不要带着它一起下锅。"
+    },
+    "普通蘑菇": {
+      "fixed": 2,
+      "categories": [
+        "mushroom"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "mushroom",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:26",
+      "process_result": "熟蘑菇",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "这里指那些没有贵到需要单独起名字的食用菌。鲜味很足，和蔬菜、肉类或者汤都很好相处；至于野外捡到的长得很像的东西，不在本物品的安全保证范围内。"
+    },
+    "松茸": {
+      "fixed": 6,
+      "categories": [
+        "mushroom"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "matsutake",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:27",
+      "process_result": "熟松茸",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "价格足以让普通蘑菇产生身份焦虑的高级食用菌。香气很特别，通常不需要太复杂的处理；如果你真的买到了它，最好别随手丢进一锅什么都放的杂烩里。"
+    },
+    "松露": {
+      "fixed": 6,
+      "categories": [
+        "mushroom"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "truffle",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:28",
+      "process_result": "熟松露",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "长在地下、气味浓烈，而且贵得很有自信。通常只需要一点就足以让整道菜开始强调自己的高级身份——可惜本游戏只允许你整颗往锅里扔。"
+    },
+    "豆腐": {
+      "fixed": 2,
+      "categories": [],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_negative_plain",
+      "master_id": "tofu",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:29",
+      "process_result": null,
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "当然可以直接吃，只是除了“我正在吃豆腐”以外很难产生更多感想。好在它非常擅长吸收其他食材的味道，煮、煎、炸或者和肉一起处理都不会太出错。"
+    },
+    "红豆": {
+      "fixed": 2,
+      "categories": [
+        "bean"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": true,
+      "effect_id": "not_direct_edible",
+      "master_id": "red_bean",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:30",
+      "process_result": "豆沙",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "未经处理时硬得很有原则，煮软以后却很适合甜味。加水可以煮成红豆汤，单独加工则能得到豆沙——虽然你大概还得另外想办法给它找个皮包起来。所以谁能告诉我“红豆”和“相思”到底是怎么扯上关系的？"
+    },
+    "绿豆": {
+      "fixed": 2,
+      "categories": [
+        "bean"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": true,
+      "effect_id": "not_direct_edible",
+      "master_id": "mung_bean",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:31",
+      "process_result": "豆沙",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一种很容易让人联想到夏天的豆子，也是基础教育科学课的常客，总觉得里面有一种想要破土而出的生命力。加水煮一煮就能变成相当朴素的绿豆汤；如果执意继续加工，它也可以和红豆一样走向豆沙的命运。"
+    },
+    "米饭": {
+      "fixed": 1,
+      "categories": [
+        "rice"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_negative_plain",
+      "master_id": "rice",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:32",
+      "process_result": null,
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "已经煮熟，但什么都没配的白米饭。直接吃当然没问题，只是吃到第三口以后可能会开始认真思考为什么桌上没有菜。"
+    },
+    "方便面": {
+      "fixed": 1,
+      "categories": [
+        "noodle"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_negative_plain",
+      "master_id": "instant_noodle",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:33",
+      "process_result": null,
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "神秘的精加工速食产品，在烹饪过程中可能会改变原有形态——比如说变成拉面或者意面什么的。理论上应该加水以后再吃？理论上。干吃的时候又脆又咸，勉强也算一种食物；不过既然都已经打开包装了，为什么不稍微对自己好一点？"
+    },
+    "面粉": {
+      "fixed": 1,
+      "categories": [
+        "flour"
+      ],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "flour",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:34",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一种把谷物磨成的粉末，具有薛定谔的湿度，处于干粉与面团的叠加态。可以制作面点，也可以裹在其他食材上。"
+    },
+    "兽奶": {
+      "fixed": 2,
+      "categories": [],
+      "signals": {
+        "liquid_degree": 1,
+        "dairy_degree": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "dairy_comfort",
+      "master_id": "milk",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:35",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微，并可能稍微平复当前的负面情绪。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。可以作为原料用于烹饪。",
+      "description": "一种乳白色液体，通常情况下质地顺滑。如果你遇到了粘稠的版本，考虑一下这杯奶是不是过期了，或者来路不正。为了避免每次写菜谱时都要讨论到底是哪一种动物的奶，本游戏决定统称为兽奶。可以直接喝，也可以加入甜品、饮料和一些需要奶香的料理里。"
+    },
+    "蜂蜜": {
+      "fixed": 3,
+      "categories": [],
+      "signals": {
+        "sweet_degree": 1,
+        "sweet_load": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_sweet",
+      "master_id": "honey",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:36",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "蜜蜂花了很多工夫收集，你只需要拧开盖子。甜味浓郁，和水果、烘焙以及肉类都能搭配；当然，也可以直接吃，只是最好别认真计算这一勺里到底有多少糖。"
+    },
+    "干酪": {
+      "fixed": 4,
+      "categories": [],
+      "signals": {
+        "dairy_degree": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "raw_dairy",
+      "master_id": "cheese",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:37",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料用于烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料用于烹饪。",
+      "description": "把奶放得足够久以后得到的另一种食物。可以直接吃，不过有点暴殄天物了不是吗？加热以后通常更有说服力——披萨、蛋卷以及某些非常奢侈的海鲜料理都很欢迎它。"
+    },
+    "糖": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {
+        "sweet_degree": 1,
+        "sweet_load": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "sugar",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:38",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "它能让东西变甜。在大多数甜品和饮料里都能加，一些肉类料理并不排斥；至于直接往嘴里倒，本游戏选择不提供这个按钮。"
+    },
+    "盐": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "salt",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:39",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "这份菜谱里写的适量和少许到底是什么意思？两勺到底是多大的勺？厨房里最普通，也最容易在忘记放的时候立刻意识到存在感的调味料。适量可以拯救一锅菜，过量则通常需要另一锅菜来拯救。"
+    },
+    "油": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {
+        "oilfat_degree": 1,
+        "fry_signal": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "oil",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:40",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "负责让食材和锅之间的关系稍微缓和一点。大多数时候我们会默认往锅里加点油，加入更多以后可以开启不少“老煎巨滑”模式；虽然黄油也很油，但只有这东西会明确告诉锅：“对，我就是来炸东西的。”"
+    },
+    "酱油": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {
+        "soy_degree": 1,
+        "soy_load": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "soy_sauce",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:41",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "老抽，生抽，蚝油……呃，总之这是一种颜色很深，味道也很有主见的液体。少量就能让许多咸味料理往“红烧”或者“卤”的方向发展——如果同时再放点香料，事情往往会变得更具体。"
+    },
+    "醋": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {
+        "acid_degree": 1,
+        "acid_load": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "vinegar",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:42",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一种闻起来就已经在提前说明味道的酸性调味料。可以给料理补充酸味，也很擅长和糖合作，把原本普通的东西推向“糖醋”两个字。"
+    },
+    "香辛料": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {
+        "spice_degree": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "spice",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:43",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "葱、姜、蒜、胡椒、孜然、桂皮、八角……为了避免调料柜最终比冰箱还复杂，本游戏决定把它们统称为香辛料。和蔬菜一起容易让人想到咖喱，和酱油待在一起则很可能往卤味的方向发展。"
+    },
+    "酒": {
+      "fixed": 1,
+      "categories": [],
+      "signals": {
+        "liquid_degree": 1,
+        "alcohol_load": 1
+      },
+      "processed": false,
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "alcohol_drink",
+      "master_id": "alcohol",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:44",
+      "process_result": null,
+      "natural_effect": "可饮用。饮用后会产生酒精效果，也可以作为原料用于烹饪和调制饮品。",
+      "precise_effect": "可饮用。直接饮用时，按照1杯酒精结算。可以作为原料用于烹饪和调制饮品。",
+      "description": "啤酒、葡萄酒、烈酒……不同的酒有不同的故事，不过为了避免酒柜变成另一个百科全书，本游戏决定暂时把它们归到一起。可以直接喝，也经常出现在炖肉、甜品和鸡尾酒里。"
+    },
+    "冰": {
+      "fixed": 0,
+      "categories": [],
+      "signals": {},
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "ice",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:45",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "水在低温下暂时放弃流动以后得到的东西。不算液体，也不能拿来填肚子，但往饮料或者甜品里加几块，事情通常会立刻变得更像夏天。"
+    },
+    "禽肉": {
+      "fixed": 3,
+      "categories": [
+        "meat"
+      ],
+      "signals": {
+        "meat_degree": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "poultry",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:46",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "鸡、鸭、火鸡……总之是会长羽毛的那一类肉。味道通常比较温和，炖汤、煎炒、裹粉油炸都很合适。"
+    },
+    "兽肉": {
+      "fixed": 5,
+      "categories": [
+        "meat"
+      ],
+      "signals": {
+        "meat_degree": 2
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "beast_meat",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:47",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "牛、猪、羊以及其他暂时不打算细分的兽类肉品。味道比禽肉更厚重，也更经得起炖煮、红烧和香辛料——当然，直接下锅煎一大块也没人拦着你。"
+    },
+    "鱼肉": {
+      "fixed": 5,
+      "categories": [
+        "seafood"
+      ],
+      "signals": {
+        "seafood_degree": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "fish",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:48",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "为了不让水产区膨胀成一本图鉴，本游戏把大量长得不太一样的鱼统一归到了这里。蒸、煎、炸、红烧、糖醋都能处理，酸味和辣味也经常和它相处得不错。"
+    },
+    "鲜虾": {
+      "fixed": 4,
+      "categories": [
+        "seafood"
+      ],
+      "signals": {
+        "seafood_degree": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "shrimp",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:49",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "带壳的时候看起来有点麻烦，真正吃起来却很少有人嫌弃。和辣椒很合得来，也意外适合搭配某些热带水果——至少在这件事上，水果暂时没有引发披萨级别的争议。"
+    },
+    "海贝": {
+      "fixed": 4,
+      "categories": [
+        "seafood"
+      ],
+      "signals": {
+        "seafood_degree": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "shellfish",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:50",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "蛤蜊、扇贝以及其他把自己关在壳里的海鲜。加热以后通常会自己把门打开；如果一直不开，最好把这理解成一种非常明确的拒绝。"
+    },
+    "螃蟹": {
+      "fixed": 5,
+      "categories": [
+        "seafood"
+      ],
+      "signals": {
+        "seafood_degree": 3
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "crab",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:51",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "在我变成人类以后 / 就能离开这片海滩 / 高速公路我很喜欢 / 坐上公交风景很好看。\n一身壳和钳子都在努力提高进食门槛，好在里面的肉通常值得这些麻烦。和豆腐、干酪或者香辛料都能发展出不错的关系，只是吃的时候最好接受“优雅”暂时不属于这顿饭。"
+    },
+    "龙虾": {
+      "fixed": 6,
+      "categories": [
+        "seafood"
+      ],
+      "signals": {
+        "seafood_degree": 3
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "lobster",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:52",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "一种把“高级海鲜”几个字写在外壳上的大型甲壳动物。肉很多，价格也很有说服力；拿来认真做一道菜当然很好，拿去夹面包也没人规定不行。"
+    },
+    "鳗鱼": {
+      "fixed": 5,
+      "categories": [
+        "seafood"
+      ],
+      "signals": {
+        "seafood_degree": 1
+      },
+      "processed": false,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "not_direct_edible",
+      "master_id": "eel",
+      "master_source": "ReMemorial_Ingredient_Master_v0.6.xlsx:53",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "细长、滑溜，而且在成为料理以前多少有点难以控制。"
+    },
+    "熟青菜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_green_vegetable",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:2",
+      "process_result": null,
+      "source": "青菜",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "被热处理过的青菜，终于从“不能直接啃”进化到了“至少能吃”。"
+    },
+    "熟土豆": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_potato",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:3",
+      "process_result": null,
+      "source": "土豆",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "土豆经过加热以后终于展现出了真正的实力：软、粉，而且相当擅长吸味道。"
+    },
+    "熟洋葱": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_onion",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:4",
+      "process_result": null,
+      "source": "洋葱",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "辛辣和眼泪都已经被火候带走，剩下一种柔软而微甜的味道。弗洛依然不一定会喜欢，但至少现在不会一边吃一边怀疑人生。"
+    },
+    "熟茄子": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_eggplant",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:5",
+      "process_result": null,
+      "source": "茄子",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "软得几乎失去了自己的立场，却因此获得了吸收酱汁和调味的惊人能力。"
+    },
+    "熟莲藕": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_lotus_root",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:6",
+      "process_result": null,
+      "source": "莲藕",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "加热以后依然保留了一点清脆，切面上的孔也一个没少。好消息是，这次没有黏液了。"
+    },
+    "果酱": {
+      "fixed": 3,
+      "categories": [],
+      "signals": {
+        "jam_signal": 1
+      },
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "jam_effect",
+      "master_id": "jam",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:7",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复些许心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "食用后，心境+3；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "把同一种水果熬成黏稠又甜的样子。水果放得够多、够好的话，成品似乎也会跟着升级。"
+    },
+    "优质果酱": {
+      "fixed": 5,
+      "categories": [],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "premium_jam_effect",
+      "master_id": "premium_jam",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:8",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，回复适量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "食用后，心境+5；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "比果酱更高级的果酱。水果放得足，熬出来的味道自然也更像回事。只可惜不管往锅里塞了多少，最后都只会得到这一罐。"
+    },
+    "番茄酱": {
+      "fixed": 2,
+      "categories": [],
+      "signals": {
+        "tomato_degree": 1
+      },
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "processed_sauce",
+      "master_id": "tomato_sauce",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:9",
+      "process_result": null,
+      "source": "番茄",
+      "natural_effect": "可食用。饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境不变；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "把番茄处理到失去原本形状以后得到的东西。单独吃多少有点奇怪，不过拿来做酱汁、配肉或者给其他料理增加番茄味，就合理得多。"
+    },
+    "辣椒酱": {
+      "fixed": 2,
+      "categories": [],
+      "signals": {
+        "spicy_degree": 1,
+        "spicy_load": 1
+      },
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "processed_sauce",
+      "master_id": "chili_sauce",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:10",
+      "process_result": null,
+      "source": "辣椒",
+      "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "把辣椒处理成更方便扩散痛觉的形态。单独吃当然不是不行，只是既然都已经做成酱了，通常还是拿去配别的东西比较文明。"
+    },
+    "熟胡萝卜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_carrot",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:11",
+      "process_result": null,
+      "source": "胡萝卜",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "加热以后没有那么脆了，甜味却明显了不少。"
+    },
+    "熟白萝卜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_white_radish",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:12",
+      "process_result": null,
+      "source": "白萝卜",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "原本的辛辣已经变得温和，咬下去软软的，还吸饱了烹饪时留下的味道。"
+    },
+    "熟南瓜": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_pumpkin",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:13",
+      "process_result": null,
+      "source": "南瓜",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "软、甜、粉，稍微再折腾一下就会彻底变成泥。"
+    },
+    "熟玉米": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_corn",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:14",
+      "process_result": null,
+      "source": "玉米",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "熟了以后甜味更明显，直接啃已经完全没有问题。"
+    },
+    "熟西兰花": {
+      "fixed": 2,
+      "categories": [
+        "vegetable"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_vegetable_basic",
+      "master_id": "cooked_broccoli",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:15",
+      "process_result": null,
+      "source": "西兰花",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "一棵已经被煮熟的小树。"
+    },
+    "熟普通蘑菇": {
+      "fixed": 2,
+      "categories": [
+        "mushroom"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_mushroom_basic",
+      "master_id": "cooked_mushroom",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:16",
+      "process_result": null,
+      "source": "普通蘑菇",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "加热以后鲜味变得更加明显，也终于不用担心直接吃生菌类这件事。和肉、蔬菜、汤都很好相处，是那种放回锅里也很少有人会提出异议的食材。等等，你确定它熟了吗？"
+    },
+    "熟松茸": {
+      "fixed": 6,
+      "categories": [
+        "mushroom"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_mushroom_basic",
+      "master_id": "cooked_matsutake",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:17",
+      "process_result": null,
+      "source": "松茸",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "松茸被认真加热以后得到的成品，香气已经足够让人意识到这不是普通蘑菇。现在直接吃完全说得过去——当然，如果你舍得，还可以继续拿它去做更贵的东西。"
+    },
+    "熟松露": {
+      "fixed": 6,
+      "categories": [
+        "mushroom"
+      ],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cooked_mushroom_basic",
+      "master_id": "cooked_truffle",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:18",
+      "process_result": null,
+      "source": "松露",
+      "natural_effect": "可食用。食用后，回复微量心境值，饱腹感轻微。可以作为原料继续烹饪。",
+      "precise_effect": "可食用。食用后，心境+1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。",
+      "description": "对一块本来就很贵的菌类进行了进一步处理。香气依然强烈，身份依然高级，现在甚至已经可以直接吃了。"
+    },
+    "咖啡粉": {
+      "fixed": 3,
+      "categories": [],
+      "signals": {
+        "coffee_degree": 1,
+        "coffee_load": 1
+      },
+      "processed": true,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "coffee_material",
+      "master_id": "coffee_powder",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:19",
+      "process_result": null,
+      "source": "咖啡豆",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "虽然没有本质上的区别，但是咖啡豆失去完整形状以后，终于离一杯咖啡更近了一步。加水可以做美式，加奶可以做拿铁——请不要跳过这两步直接吃粉。"
+    },
+    "抹茶粉": {
+      "fixed": 3,
+      "categories": [],
+      "signals": {
+        "tea_degree": 1,
+        "matcha_load": 1
+      },
+      "processed": true,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "tea_material",
+      "master_id": "matcha_powder",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:20",
+      "process_result": null,
+      "source": "茶叶",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "把茶叶磨得足够细以后得到的绿色粉末。依旧可以拿来泡茶，不过它真正擅长的是悄悄混进蛋糕、甜品和各种原本并不是绿色的东西里。"
+    },
+    "可可粉": {
+      "fixed": 4,
+      "categories": [],
+      "signals": {
+        "cocoa_degree": 1,
+        "cocoa_load": 1
+      },
+      "processed": true,
+      "edible": false,
+      "can_continue_process": false,
+      "effect_id": "cocoa_material",
+      "master_id": "cocoa_powder",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:21",
+      "process_result": null,
+      "source": "可可",
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "比整颗可可更方便使用，也更容易让厨房里的一切逐渐朝巧克力色发展。和兽奶搭配可以做成热可可，也很适合加入蛋糕、甜品或者继续加工成巧克力。你问我单独加水会不会发生奇迹？呃，我不好说。"
+    },
+    "豆沙": {
+      "fixed": 2,
+      "categories": [],
+      "signals": {
+        "beanpaste_signal": 1
+      },
+      "processed": true,
+      "edible": false,
+      "can_continue_process": true,
+      "effect_id": "beanpaste_material",
+      "master_id": "bean_paste",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:22",
+      "process_result": null,
+      "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+      "description": "把豆子处理到几乎认不出原形以后得到的甜味馅料。自己单独待着有点尴尬，最好给它找点面粉，把它包进某种更完整的东西里。"
+    },
+    "巧克力": {
+      "fixed": 6,
+      "categories": [],
+      "signals": {
+        "cocoa_degree": 1,
+        "cocoa_load": 1
+      },
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "chocolate_confection",
+      "master_id": "chocolate",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:23",
+      "process_result": null,
+      "source": "可可",
+      "natural_effect": "可食用。食用后，恢复少量精力和大量心境值，饱腹感少量。可以作为原料继续烹饪。",
+      "precise_effect": "食用后，精力+1，心境+15；若当前饥饿>0，则饥饿−1，否则增加2点饱腹进度。可以作为原料继续烹饪。",
+      "description": "可可终于走完了成为巧克力的漫长流程。现在它已经完全可以直接吃了，但如果愿意忍住，也可以继续把它加进蛋糕或者其他甜品里。这是为犬科兽人特意改良过的版本，不过还是请咨询医生的建议后服用（在巧克力和爱的故事里，没有一只小狗为此牺牲）。"
+    },
+    "白巧克力": {
+      "fixed": 6,
+      "categories": [],
+      "signals": {},
+      "processed": true,
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "white_chocolate_confection",
+      "master_id": "white_chocolate",
+      "master_source": "ReMemorial_Processed_Item_Master_v0.3.xlsx:24",
+      "process_result": null,
+      "natural_effect": "可食用。食用后，恢复少量精力和适量心境值，饱腹感少量，并可能稍微平复当前的负面情绪。可以作为原料继续烹饪。",
+      "precise_effect": "食用后，精力+1，心境+5；若当前饥饿>0，则饥饿−1，否则增加2点饱腹进度。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。可以作为原料继续烹饪。",
+      "description": "名字里有巧克力，颜色却完全不打算配合。少了可可本身的苦味，奶香和甜味会更加直接；可以直接吃，也很适合继续往蛋糕和甜品里发展。"
+    },
+    "清茶": {
+      "drink_id": "tea",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "tea_focus",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:2",
+      "natural_effect": "可饮用。饮用后，可以稍微恢复清醒状态。",
+      "precise_effect": "饮用后，移除1层【涣散】。",
+      "description": "把茶叶与水结合以后得到的最基础形态。没有复杂的配料，也没有夸张的效果，只是在需要的时候安静地提供一点清醒和温度。"
+    },
+    "豆浆": {
+      "drink_id": "soy_milk",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "dairy_comfort",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:3",
+      "natural_effect": "可饮用。饮用后，回复微量心境值，并可能稍微平复当前的负面情绪。",
+      "precise_effect": "饮用后，心境+1。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。",
+      "description": "由豆类制成的乳白色饮品。有人把它当早餐，有人把它当饮料；虽然名字里没有“奶”，但它确实经常承担类似的角色。"
+    },
+    "奶茶": {
+      "drink_id": "milk_tea",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "milk_tea_effect",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:4",
+      "natural_effect": "可饮用。饮用后，回复些许心境值，并可能稍微平复当前的负面情绪。",
+      "precise_effect": "饮用后，心境+3。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。",
+      "description": "茶叶和兽奶相遇后的产物。甜味、茶香和奶香组成了一种很难被讨厌的组合——当然，不同地区对于“什么才是真正的奶茶”仍然存在大量无法解决的问题。"
+    },
+    "热可可": {
+      "drink_id": "hot_cocoa",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "warm_drink",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:5",
+      "natural_effect": "可饮用。饮用后，回复些许心境值，并可能稍微平复当前的负面情绪。寒冷环境下饮用可以带来温暖感。",
+      "precise_effect": "饮用后，心境+3。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。获得【温暖】：接下来2个行动轮内，更不容易受到寒冷影响。",
+      "description": "可可粉、兽奶和热量共同制造出的饮品。它不一定能解决所有问题，但至少能让手里的杯子变得很适合握着。"
+    },
+    "水果茶": {
+      "drink_id": "fruit_tea",
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "fruit_drink_basic",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:6",
+      "natural_effect": "可饮用。饮用后，回复些许心境值。可以作为原料继续调制饮品。",
+      "precise_effect": "饮用后，心境+3。可以作为原料继续调制饮品。",
+      "description": "水果和茶的组合。理论上只要把喜欢的水果放进去就行，实际操作时则需要面对“为什么这个味道变得很奇怪”的现实。"
+    },
+    "水果冰沙": {
+      "drink_id": "fruit_smoothie",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "cooling_drink",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:7",
+      "natural_effect": "可饮用。饮用后，回复些许心境值。炎热环境下饮用可以带来清凉感；寒冷环境下饮用可能更容易受到寒冷影响。",
+      "precise_effect": "饮用后，心境+3。获得【清凉】：接下来2个行动轮内，更不容易受到炎热影响。",
+      "description": "把水果、冰和液体搅拌在一起得到的饮品。比果汁更像甜品，比甜品更像饮料；如果天气足够热，它会突然变得非常吸引人。"
+    },
+    "水果奶昔": {
+      "drink_id": "fruit_milkshake",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "milk_fruit_drink",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:8",
+      "natural_effect": "可饮用。饮用后，回复些许心境值，并可能稍微平复当前的负面情绪。",
+      "precise_effect": "饮用后，心境+3。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。",
+      "description": "水果和兽奶结合后的产物。比水果茶更加厚重，比普通果汁更加认真。"
+    },
+    "可乐": {
+      "drink_id": "cola",
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "cola_drink",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:9",
+      "natural_effect": "可饮用。饮用后，回复微量心境值。可以作为原料用于调制饮品。",
+      "precise_effect": "饮用后，心境+3。可以作为原料用于调制饮品。",
+      "description": "一种带有气泡、甜味以及某种神秘配方的饮料。有人把它当作解渴工具，有人把它当作快乐来源，也有人认为它最不可或缺的搭档是炸鸡和薯条。"
+    },
+    "美式咖啡": {
+      "drink_id": "americano",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "coffee_focus",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:10",
+      "natural_effect": "可饮用。饮用后，可以恢复清醒和投入状态，但过量饮用可能带来不适。",
+      "precise_effect": "获得1层【兴奋】。过量使用时，有概率获得【心悸】。",
+      "description": "如果困就去睡吧/没必要时时刻刻都/清醒地活着\n咖啡豆与水最直接的相遇方式，没有复杂的配料，也没有太多装饰，只是把咖啡本身的味道交给热水完成。"
+    },
+    "拿铁": {
+      "drink_id": "latte",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "latte_effect",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:11",
+      "natural_effect": "可饮用。饮用后，可以恢复清醒和投入状态，并可能稍微平复当前的负面情绪。不会产生普通咖啡带来的不适。",
+      "precise_effect": "获得1层【兴奋】。若当前存在焦虑、悲伤或恐惧，从其中随机一种移除1层。不触发普通咖啡的心悸副作用。",
+      "description": "咖啡和兽奶之间的一次合作。相比直接强调咖啡的刺激，它选择用奶香让一切变得柔和一些。"
+    },
+    "爱尔兰咖啡": {
+      "drink_id": "irish_coffee",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "irish_coffee_effect",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:12",
+      "natural_effect": "可饮用。饮用后，可以获得特殊的饮品体验和仪式感，但也可能带来不适。",
+      "precise_effect": "获得5层【仪式感】。不获得【兴奋】。按照1杯酒精结算。70%无事发生，15%概率获得【心悸】，15%概率获得【涣散】。",
+      "description": "咖啡、酒和奶油的组合。它的问题不是不好喝，而是名字里的“咖啡”与实际效果之间存在一点微妙的距离。"
+    },
+    "长岛冰茶": {
+      "drink_id": "long_island_iced_tea",
+      "edible": true,
+      "can_continue_process": true,
+      "effect_id": "long_island_effect",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:13",
+      "natural_effect": "可饮用。饮用后，获得仪式感，并产生酒精效果。炎热环境下饮用可以带来清凉感。",
+      "precise_effect": "获得5层【仪式感】。按照1杯酒精结算。获得【清凉】：接下来2个行动轮内，更不容易受到炎热影响。",
+      "description": "名字里有茶，所以你确实往里面加了一些茶。但它真正擅长制造误会的地方，是明明叫“冰茶”，却很难让人把它和普通茶联系起来。"
+    },
+    "水果鸡尾酒": {
+      "drink_id": "fruit_cocktail",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "fruit_cocktail_effect",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:14",
+      "natural_effect": "可饮用。饮用后，获得仪式感，并产生酒精效果。炎热环境下饮用可以带来清凉感。",
+      "precise_effect": "获得5层【仪式感】。按照1杯酒精结算。获得【清凉】：接下来2个行动轮内，更不容易受到炎热影响。",
+      "description": "水果、酒和冰的组合。它看起来像一杯很适合拍照的饮品，实际也确实很适合拍照——只是不要忘记里面依然有酒。"
+    },
+    "真·长岛冰茶": {
+      "drink_id": "true_long_island_iced_tea",
+      "edible": true,
+      "can_continue_process": false,
+      "effect_id": "true_long_island_effect",
+      "master_source": "ReMemorial_Drink_Master_v0.2.xlsx:15",
+      "natural_effect": "可饮用。饮用后，回复适中心境值，获得大量仪式感，并产生酒精效果。炎热环境下饮用可以带来清凉感。",
+      "precise_effect": "饮用后，心境+5。获得5层【仪式感】。按照1杯酒精结算。获得【清凉】：接下来2个行动轮内，更不容易受到炎热影响。",
+      "description": "在原本的长岛冰茶里加入可乐以后，它终于变得更接近大家想象中的那个名字。至于为什么加了可乐反而更像“冰茶”，这大概是饮品世界自己的幽默。"
+    }
+  },
+  "recipes": {
+    "recipe_002": {
+      "master_id": "tea_drink",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:2",
+      "name": "清茶",
+      "effect_id": "tea_focus",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "tea_degree>=1",
+        "water_degree>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_005": {
+      "master_id": "soy_milk",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:3",
+      "name": "豆浆",
+      "effect_id": "dairy_comfort",
+      "base_effect": {
+        "energy": 0,
+        "mood": 1,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "water_degree>=1",
+        "豆浆粉"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_003": {
+      "master_id": "milk_tea",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:4",
+      "name": "奶茶",
+      "effect_id": "milk_tea_effect",
+      "base_effect": {
+        "energy": 0,
+        "mood": 3,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "tea_degree>=1",
+        "dairy_degree>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_004": {
+      "master_id": "hot_cocoa",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:5",
+      "name": "热可可",
+      "effect_id": "warm_drink",
+      "base_effect": {
+        "energy": 0,
+        "mood": 3,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 3,
+      "Target": 4,
+      "Budget": 2,
+      "required": [
+        "cocoa_degree>=1",
+        "dairy_degree>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制；可可+水不成立",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_006": {
+      "master_id": "fruit_tea",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:6",
+      "name": "水果茶",
+      "effect_id": "fruit_drink_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 3,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "water_degree>=1",
+        "fruit>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_007": {
+      "master_id": "fruit_smoothie",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:7",
+      "name": "水果冰沙",
+      "effect_id": "cooling_drink",
+      "base_effect": {
+        "energy": 0,
+        "mood": 3,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "冰>=1",
+        "fruit>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_008": {
+      "master_id": "fruit_milkshake",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:8",
+      "name": "水果奶昔",
+      "effect_id": "milk_fruit_drink",
+      "base_effect": {
+        "energy": 0,
+        "mood": 3,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "dairy_degree>=1",
+        "fruit>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_000": {
+      "master_id": "americano",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:10",
+      "name": "美式",
+      "effect_id": "coffee_focus",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "coffee_degree>=1",
+        "water_degree>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_001": {
+      "master_id": "latte",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:11",
+      "name": "拿铁",
+      "effect_id": "latte_effect",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 2,
+      "Target": 4,
+      "Budget": 1.5,
+      "required": [
+        "coffee_degree>=1",
+        "dairy_degree>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_012": {
+      "master_id": "irish_coffee",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:12",
+      "name": "爱尔兰咖啡",
+      "effect_id": "irish_coffee_effect",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "parse_priority": 400,
+      "Technique": -0.1,
+      "R": 2,
+      "Target": 6,
+      "Budget": 1.5,
+      "required": [
+        "coffee_degree>=1",
+        "alcohol_load>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": [
+        "ritual_5"
+      ]
+    },
+    "recipe_011": {
+      "master_id": "long_island_iced_tea",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:13",
+      "name": "长岛冰茶",
+      "effect_id": "long_island_effect",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "parse_priority": 400,
+      "Technique": -0.1,
+      "R": 2,
+      "Target": 6,
+      "Budget": 1.5,
+      "required": [
+        "tea_degree>=1",
+        "alcohol_load>=1",
+        "冰>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": [
+        "ritual_5"
+      ]
+    },
+    "recipe_013": {
+      "master_id": "fruit_cocktail",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:14",
+      "name": "水果鸡尾酒",
+      "effect_id": "fruit_cocktail_effect",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "parse_priority": 400,
+      "Technique": -0.1,
+      "R": 2,
+      "Target": 6,
+      "Budget": 1.5,
+      "required": [
+        "alcohol_load>=1",
+        "冰>=1",
+        "fruit>=1"
+      ],
+      "source_required": "见Required_Degree / Required_Category / Required_Specific",
+      "source_limit": "饮品域硬限制",
+      "description": "",
+      "special_effects": [
+        "ritual_5"
+      ]
+    },
+    "recipe_014": {
+      "master_id": "instant_noodle",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:16",
+      "name": "泡面",
+      "effect_id": "simple_food",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": -0.4,
+      "R": 1,
+      "Target": 9,
+      "Budget": 1.75,
+      "source_required": "方便面+水",
+      "source_limit": "water>0；普通蔬菜不改变基础泡面结构",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_015": {
+      "master_id": "mixed_fried_rice",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:17",
+      "name": "什锦炒饭",
+      "effect_id": "simple_food",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 1,
+      "Target": 15,
+      "Budget": 1.75,
+      "source_required": "米饭+至少1份合法填充",
+      "source_limit": "water=0；更具体饭类优先",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_016": {
+      "master_id": "mixed_fried_noodle",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:18",
+      "name": "什锦炒面",
+      "effect_id": "simple_food",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 1,
+      "Target": 15,
+      "Budget": 1.75,
+      "source_required": "方便面+至少1份合法填充",
+      "source_limit": "water=0；更具体面类优先",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_017": {
+      "master_id": "seafood_fried_rice",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:19",
+      "name": "海鲜炒饭",
+      "effect_id": "seafood_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "米饭+海鲜类",
+      "source_limit": "water=0；覆盖什锦炒饭",
+      "description": "",
+      "special_effects": [],
+      "overrides": [
+        "recipe_015"
+      ]
+    },
+    "recipe_018": {
+      "master_id": "seafood_fried_noodle",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:20",
+      "name": "海鲜炒面",
+      "effect_id": "seafood_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "方便面+海鲜类",
+      "source_limit": "water=0；覆盖什锦炒面",
+      "description": "",
+      "special_effects": [],
+      "overrides": [
+        "recipe_016"
+      ]
+    },
+    "recipe_019": {
+      "master_id": "seafood_ramen",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:21",
+      "name": "海鲜拉面",
+      "effect_id": "seafood_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "方便面+水+海鲜类",
+      "source_limit": "湿式面结构",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_020": {
+      "master_id": "seafood_porridge",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:22",
+      "name": "海鲜粥",
+      "effect_id": "seafood_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "米饭+水+海鲜类",
+      "source_limit": "湿式饭结构",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_021": {
+      "master_id": "lean_meat_porridge",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:23",
+      "name": "瘦肉粥",
+      "effect_id": "meat_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "米饭+水+肉类",
+      "source_limit": "湿式饭结构；普通纯肉菜seafood=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_028": {
+      "master_id": "scrambled_egg",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:24",
+      "name": "炒蛋",
+      "effect_id": "egg_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.75,
+      "source_required": "蛋",
+      "source_limit": "单一主体",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_029": {
+      "master_id": "fried_egg",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:25",
+      "name": "荷包蛋",
+      "effect_id": "egg_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.75,
+      "source_required": "蛋",
+      "source_limit": "蛋类特例；显式油不转成天妇罗",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_030": {
+      "master_id": "steamed_egg",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:26",
+      "name": "水蒸蛋",
+      "effect_id": "egg_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.75,
+      "source_required": "蛋",
+      "source_limit": "单一主体；水不增加主体复杂度",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_031": {
+      "master_id": "tomato_scrambled_egg",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:27",
+      "name": "番茄炒蛋",
+      "effect_id": "egg_tomato",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 400,
+      "Technique": -0.1,
+      "R": 3,
+      "Target": 13,
+      "Budget": 3.25,
+      "source_required": "tomato_degree>=1",
+      "source_limit": "若同时有其他蔬菜与蛋，不再成立素食沙拉",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_032": {
+      "master_id": "tomato_egg_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:28",
+      "name": "番茄蛋花汤",
+      "effect_id": "egg_tomato",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": -0.1,
+      "R": 3,
+      "Target": 13,
+      "Budget": 3.25,
+      "source_required": "tomato_degree>=1",
+      "source_limit": "具名汤优先于通用汤",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_033": {
+      "master_id": "tamagoyaki",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:29",
+      "name": "玉子烧",
+      "effect_id": "egg_sweet",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 400,
+      "Technique": -0.1,
+      "R": 3,
+      "Target": 13,
+      "Budget": 3.25,
+      "source_required": "蛋 + 糖",
+      "source_limit": "甜味蛋料理",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_034": {
+      "master_id": "north_african_egg",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:30",
+      "name": "北非蛋",
+      "effect_id": "egg_spicy_tomato",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 400,
+      "Technique": 0.0,
+      "R": 4,
+      "Target": 15,
+      "Budget": 4.0,
+      "source_required": "蛋 + 番茄 + 香辛料/辣味",
+      "source_limit": "具名蛋料理",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_035": {
+      "master_id": "tea_egg",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:31",
+      "name": "茶叶蛋",
+      "effect_id": "tea_egg_effect",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 4,
+      "Target": 17,
+      "Budget": 4,
+      "source_required": "蛋 + tea_degree>=1 + 酱油 + 水",
+      "source_limit": "茶叶/抹茶粉均可提供tea_degree；具体口味冲突另算",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_036": {
+      "master_id": "cheese_omelette",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:32",
+      "name": "干酪蛋卷",
+      "effect_id": "cheese_egg",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 400,
+      "Technique": 0.0,
+      "R": 5,
+      "Target": 17,
+      "Budget": 4.75,
+      "source_required": "蛋 + 干酪 + 显式油",
+      "source_limit": "具名蛋料理",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_039": {
+      "master_id": "lumpy_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:33",
+      "name": "疙瘩汤",
+      "effect_id": "simple_food",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 200,
+      "Technique": -0.1,
+      "R": 1,
+      "Target": 13,
+      "Budget": 1.75,
+      "source_required": "面粉 + water_share>=0.5",
+      "source_limit": "优先湿式面粉结构",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_040": {
+      "master_id": "bread",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:34",
+      "name": "面包",
+      "effect_id": "bread_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": 0.05,
+      "R": 1,
+      "Target": 15,
+      "Budget": 1.75,
+      "source_required": "面粉；可含少量水/兽奶",
+      "source_limit": "water_share<0.5；可作为二次加工原料",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_041": {
+      "master_id": "garlic_bread",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:35",
+      "name": "蒜香面包",
+      "effect_id": "bread_spice",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.05,
+      "R": 3,
+      "Target": 15,
+      "Budget": 3.25,
+      "source_required": "面粉 + 香辛料",
+      "source_limit": "water_share<0.5",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_042": {
+      "master_id": "jam_bread",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:36",
+      "name": "果酱面包",
+      "effect_id": "jam_sweet",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.05,
+      "R": 3,
+      "Target": 15,
+      "Budget": 2.7,
+      "source_required": "面包 + 果酱；或 面包 + 水果",
+      "source_limit": "更具体结构可覆盖；加工果酱不再提供fruit_degree",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_043": {
+      "master_id": "pizza",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:37",
+      "name": "披萨",
+      "effect_id": "cheese_food",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.05,
+      "R": 3,
+      "Target": 15,
+      "Budget": 3.25,
+      "source_required": "cake/dessert结构限制",
+      "source_limit": "water_share<0.5；披萨>肉包；水果披萨另有变体",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_044": {
+      "master_id": "fruit_pizza",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:38",
+      "name": "水果披萨",
+      "effect_id": "fruit_cheese",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 4,
+      "Target": 17,
+      "Budget": 3.35,
+      "source_required": "面粉 + 干酪 + 水果类",
+      "source_limit": "water_share<0.5",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_045": {
+      "master_id": "meat_bun",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:39",
+      "name": "肉包",
+      "effect_id": "bun_meat",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": 0.05,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "面粉 + 肉类",
+      "source_limit": "water_share<0.5；被披萨等更具体结构覆盖",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_046": {
+      "master_id": "vegetable_bun",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:40",
+      "name": "菜包",
+      "effect_id": "bun_vegetable",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": 0.05,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "面粉 + 普通蔬菜类",
+      "source_limit": "water_share<0.5；蔬菜馅饼可覆盖",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_047": {
+      "master_id": "mushroom_bun",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:41",
+      "name": "菌菇包",
+      "effect_id": "bun_mushroom",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": 0.05,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.5,
+      "source_required": "面粉 + 蘑菇类",
+      "source_limit": "water_share<0.5",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_048": {
+      "master_id": "bean_paste_bun",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:42",
+      "name": "豆沙包",
+      "effect_id": "bun_sweet",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.05,
+      "R": 3,
+      "Target": 15,
+      "Budget": 3.25,
+      "source_required": "面粉 + 豆沙",
+      "source_limit": "豆沙",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_053": {
+      "master_id": "cake",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:43",
+      "name": "蛋糕",
+      "effect_id": "cake_basic",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 200,
+      "Technique": 0.05,
+      "R": 1,
+      "Target": 15,
+      "Budget": 1.4,
+      "source_required": "面粉 + 蛋",
+      "source_limit": "water_share<0.5；meat/seafood/ordinary_veg/bean/mushroom=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_054": {
+      "master_id": "fruit_cake",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:44",
+      "name": "水果蛋糕",
+      "effect_id": "cake_fruit",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 350,
+      "Technique": 0.05,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.05,
+      "source_required": "蛋糕结构 + 水果类",
+      "source_limit": "继承蛋糕结构限制",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_055": {
+      "master_id": "matcha_cake",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:45",
+      "name": "抹茶蛋糕",
+      "effect_id": "cake_tea",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 350,
+      "Technique": 0.05,
+      "R": 2,
+      "Target": 15,
+      "Budget": 2.05,
+      "source_required": "蛋糕结构 + tea_degree>=1",
+      "source_limit": "茶叶或抹茶粉均可直出；继承蛋糕结构限制",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_056": {
+      "master_id": "orange_honey_cake",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:46",
+      "name": "橘香蜂蜜蛋糕",
+      "effect_id": "cake_honey_citrus",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 6,
+      "Target": 21,
+      "Budget": 4.65,
+      "source_required": "蛋糕结构 + 橘子 + 蜂蜜",
+      "source_limit": "继承蛋糕结构限制",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_057": {
+      "master_id": "berry_cheese_cake",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:47",
+      "name": "莓果干酪蛋糕",
+      "effect_id": "cheese_cake",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 410,
+      "Technique": 0.25,
+      "R": 6,
+      "Target": 23,
+      "Budget": 4.65,
+      "source_required": "蛋糕结构 + 干酪 + 草莓/蓝莓类",
+      "source_limit": "覆盖水果披萨；继承蛋糕结构限制",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_049": {
+      "master_id": "apple_pie",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:48",
+      "name": "苹果派",
+      "effect_id": "pie_apple",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 5,
+      "Target": 19,
+      "Budget": 4,
+      "source_required": "面粉 + 黄油 + 苹果",
+      "source_limit": "water_share<0.5；派结构>普通面包/包子",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_050": {
+      "master_id": "pumpkin_pie",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:49",
+      "name": "南瓜派",
+      "effect_id": "pie_pumpkin",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 5,
+      "Target": 19,
+      "Budget": 4,
+      "source_required": "面粉 + 黄油 + 南瓜",
+      "source_limit": "water_share<0.5",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_051": {
+      "master_id": "fruit_pie",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:50",
+      "name": "水果派",
+      "effect_id": "pie_fruit",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 350,
+      "Technique": 0.15,
+      "R": 4,
+      "Target": 17,
+      "Budget": 3.35,
+      "source_required": "面粉 + 黄油 + 其他水果类",
+      "source_limit": "water_share<0.5",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_067": {
+      "master_id": "hot_tofu",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:51",
+      "name": "热豆腐",
+      "effect_id": "tofu_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.75,
+      "source_required": "tofu",
+      "source_limit": "单一主体",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_068": {
+      "master_id": "tofu_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:52",
+      "name": "豆腐汤",
+      "effect_id": "tofu_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.75,
+      "source_required": "tofu",
+      "source_limit": "单一主体；水不增加主体复杂度",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_069": {
+      "master_id": "iron_plate_tofu",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:53",
+      "name": "铁板豆腐",
+      "effect_id": "tofu_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 150,
+      "Technique": 0.0,
+      "R": 1,
+      "Target": 15,
+      "Budget": 1.75,
+      "source_required": "tofu",
+      "source_limit": "标准热烹",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_070": {
+      "master_id": "mapo_tofu",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:54",
+      "name": "麻婆豆腐",
+      "effect_id": "spicy_tofu",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 400,
+      "Technique": 0.0,
+      "R": 4,
+      "Target": 15,
+      "Budget": 4.0,
+      "source_required": "meat_degree>=1",
+      "source_limit": "具名豆腐料理",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_071": {
+      "master_id": "crab_tofu",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:76",
+      "name": "蟹黄豆腐",
+      "effect_id": "meaning",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 6.5,
+      "Target": 23,
+      "Budget": 5.875,
+      "source_required": "SEAFOOD",
+      "source_limit": "精细复合",
+      "description": "",
+      "special_effects": [
+        "meaning"
+      ]
+    },
+    "recipe_072": {
+      "master_id": "jade_tofu_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:56",
+      "name": "珍珠翡翠白玉汤",
+      "effect_id": "meaning_effect",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 7,
+      "Target": 24,
+      "Budget": 6.25,
+      "source_required": "豆腐 + 青菜 + 米饭 + 水",
+      "source_limit": "具名复合汤",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_073": {
+      "master_id": "red_bean_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:57",
+      "name": "红豆汤",
+      "effect_id": "sweet_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 150,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.4,
+      "source_required": "红豆 + 水",
+      "source_limit": "单一主体",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_074": {
+      "master_id": "mung_bean_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:58",
+      "name": "绿豆汤",
+      "effect_id": "sweet_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 150,
+      "Technique": -0.3,
+      "R": 1,
+      "Target": 10,
+      "Budget": 1.4,
+      "source_required": "绿豆 + 水",
+      "source_limit": "单一主体",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_075": {
+      "master_id": "meatball",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:59",
+      "name": "肉丸",
+      "effect_id": "meat_basic",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 0,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 3,
+      "source_required": "肉类主体，无更具体菜",
+      "source_limit": "普通纯肉菜seafood=0；禽肉普通菜limit兽肉=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_076": {
+      "master_id": "meat_stew_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:60",
+      "name": "炖肉汤",
+      "effect_id": "meat_basic",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 3,
+      "source_required": "肉类 + 水",
+      "source_limit": "普通纯肉菜seafood=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_077": {
+      "master_id": "stir_fried_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:61",
+      "name": "时蔬炒肉",
+      "effect_id": "meat_basic",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": 0.0,
+      "R": 2,
+      "Target": 15,
+      "Budget": 3,
+      "source_required": "肉类 + 普通蔬菜类",
+      "source_limit": "普通纯肉菜seafood=0；优先于素食沙拉",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_079": {
+      "master_id": "honey_glazed_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:63",
+      "name": "蜜汁烤肉",
+      "effect_id": "sweet_meat",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": 0.0,
+      "R": 4,
+      "Target": 18,
+      "Budget": 3,
+      "source_required": "肉类 + sweet_degree>=1",
+      "source_limit": "普通纯肉菜seafood=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_080": {
+      "master_id": "braised_pork",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:64",
+      "name": "红烧肉",
+      "effect_id": "braised_meat",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": 0.0,
+      "R": 4,
+      "Target": 18,
+      "Budget": 3,
+      "source_required": "肉类 + 酱油",
+      "source_limit": "普通纯肉菜seafood=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_081": {
+      "master_id": "braised_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:65",
+      "name": "卤肉",
+      "effect_id": "braised_meat",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.0,
+      "R": 4,
+      "Target": 18,
+      "Budget": 3,
+      "source_required": "肉类 + 酱油 + 香辛料",
+      "source_limit": "普通纯肉菜seafood=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_082": {
+      "master_id": "curry_stew_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:66",
+      "name": "咖喱炖肉",
+      "effect_id": "curry_meat",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.0,
+      "R": 4,
+      "Target": 18,
+      "Budget": 3,
+      "source_required": "肉类 + 香辛料 + 蔬菜类",
+      "source_limit": "普通纯肉菜seafood=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_085": {
+      "master_id": "fried_chicken",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:68",
+      "name": "炸鸡",
+      "effect_id": "fried_food",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.1,
+      "R": 5,
+      "Target": 20,
+      "Budget": 4,
+      "source_required": "禽肉 + 显式油 + 面粉",
+      "source_limit": "油炸结构；非特殊禽肉菜limit兽肉=0",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_086": {
+      "master_id": "tomato_beef_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:69",
+      "name": "罗宋汤",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.1,
+      "R": 6,
+      "Target": 22,
+      "Budget": 4,
+      "source_required": "肉类 + 水 + 番茄 + vegetable_degree>=2",
+      "source_limit": "番茄自身计入vegetable_degree；至少再1份蔬菜",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_087": {
+      "master_id": "sweet_sour_pineapple_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:70",
+      "name": "菠萝咕噜肉",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.1,
+      "R": 5,
+      "Target": 20,
+      "Budget": 4,
+      "source_required": "兽肉 + 菠萝",
+      "source_limit": "具名special",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_101": {
+      "master_id": "steamed_fish",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:71",
+      "name": "清蒸鱼",
+      "effect_id": "seafood_basic",
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": -0.3,
+      "R": 2,
+      "Target": 15,
+      "Budget": 3,
+      "source_required": "SEAFOOD",
+      "source_limit": "饭、面、面粉=0；允许额外其他海鲜存在，不自动降级",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_099": {
+      "master_id": "seafood_soup",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:73",
+      "name": "海鲜汤",
+      "effect_id": "seafood_basic",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 100,
+      "Technique": 0.0,
+      "R": 3,
+      "Target": 16,
+      "Budget": 3,
+      "source_required": "SEAFOOD",
+      "source_limit": "普通海鲜湿式结构",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_115": {
+      "master_id": "clam_chowder",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:74",
+      "name": "蛤蜊浓汤",
+      "effect_id": "meaning",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 6,
+      "Target": 22,
+      "Budget": 5,
+      "source_required": "SEAFOOD",
+      "source_limit": "具名浓汤",
+      "description": "",
+      "special_effects": [
+        "meaning"
+      ]
+    },
+    "recipe_111": {
+      "master_id": "shrimp_balls_pineapple",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:75",
+      "name": "菠萝虾球",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.1,
+      "R": 5,
+      "Target": 20,
+      "Budget": 4,
+      "source_required": "SEAFOOD",
+      "source_limit": "具名special",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_119": {
+      "master_id": "eel_tea_rice",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:77",
+      "name": "鳗鱼茶泡饭",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 6.5,
+      "Target": 22,
+      "Budget": 5.875,
+      "source_required": "SEAFOOD",
+      "source_limit": "茶叶/抹茶粉均可提供tea_degree",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_131": {
+      "master_id": "grilled_eel_tamago_set",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:78",
+      "name": "炭烧鳗鱼玉子御膳",
+      "effect_id": "meaning+ritual",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": null
+      },
+      "parse_priority": 410,
+      "Technique": 0.25,
+      "R": 8,
+      "Target": 30,
+      "Budget": 11.5,
+      "source_required": "SEAFOOD",
+      "source_limit": "具名海鲜盛宴",
+      "description": "",
+      "special_effects": [
+        "ritual_15",
+        "meaning"
+      ]
+    },
+    "recipe_097": {
+      "master_id": "sea_land_air_feast",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:79",
+      "name": "海陆空三栖全餐",
+      "effect_id": "meaning",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.3,
+      "R": 10,
+      "Target": 40,
+      "Budget": 8,
+      "source_required": "兽肉 + 禽肉 + 海鲜类",
+      "source_limit": "跨主体盛宴；不受普通主体纯度限制",
+      "description": "",
+      "special_effects": [
+        "meaning"
+      ]
+    },
+    "recipe_092": {
+      "master_id": "black_truffle_roasted_beast_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:80",
+      "name": "黑松露炙烤兽肉",
+      "effect_id": "meaning",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.3,
+      "R": 8,
+      "Target": 35,
+      "Budget": 6,
+      "source_required": "兽肉 + 松露",
+      "source_limit": "无额外侧菜要求；用户已确认特殊组合",
+      "description": "",
+      "special_effects": [
+        "meaning"
+      ],
+      "required": [
+        "兽肉",
+        "松露"
+      ]
+    },
+    "recipe_128": {
+      "master_id": "matsutake_lobster",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:81",
+      "name": "松茸清焖龙虾",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.3,
+      "R": 8,
+      "Target": 35,
+      "Budget": 6,
+      "source_required": "龙虾 + 松茸",
+      "source_limit": "具名海鲜盛宴",
+      "description": "",
+      "special_effects": [
+        "ritual_15"
+      ]
+    },
+    "recipe_132": {
+      "master_id": "seafood_delicacy_platter",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:82",
+      "name": "海皇珍馐拼盘",
+      "effect_id": null,
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.25,
+      "R": 8,
+      "Target": 30,
+      "Budget": 6,
+      "source_required": "不同海鲜种类>=3，且至少含螃蟹或龙虾",
+      "source_limit": "多主体盛宴",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_059": {
+      "master_id": "lobster_roll",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:83",
+      "name": "龙虾卷",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.1,
+      "R": 5,
+      "Target": 20,
+      "Budget": 3,
+      "source_required": "龙虾 + 面粉",
+      "source_limit": "具名海鲜面点",
+      "description": "",
+      "special_effects": []
+    },
+    "recipe_133": {
+      "master_id": "hot_tropical_lobster_platter",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:84",
+      "name": "热带龙虾冷盘",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.25,
+      "R": 8,
+      "Target": 32,
+      "Budget": 6,
+      "source_required": "龙虾 + 西瓜 + 芒果 + 辣椒",
+      "source_limit": "具名海鲜盛宴",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_127": {
+      "master_id": "golden_cheese_crab_shell",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:85",
+      "name": "金焗干酪蟹斗",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.25,
+      "R": 8,
+      "Target": 32,
+      "Budget": 6,
+      "source_required": "螃蟹 + 干酪",
+      "source_limit": "具名海鲜盛宴",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_130": {
+      "master_id": "white_wine_wild_mushroom_shellfish",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:86",
+      "name": "白酒野菌烩鲜贝",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.25,
+      "R": 8,
+      "Target": 32,
+      "Budget": 6,
+      "source_required": "海贝 + 酒 + 蘑菇",
+      "source_limit": "具名海鲜盛宴",
+      "description": "",
+      "special_effects": [
+        "ritual_15"
+      ]
+    },
+    "recipe_038": {
+      "master_id": "caramel_pudding",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:87",
+      "name": "焦糖布丁",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.05,
+      "R": 3,
+      "Target": 15,
+      "Budget": 2,
+      "source_required": "兽奶 + 蛋 + 糖 + 显式油",
+      "source_limit": "甜品结构",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_037": {
+      "master_id": "double_skin_milk",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:88",
+      "name": "双皮奶",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.05,
+      "R": 3,
+      "Target": 15,
+      "Budget": 2,
+      "source_required": "兽奶 + 蛋 + 糖 + 冰",
+      "source_limit": "甜品结构",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_135": {
+      "master_id": "caramel_banana",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:89",
+      "name": "酒焰焦糖香蕉",
+      "effect_id": "meaning",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.2,
+      "R": 6,
+      "Target": 22,
+      "Budget": 3,
+      "source_required": "香蕉 + 糖 + 黄油 + 酒",
+      "source_limit": "精细复合甜品",
+      "description": "",
+      "special_effects": [
+        "meaning"
+      ]
+    },
+    "recipe_094": {
+      "master_id": "pumpkin_spiced_stuffed_poultry",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:90",
+      "name": "南瓜香料酿禽宴",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.3,
+      "R": 8,
+      "Target": 35,
+      "Budget": 5,
+      "source_required": "禽肉 + 南瓜 + 米饭 + 香辛料",
+      "source_limit": "具名盛宴",
+      "description": "",
+      "special_effects": [
+        "ritual_15"
+      ]
+    },
+    "recipe_093": {
+      "master_id": "wine_braised_beast_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:91",
+      "name": "葡萄酒慢炖兽肉",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.3,
+      "R": 8,
+      "Target": 35,
+      "Budget": 5,
+      "required": [
+        "兽肉",
+        "葡萄",
+        "酒"
+      ],
+      "source_required": "兽肉 + 酒 +（番茄/西兰花/洋葱至少1）",
+      "source_limit": "缺侧菜则盛宴候选失效",
+      "description": "",
+      "special_effects": [
+        "ritual_15"
+      ]
+    },
+    "recipe_091": {
+      "master_id": "butter_seared_beast_meat",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:92",
+      "name": "焦化黄油封煎兽肉",
+      "effect_id": "happiness",
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "parse_priority": 410,
+      "Technique": 0.3,
+      "R": 8,
+      "Target": 35,
+      "Budget": 5,
+      "source_required": "兽肉 + 黄油",
+      "source_limit": "无额外侧菜要求；用户已确认特殊组合",
+      "description": "",
+      "special_effects": [
+        "happiness"
+      ],
+      "required": [
+        "兽肉",
+        "黄油"
+      ]
+    },
+    "recipe_058": {
+      "master_id": "polish_dumpling",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:93",
+      "name": "波兰水饺",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 5,
+      "Target": 20,
+      "Budget": 4,
+      "required": [
+        "meat>=1",
+        "egg>=1",
+        "vegetable>=1"
+      ],
+      "source_required": "面粉 + 肉类 + 蛋 + 蔬菜类",
+      "source_limit": "复合面点",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_136": {
+      "master_id": "matcha_dessert",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:95",
+      "name": "蜜桃茶霜",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 5,
+      "Target": 20,
+      "Budget": 2,
+      "source_required": "桃 + tea_degree>=1 + 冰",
+      "source_limit": "冷冻茶甜品",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_137": {
+      "master_id": "wine_grape_sorbet",
+      "master_source": "ReMemorial_Recipe_Master_v1.4.xlsx:96",
+      "name": "酒渍葡萄雪葩",
+      "effect_id": "ritual",
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "parse_priority": 400,
+      "Technique": 0.15,
+      "R": 5,
+      "Target": 20,
+      "Budget": 2,
+      "source_required": "葡萄 + 酒 + 冰",
+      "source_limit": "冷冻酒渍甜品",
+      "description": "",
+      "special_effects": [
+        "ritual_10"
+      ]
+    },
+    "recipe_009": {
+      "special_effects": []
+    },
+    "recipe_010": {
+      "special_effects": []
+    },
+    "recipe_022": {
+      "special_effects": []
+    },
+    "recipe_023": {
+      "special_effects": []
+    },
+    "recipe_024": {
+      "special_effects": []
+    },
+    "recipe_025": {
+      "special_effects": []
+    },
+    "recipe_026": {
+      "special_effects": []
+    },
+    "recipe_027": {
+      "special_effects": []
+    },
+    "recipe_052": {
+      "special_effects": []
+    },
+    "recipe_060": {
+      "special_effects": [],
+      "display_variants": {
+        "青菜": "熟青菜",
+        "土豆": "熟土豆",
+        "洋葱": "熟洋葱",
+        "茄子": "熟茄子",
+        "胡萝卜": "熟胡萝卜",
+        "白萝卜": "熟白萝卜",
+        "南瓜": "熟南瓜",
+        "玉米": "熟玉米",
+        "普通蘑菇": "熟普通蘑菇",
+        "西兰花": "熟西兰花",
+        "莲藕": "熟莲藕",
+        "松茸": "熟松茸",
+        "松露": "熟松露"
+      },
+      "limit": [
+        "番茄==0",
+        "辣椒==0"
+      ]
+    },
+    "recipe_061": {
+      "special_effects": []
+    },
+    "recipe_062": {
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_063": {
+      "special_effects": []
+    },
+    "recipe_064": {
+      "special_effects": []
+    },
+    "recipe_065": {
+      "special_effects": []
+    },
+    "recipe_066": {
+      "special_effects": []
+    },
+    "recipe_078": {
+      "special_effects": []
+    },
+    "recipe_083": {
+      "special_effects": []
+    },
+    "recipe_084": {
+      "special_effects": []
+    },
+    "recipe_088": {
+      "special_effects": [
+        "happiness"
+      ]
+    },
+    "recipe_089": {
+      "special_effects": []
+    },
+    "recipe_090": {
+      "special_effects": []
+    },
+    "recipe_095": {
+      "special_effects": []
+    },
+    "recipe_096": {
+      "special_effects": []
+    },
+    "recipe_098": {
+      "special_effects": []
+    },
+    "recipe_100": {
+      "special_effects": []
+    },
+    "recipe_102": {
+      "special_effects": []
+    },
+    "recipe_103": {
+      "special_effects": []
+    },
+    "recipe_104": {
+      "special_effects": []
+    },
+    "recipe_105": {
+      "special_effects": []
+    },
+    "recipe_106": {
+      "special_effects": []
+    },
+    "recipe_107": {
+      "special_effects": []
+    },
+    "recipe_108": {
+      "special_effects": []
+    },
+    "recipe_109": {
+      "special_effects": []
+    },
+    "recipe_110": {
+      "special_effects": []
+    },
+    "recipe_112": {
+      "special_effects": []
+    },
+    "recipe_113": {
+      "special_effects": []
+    },
+    "recipe_114": {
+      "special_effects": []
+    },
+    "recipe_116": {
+      "special_effects": []
+    },
+    "recipe_117": {
+      "special_effects": []
+    },
+    "recipe_118": {
+      "special_effects": []
+    },
+    "recipe_120": {
+      "special_effects": []
+    },
+    "recipe_121": {
+      "special_effects": []
+    },
+    "recipe_122": {
+      "special_effects": []
+    },
+    "recipe_123": {
+      "special_effects": []
+    },
+    "recipe_124": {
+      "special_effects": []
+    },
+    "recipe_125": {
+      "special_effects": []
+    },
+    "recipe_126": {
+      "special_effects": []
+    },
+    "recipe_129": {
+      "special_effects": []
+    },
+    "recipe_134": {
+      "special_effects": []
+    }
+  },
+  "effect_dictionary": {
+    "raw_fruit_low": {
+      "name": "普通水果生食",
+      "category": "食用效果",
+      "description": "直接食用后回复少量心境值。",
+      "parameters": "Mood+1"
+    },
+    "raw_fruit_mid": {
+      "name": "高级水果生食",
+      "category": "食用效果",
+      "description": "直接食用后回复更多心境值。",
+      "parameters": "Mood+3"
+    },
+    "raw_fruit_high": {
+      "name": "特殊高级水果生食",
+      "category": "食用效果",
+      "description": "直接食用后回复大量心境值。",
+      "parameters": "Mood+5"
+    },
+    "raw_negative_acid": {
+      "name": "酸味刺激",
+      "category": "食用效果",
+      "description": "直接食用带来轻微负面体验。",
+      "parameters": "Mood-1"
+    },
+    "raw_negative_spicy": {
+      "name": "辛辣刺激",
+      "category": "食用效果",
+      "description": "直接食用带来轻微负面体验。",
+      "parameters": "Mood-1; 夏季中暑保底进度+1"
+    },
+    "raw_negative_pungent": {
+      "name": "刺激性气味",
+      "category": "食用效果",
+      "description": "直接食用带来轻微负面体验。",
+      "parameters": "Mood-1"
+    },
+    "cooked_vegetable_basic": {
+      "name": "熟制蔬菜",
+      "category": "食用效果",
+      "description": "熟制后口感改善，可直接食用并继续烹饪。",
+      "parameters": "Mood+1"
+    },
+    "dairy_comfort": {
+      "name": "奶类舒缓",
+      "category": "状态效果",
+      "description": "随机消除焦虑、悲伤或恐惧其中一种1层。",
+      "parameters": "Remove one negative emotion layer"
+    },
+    "tea_focus": {
+      "name": "茶类清醒",
+      "category": "状态效果",
+      "description": "恢复清醒状态。",
+      "parameters": "Remove 1 Dissipation layer"
+    },
+    "warm_drink": {
+      "name": "温暖",
+      "category": "环境效果",
+      "description": "接下来2个行动轮内，更不容易受到寒冷影响。",
+      "parameters": "Duration=2 rounds"
+    },
+    "cooling_drink": {
+      "name": "清凉",
+      "category": "环境效果",
+      "description": "接下来2个行动轮内，更不容易受到炎热影响。",
+      "parameters": "Duration=2 rounds"
+    },
+    "excitement": {
+      "name": "兴奋",
+      "category": "情绪状态",
+      "description": "提升投入和活跃程度。",
+      "parameters": "Layer-based"
+    },
+    "ritual": {
+      "name": "仪式感",
+      "category": "长期状态",
+      "description": "提供长期生活仪式体验。",
+      "parameters": "Stackable"
+    },
+    "luck": {
+      "name": "幸运",
+      "category": "功能状态",
+      "description": "当天正式检定中，可指定骰子变为最大值。",
+      "parameters": "Consumes one layer"
+    }
+  },
+  "aliases": {
+    "美式咖啡": "美式",
+    "熟蘑菇": "熟普通蘑菇"
+  },
+  "rules": {
+    "happiness_action_mood_multiplier": 0.95,
+    "ritual_cap": 25,
+    "ritual_short_rest_divisor": 2,
+    "meaning_duration_days": 7,
+    "meaning_mood_multiplier": 0.6,
+    "jam_quality_threshold": 5,
+    "jam_yield": 1,
+    "processing_single": {
+      "咖啡豆": "咖啡粉",
+      "茶叶": "抹茶粉",
+      "可可": "可可粉",
+      "红豆": "豆沙",
+      "绿豆": "豆沙"
+    }
+  }
+}

@@ -43,19 +43,23 @@ class GlobalSpriteFramingTests(unittest.TestCase):
                 self.assertIn("yoffset 800", block)
                 self.assertIn("zoom 0.56", block)
 
-        self.assertIn("xalign 0.08", block_with_header(source, "transform fro_left:"))
-        self.assertIn("xalign 0.08", block_with_header(source, "transform fro_underwear_left:"))
-        self.assertIn("xalign 0.08", block_with_header(source, "transform fro_casual_left:"))
-        self.assertIn("xalign 0.92", block_with_header(source, "transform ami_casual_right:"))
+        for name in ("fro_left", "fro_underwear_left", "fro_casual_left"):
+            block = block_with_header(source, f"transform {name}:")
+            self.assertIn("xpos 0.2785", block)
+            self.assertIn("xanchor 0.695", block)
+        block = block_with_header(source, "transform ami_casual_right:")
+        self.assertIn("xpos 0.7215", block)
+        self.assertIn("xanchor 0.59", block)
 
-    def test_pal_placeholder_uses_matching_midshot_intent(self):
+    def test_pal_official_sprite_uses_matching_midshot_framing(self):
         source = IMAGES_PATH.read_text(encoding="utf-8")
         block = block_with_header(source, "transform pal_casual_right:")
 
-        self.assertIn("xalign 0.92", block)
+        self.assertIn("xpos 0.50", block)
+        self.assertIn("xanchor 0.51", block)
         self.assertIn("yalign 1.0", block)
-        self.assertIn("yoffset 653", block)
-        self.assertIn("zoom (37.0 / 15.0)", block)
+        self.assertIn("yoffset 800", block)
+        self.assertIn("zoom 0.56", block)
 
     def test_story_scenes_continue_to_use_named_sprite_transforms(self):
         story_source = "\n".join(

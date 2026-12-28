@@ -12,6 +12,8 @@ label rm_check_ui_preview:
     $ rm_player = rm_core.create_initial_character()
     $ rm_player.energy = 20
     $ rm_player.mood = -70
+    $ rm_player.disease_state = rm_core.DISEASE_DEPRESSION
+    $ rm_player.disease_stage = 2
     $ rm_player.dice_pool = [rm_core.RMDice("ui_str", "str", [1,2,3,4,5,6]), rm_core.RMDice("ui_dex", "dex", [1,2,3,4,5,6]), rm_core.RMDice("ui_extra", "str", [1,2,3,4,5,6]), rm_core.RMDice("ui_sealed", "str", [1,2,3,4], rm_core.ENCHANT_SEAL)]
     scene bg doctor_office
     show fro casual default at fro_casual_left
@@ -42,6 +44,7 @@ label rm_check_ui_wake:
     $ opening_active = False
     $ rm_player = rm_core.create_initial_character()
     $ rm_player.disease_state = rm_core.DISEASE_DEPRESSION
+    $ rm_player.disease_stage = 3
     $ rm_player.energy = 0
     $ rm_player.dice_pool = [rm_core.RMDice("wake_%d" % i, "pow", list(range(1,21))) for i in range(3)]
     $ ui_wake_limit = rm_core.max_dice_for_check(rm_core.CheckSpec("pow", 10), rm_core.mood_check_profile(rm_core.mood_state(rm_player)))
@@ -102,13 +105,17 @@ testcase check_growth_ui.check:
     pause until screen "attribute_check_roll_animation" timeout 5
     screenshot (rm_check_ui_shot("check-roll",ui_width,ui_height))
     click id "check_roll_action"
-    pause until eval renpy.get_screen_variable('roll_finished','attribute_check_roll_animation') timeout 6
-    click id "check_roll_action"
+    pause until screen "attribute_check_result" timeout 7
     pause until screen "attribute_check_result" timeout 5
+    pause until eval renpy.get_screen_variable("result_ready","attribute_check_result") timeout 2
+    click id "check_result_details"
     assert id "check_result_die_2"
     assert eval len(rm_check_rows(ui_check_result)) == 3
     assert eval ui_check_core.dice_multiplier == .75
+    screenshot (rm_check_ui_shot("check-result-details",ui_width,ui_height))
+    click id "check_result_details_close"
     screenshot (rm_check_ui_shot("check-result",ui_width,ui_height))
+    pause until eval renpy.get_screen_variable("result_ready","attribute_check_result") timeout 2
     click id "check_continue"
     assert eval rm_hud_visible()
     screenshot (rm_check_ui_shot("check-return",ui_width,ui_height))
@@ -139,6 +146,7 @@ testcase check_growth_ui.rewards:
     run Jump("rm_test_dice_growth_increase")
     click id "growth_die_str_1"
     click id "growth_confirm"
+    pause 1.6
     click id "growth_face_2"
     assert eval rm_player.find_die('str_1').faces[2] == 5
     assert eval rm_player.growth_reward_pending['str'] == 1
@@ -177,7 +185,10 @@ testcase check_growth_ui.wake_limit_and_save:
     click id "check_confirm"
     assert eval len(ui_check_core.dice_ids) == 2
     assert eval ui_check_core.energy_cost == 0
+    assert eval '_roll_poses' not in ui_check_result
+    assert eval all(b['faces'][rm_dice_motion.outcome(b['model'],b['q'])] == row['value'] for b,row in zip(renpy.get_screen_variable('result_table','attribute_check_result').world['bodies'],rm_check_rows(ui_check_result)))
     screenshot (rm_check_ui_shot("check-wake-result",ui_width,ui_height))
+    pause until eval renpy.get_screen_variable("result_ready","attribute_check_result") timeout 2
     click id "check_continue"
 
 testcase check_growth_ui.unavailable_and_long_pool:

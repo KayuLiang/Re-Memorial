@@ -21,11 +21,11 @@ class HealthTests(unittest.TestCase):
             p = rm.create_initial_character(rng=random.Random(7))
             rm.damage_health(p, 10)
             change(p, 'con', 1)
-            self.assertEqual((p.health, rm.health_max(p)), (25, 35))
+            self.assertEqual((p.health, rm.health_max(p)), (21, 31))
             change(p, 'con', -2)
-            self.assertEqual((p.health, rm.health_max(p)), (15, 25))
+            self.assertEqual((p.health, rm.health_max(p)), (18, 28))
             change(p, 'pow', 1)
-            self.assertEqual(p.health, 15)
+            self.assertEqual(p.health, 18)
 
     def test_damage_heal_cap_fraction_and_validation(self):
         p = self.p
@@ -49,24 +49,24 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(p.health, 0)
         self.assertEqual(rm.heal_health(p, 50), 0)
         rm.add_formal_attribute(p, 'con', 1)
-        self.assertEqual((p.health, rm.health_max(p)), (0, 35))
+        self.assertEqual((p.health, rm.health_max(p)), (0, 31))
         rm.end_day(p, random.Random(1), on_time=True)
         self.assertEqual(p.health, 0)
 
     def test_con_drop_kills_before_zero_con(self):
-        rm.damage_health(self.p, 26)
+        rm.damage_health(self.p, 29)
         rm.add_formal_attribute(self.p, 'con', -1)
-        self.assertEqual((self.p.health, rm.health_max(self.p)), (7.5, 25))
+        self.assertEqual((self.p.health, rm.health_max(self.p)), (8.4, 28))
         self.assertTrue(self.p.emergency_rescue_used)
 
     def test_old_save_initialized_once_before_con_mutation(self):
         p = self.p
         del p.health
         rm.add_formal_attribute(p, 'con', -1)
-        self.assertEqual((p.health, rm.health_max(p)), (25, 25))
+        self.assertEqual((p.health, rm.health_max(p)), (28, 28))
         rm.damage_health(p, .75)
         rm.ensure_second_stage_state(p)
-        self.assertEqual(p.health, 24.25)
+        self.assertEqual(p.health, 27.25)
 
     def test_night_only_fractional_recovery_once_and_cap(self):
         p = self.p
@@ -103,7 +103,7 @@ class HealthTests(unittest.TestCase):
         p.day = p.deep_fatigue['last_night']
         p.weekday = 1
         p.emergency_rescue_used = True
-        rm.damage_health(p, 26)
+        rm.damage_health(p, 29)
         rm.start_turn(p, 'sleep_decision')
         before_day = p.day
         outcome = rm.begin_sleep(p, random.Random(1))
@@ -117,7 +117,7 @@ class HealthTests(unittest.TestCase):
         p.day = p.deep_fatigue['last_night']
         p.weekday = 1
         p.emergency_rescue_used = True
-        rm.damage_health(p, 22)
+        rm.damage_health(p, 29)
         rm.start_turn(p, 'sleep_decision')
         rm.continue_night(p)
         rm.advance_time_slot(p)

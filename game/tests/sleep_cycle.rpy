@@ -16,18 +16,28 @@ testcase sleep_cycle.day_flow:
     assert "不吃"
     click "不吃"
     assert eval rm_player.current_time_slot == "morning_1"
-    click "继续"
-    click "继续"
+    pause .2
+    click pos (1500, 1250)
+    pause .2
+    click pos (1500, 1250)
     pause until screen "rm_test_schedule_select" timeout 5
     assert screen "rm_test_schedule_select"
-    click "休息（测试）"
-    click "继续"
+    click id "sel_card_test_rest"
+    click id "sel_card_test_rest"
+    click id "sel_confirm"
+    pause .2
+    click pos (1500, 1250)
     assert eval rm_player.current_time_slot == "morning_2"
-    click "继续"
-    click "继续"
+    pause .2
+    click pos (1500, 1250)
+    pause .2
+    click pos (1500, 1250)
     pause until screen "rm_test_schedule_select" timeout 5
-    click "休息（测试）"
-    click "继续"
+    click id "sel_card_test_rest"
+    click id "sel_card_test_rest"
+    click id "sel_confirm"
+    pause .2
+    click pos (1500, 1250)
     assert eval rm_player.current_time_slot == "lunch"
     click "吃饭"
     assert eval rm_player.current_time_slot == "afternoon_1"
@@ -52,6 +62,7 @@ testcase sleep_cycle.day_flow:
 
 testcase sleep_cycle.coma_wake_and_shield:
     run Start("rm_test_flow_start")
+    $ rm_tutorial_check_seen = True
     pause until screen "choice" timeout 5
     python:
         rm_player.good_routine = True
@@ -74,16 +85,19 @@ testcase sleep_cycle.coma_wake_and_shield:
         rm_core.advance_time_slot(rm_player)
     run Jump("rm_test_flow_loop")
     assert eval rm_player.current_time_slot == "forced_sleep"
-    click "继续"
+    pause .2
+    click pos (1500, 1250)
     assert eval rm_player.current_time_slot == "wake_check"
-    click "继续"
-    click "继续"
+    pause .2
+    click pos (1500, 1250)
+    pause .2
+    click pos (1500, 1250)
     click "选择起床骰子"
     pause until screen "attribute_dice_select" timeout 5
-    assert eval rm_wake_requirement == 22
-    assert eval renpy.get_screen_variable("requirement", "attribute_dice_select") == 22
-    assert eval attribute_check_header("pow", 22, rm_core.ACTION_WAKE)["fixed"] == 5
-    assert eval attribute_check_header("pow", 22, rm_core.ACTION_WAKE)["needed_roll"] == 17
+    assert eval rm_wake_requirement == rm_core.wake_requirement(rm_player)
+    assert eval renpy.get_screen_variable("requirement", "attribute_dice_select") == rm_wake_requirement
+    assert eval attribute_check_header("pow", rm_wake_requirement, rm_core.ACTION_WAKE)["fixed"] == 1.1
+    assert eval attribute_check_header("pow", rm_wake_requirement, rm_core.ACTION_WAKE)["needed_roll"] == 12
     $ renpy.set_screen_variable("selected_die_ids", ["pow_1", "pow_2"], screen="attribute_dice_select")
     run Function(renpy.restart_interaction)
     pause .2
@@ -95,16 +109,16 @@ testcase sleep_cycle.coma_wake_and_shield:
     click "确认"
     pause until screen "attribute_check_roll_animation" timeout 5
     click id "check_roll_action"
-    pause until eval renpy.get_screen_variable('roll_finished','attribute_check_roll_animation') timeout 6
-    click id "check_roll_action"
+    pause until screen "attribute_check_result" timeout 7
     pause until screen "attribute_check_result" timeout 5
     assert eval rm_wake_result.rank == rm_core.RESULT_BIG_SUCCESS
-    assert eval rm_wake_result.base_requirement == 22
-    assert eval rm_wake_result.requirement == 22
+    assert eval rm_wake_result.base_requirement == rm_wake_requirement
+    assert eval rm_wake_result.requirement == 12
     assert eval rm_wake_result.extra_modifier == 0
-    assert eval rm_wake_result.total == 45
+    assert eval rm_wake_result.total == 40
     assert eval rm_wake_result.energy_cost == 0
-    click "继续"
+    pause until eval renpy.get_screen_variable("result_ready","attribute_check_result") timeout 2
+    click id "check_continue"
     assert eval rm_player.current_time_slot == "breakfast"
     assert eval rm_player.day == 102
     assert eval rm_player.fatigue_layers == rm_wake_outcome["fatigue"]
@@ -129,7 +143,7 @@ testcase sleep_cycle.disease_deadline:
             rm_core.begin_sleep(rm_player, renpy.random, bonus_die_ids=[rm_core.usable_dice(rm_player, "con")[0].id] * 10)
     assert eval rm_player.day == 108
     assert eval rm_player.deep_fatigue is None
-    assert eval rm_player.formal_attributes["con"] == 4
-    assert eval rm_player.current_attribute("con") == 4
+    assert eval rm_player.formal_attributes["con"] == 8
+    assert eval rm_player.current_attribute("con") == 8
     assert eval rm_player.degradation_penalty_pending["con"] == 2
     assert eval not rm_player.good_routine

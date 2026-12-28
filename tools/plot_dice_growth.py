@@ -44,7 +44,7 @@ def main():
         fig.suptitle(names[name]+'｜20%–80% 通过率对应目标',fontsize=16,y=.98)
         handles,labels = axes[0].get_legend_handles_labels()
         fig.legend(handles,labels,ncol=7,loc='upper center',bbox_to_anchor=(.5,.92),frameon=False)
-        fig.text(.5,.025,f"每组 {data['metadata']['trials_per_scenario_policy']:,} 条路径；仅计正式属性每升 1 点自带的奖励，不含加成、加值、日程额外奖励。",ha='center',fontsize=10)
+        fig.text(.5,.025,f"每组 {data['metadata']['trials_per_scenario_policy']:,} 条路径；仅计正式属性每升 1 点自带的奖励，不含加成、加值、行动额外奖励。",ha='center',fontsize=10)
         fig.subplots_adjust(top=.77,bottom=.17,wspace=.10,left=.08,right=.97)
         fig.savefig(args.directory/(name+'-curves.png'))
         plt.close(fig)
@@ -90,7 +90,7 @@ def main():
             for ax in axes[:,col]:
                 ax.set_xticks(range(6,21,2)); ax.grid(axis='y',alpha=.18)
         fig.suptitle('起床目标二次函数候选｜T = 四舍五入 [15 + a(POW−6)² + b(POW−6)]',fontsize=15)
-        fig.text(.5,.02,'仅正式意志自身成长触发的奖励，全部兑现后测量；不含日程额外成长。候选曲线未写入游戏。',ha='center',fontsize=10)
+        fig.text(.5,.02,'仅正式意志自身成长触发的奖励，全部兑现后测量；不含行动额外成长。候选曲线未写入游戏。',ha='center',fontsize=10)
         fig.subplots_adjust(top=.85,bottom=.11,hspace=.24,wspace=.23)
         fig.savefig(args.directory/'wake-quadratic-candidates.png')
         plt.close(fig)
@@ -105,7 +105,7 @@ def main():
            '- 期望优先策略：根据已知卡面，精确计算本次奖励后最佳三骰的期望；随机目标按所有可能结果平均，不偷看结算结果。同分取最先列出的选择。它不是长期最优或通过率最优策略。',
            '- 两策略使用相同初始骰面种子，后续各自独立的随机流；不强行让已经分叉的奖励池抽到相同卡。',
            '- 成长口径：只计算正式属性自身增长。每增加 1 点正式属性，调用实际属性成长计数器、小休进度转换、待领奖励抽取与结算；奖励兑现后记录该属性点的数据。',
-           '- 不包含属性加成、属性加值、日程和事件额外奖励，也不模拟退化、睡眠疲劳或迷雾。因此这是统一参考路径，不是完整日程养成的平均结果。',
+           '- 不包含属性加成、属性加值、行动和事件额外奖励，也不模拟退化、睡眠疲劳或迷雾。因此这是统一参考路径，不是完整行动养成的平均结果。',
            '- 每个骰池的投掷概率由精确卷积获得；抽样误差只来自成长路径，不来自重复投骰。',
            '', '## 期望对比','',
            '下表包含各属性点的 floor(min(属性, 20) × 0.5) 修正。不同初始分配分别保留，不能把相同最终属性但不同初始骰面的路径混为一条曲线。', '',
@@ -158,7 +158,7 @@ def main():
               '- 保留抽卡时预览数值：混合骰型卡分别显示各骰型的替换值，目标确定后采用对应值。同骰型共用该卡的一个面值；此预览方式是现有交互的延续，不是手册新增规则。',
               '- 无变化奖励仍可能来自替换成原值等合法情况，不能把该比例等同于程序错误。',
               '- 贪心会回避即时收益低的奖励，包括可能在以后才有价值的新骰或骰型升级；不能据此认定这些奖励设计无价值。',
-              '- 这里没有采用现有训练难度函数推导成长频率，也没有模拟完整日程循环。二次函数的适用性取决于以后确认的参考成长路径。',
+              '- 这里没有采用现有训练难度函数推导成长频率，也没有模拟完整行动循环。二次函数的适用性取决于以后确认的参考成长路径。',
               '- 本次没有改变游戏里的检定难度或重写手册。','',
               '## 复现','',
               '程序：`tools/simulate_dice_growth.py`；绘图：`tools/plot_dice_growth.py`。依赖 NumPy，绘图额外依赖 Matplotlib。', '',

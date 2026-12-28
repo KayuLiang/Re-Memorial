@@ -30,7 +30,66 @@ class FixedRandom:
 
 class VNextRuleTests(unittest.TestCase):
     def make_player(self):
-        return rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(1))
+        return rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(1))
+
+    def test_seasonal_weather_overlay_eligibility_and_rates(self):
+        dry_samples = {"spring": (.9, .2, .6), "summer": (.2, .6, .9),
+                       "autumn": (.9, .2, .6), "winter": (.9, .6, .2)}
+        rain_samples = {"spring": (.4, .875, .975), "summer": (.2, .55, .85),
+                        "autumn": (.3, .75, .95), "winter": (.4, .875, .975)}
+        for season, rates in (("spring", (.30, .20, .20)), ("summer", (.10, .50, .50)),
+                              ("autumn", (.25, .25, .25)), ("winter", (.25, .15, .30))):
+            bases = [(weather, [.99, sample]) for weather, sample in
+                     zip((rm.WEATHER_SUNNY, rm.WEATHER_CLOUDY, rm.WEATHER_OVERCAST), dry_samples[season])]
+            for level, weather in enumerate((rm.WEATHER_LIGHT_RAIN, rm.WEATHER_HEAVY_RAIN, rm.WEATHER_STORM)):
+                bases.append((weather, [0, rain_samples[season][level]] + ([.9] if season == "winter" else [])))
+            if season == "winter":
+                bases.extend((weather, [0, rain_samples[season][level], .1]) for level, weather in
+                             enumerate((rm.WEATHER_LIGHT_SNOW, rm.WEATHER_HEAVY_SNOW, rm.WEATHER_BLIZZARD)))
+            for weather, prefix in bases:
+                fog = weather in (rm.WEATHER_OVERCAST, rm.WEATHER_LIGHT_RAIN, rm.WEATHER_LIGHT_SNOW)
+                snow = weather in (rm.WEATHER_LIGHT_SNOW, rm.WEATHER_HEAVY_SNOW, rm.WEATHER_BLIZZARD)
+                thunder = weather in (rm.WEATHER_HEAVY_RAIN, rm.WEATHER_STORM) or season == "spring" and weather == rm.WEATHER_LIGHT_RAIN
+                rolls = ([('fog', rates[0])] if fog else [])
+                rolls += [('wind', .15)] if snow else ([('thunder', rates[1]), ('wind', rates[2])] if thunder else [])
+                for hit in (False, True):
+                    with self.subTest(season=season, weather=weather, hit=hit):
+                        rng = FixedRandom(randoms=prefix + [rate - .000001 if hit else rate for _, rate in rolls])
+                        result = rm.generate_weather(self.make_player(), season=season, rng=rng)
+                        expected = [name for name, _ in rolls] if hit else []
+                        if 'thunder' in expected: expected.remove('wind')
+                        self.assertEqual((result['weather'], result['overlays']), (weather, tuple(expected)))
+                        self.assertEqual(list(rng.randoms), [])
+
+    def test_thunder_and_wind_roll_independently_before_thunder_covers_wind(self):
+        for season, intensity, thunder_rate, wind_rate in (("spring", .875, .20, .20),
+                ("summer", .55, .50, .50), ("autumn", .75, .25, .25), ("winter", .875, .15, .30)):
+            probabilities = {'thunder': 0, 'wind': 0, 'none': 0}
+            for thunder_hit in (False, True):
+                for wind_hit in (False, True):
+                    prefix = [0, intensity] + ([.9] if season == 'winter' else [])
+                    rng = FixedRandom(randoms=prefix + [0 if thunder_hit else .99, 0 if wind_hit else .99])
+                    result = rm.generate_weather(self.make_player(), season=season, rng=rng)
+                    expected = 'thunder' if thunder_hit else 'wind' if wind_hit else 'none'
+                    self.assertEqual(result['overlays'], () if expected == 'none' else (expected,))
+                    self.assertEqual(list(rng.randoms), [])
+                    probabilities[expected] += (thunder_rate if thunder_hit else 1-thunder_rate) * (wind_rate if wind_hit else 1-wind_rate)
+            self.assertAlmostEqual(probabilities['thunder'], thunder_rate)
+            self.assertAlmostEqual(probabilities['wind'], (1-thunder_rate)*wind_rate)
+            self.assertAlmostEqual(probabilities['none'], (1-thunder_rate)*(1-wind_rate))
+
+    def test_weather_override_stays_explicit_and_daily_stream_stays_repeatable(self):
+        for override, expected in ((rm.WEATHER_LIGHT_RAIN, ()),
+                ({'base_weather': rm.WEATHER_LIGHT_RAIN, 'overlays': ['fog', 'thunder']}, ('fog', 'thunder'))):
+            rng = FixedRandom(randoms=[.123])
+            result = rm.generate_weather(self.make_player(), season='spring', override=override, rng=rng)
+            self.assertEqual(result['overlays'], expected)
+            self.assertEqual(list(rng.randoms), [.123])
+        player = self.make_player()
+        for day in (1, 91, 181, 271):
+            player.day = day
+            first = rm.generate_weather(player, rng=rm.daily_weather_rng(player))
+            self.assertEqual(first, rm.generate_weather(player, rng=rm.daily_weather_rng(player)))
 
     def test_initial_story_statuses_are_explicit_and_idempotent(self):
         player = self.make_player()
@@ -56,7 +115,7 @@ class VNextRuleTests(unittest.TestCase):
         self.assertAlmostEqual(two.final_multiplier, .75)
         self.assertEqual(rm.emotion_layers(player, rm.EMOTION_DISTRACTION), 0)
 
-    def test_bipolar_medicine_pending_duplicate_and_multiplication(self):
+    def test_bipolar_medicine_pending_duplicate_and_additive_modifiers(self):
         player = self.make_player()
         player.bipolar_ember = 180
         for medicine in ("lithium", "aripiprazole"):
@@ -66,7 +125,7 @@ class VNextRuleTests(unittest.TestCase):
         self.assertEqual(duplicate["reason"], "repeat_confirmation_required")
         self.assertEqual(player.medicine_counts["lithium"], 1)
         base = rm.bipolar_ember_delta(player, FixedRandom(randoms=[0.0, 0.0]))
-        self.assertEqual(base, 9)  # floor(15 * .85 * .75)
+        self.assertAlmostEqual(base, 15 * .60)
         self.assertEqual(dict(player.pending_bipolar_medications), {})
 
     def test_immediate_medicines_use_pow_mood_path(self):
@@ -99,7 +158,7 @@ class VNextRuleTests(unittest.TestCase):
         player.day += 1
         events = rm.settle_environment_diseases_morning(player, FixedRandom(randoms=[0.0]))
         self.assertIn("environment_disease_cured:cold", events)
-        self.assertEqual(player.health, health_after_acquisition + 5)
+        self.assertEqual(player.health, health_after_acquisition + 1)
 
     def test_sleep_quality_poor_adds_half_cap_and_never_sets_to_half(self):
         player = self.make_player()
@@ -107,16 +166,16 @@ class VNextRuleTests(unittest.TestCase):
         check = rm.perform_sleep_quality_check(player, FixedRandom(choices=[1, 1]))
         self.assertEqual(check.quality, rm.SLEEP_QUALITY_POOR)
         maximum = rm.energy_max(player)
-        recovery = rm.restore_sleep_energy(player, check.quality, night_main=True)
-        self.assertEqual(recovery["after"], min(maximum, 2 + maximum // 2))
+        recovery = rm.restore_sleep_energy(player, check.quality, dice_total=check.dice_total, night_main=True)
+        self.assertEqual(recovery["after"], min(maximum, 2 + check.dice_total + maximum // 3))
 
     def test_excellent_night_sleep_adds_fixed_cap_after_percent_bonus(self):
         player = self.make_player()
         player.good_routine = True
         player.energy = 0
         base = int(1.5 * sum(d.expectation() for d in player.dice_for("con")))
-        rm.restore_sleep_energy(player, rm.SLEEP_QUALITY_EXCELLENT, night_main=True)
-        self.assertEqual(rm.energy_max(player), int(base * 1.25) + 1)
+        rm.restore_sleep_energy(player, rm.SLEEP_QUALITY_EXCELLENT, dice_total=8, night_main=True)
+        self.assertEqual(rm.energy_max(player), base + 2)
         self.assertEqual(player.energy, rm.energy_max(player))
 
     def test_night_snack_consumes_a_late_night_round_without_daily_cap(self):
@@ -142,11 +201,14 @@ class VNextRuleTests(unittest.TestCase):
         rm.refresh_time_habits(player)
         self.assertFalse(player.time_habits)
 
-    def test_space_rules_modify_only_named_positive_output(self):
-        self.assertEqual(rm.apply_space_reward(9, "gym", "training"), 11)
-        self.assertEqual(rm.apply_space_reward(-9, "gym", "training"), -9)
-        self.assertEqual(rm.apply_space_reward(9, "home", "mood"), 10)
-        self.assertEqual(rm.apply_space_reward(9, "home", "energy", rest=True), 9)
+    def test_library_and_home_growth_resolve_each_unit_separately(self):
+        for location,expected in (("library",3),("home",1)):
+            with self.subTest(location=location):
+                player=self.make_player()
+                result=rm.CheckResult(attribute='int',rank=rm.RESULT_SUCCESS)
+                result.spec=rm.CheckSpec('int',0,location=location,schedule_category='study')
+                rm.award_action_growth(player,result,rng=FixedRandom(randoms=[.1,.9]))
+                self.assertEqual(player.dice_growth_progress['int'],expected)
 
     def test_nutrition_disease_aggravates_and_medicine_costs_formal_attribute(self):
         player = self.make_player()

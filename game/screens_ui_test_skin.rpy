@@ -8,7 +8,7 @@ init python:
         return max(minimum, min(maximum, value))
 
     def rm_ui_test_mood_cursor_offset(value):
-        clamped = rm_ui_test_clamp(value, -200, 200)
+        clamped = rm_ui_test_clamp(value, -100, 100)
         return story_hud_mood_cursor_offset(clamped)
 
     def rm_ui_test_energy_cursor_offset(points, maximum):

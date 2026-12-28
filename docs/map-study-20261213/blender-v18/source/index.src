@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斯普利河畔 · 城市白模 V18</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17191d;color:#e7e9ed;font:15px 'Microsoft YaHei',sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;background:none;border:0;padding:9px 14px;white-space:nowrap}button[aria-pressed=true]{background:#fbd76a;color:#181c24;font-weight:700}button:hover,a:hover{color:#fbd76a;background:#363941}button:focus-visible,a:focus-visible{outline:2px solid #fbd76a;outline-offset:-2px}
+header,footer,nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}header,footer{padding:12px 2vw}header{border-bottom:1px solid #41434a}header strong{margin-right:16px;font-size:18px}small{font:12px monospace;color:#bec5cb;margin-left:6px}#files{margin-left:auto;color:#bcc5cd;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 216px;min-height:0}article{display:grid;grid-template-rows:auto minmax(0,1fr);background:#414247}#sub{background:#24262b;padding:6px 2vw;font-size:14px}#sub button{padding:7px 12px}
+aside{padding:18px 10px;overflow:auto;background:#202228;scrollbar-width:thin}aside h2{font-size:13px;color:#a3acb6;font-weight:500;letter-spacing:2px;margin:0 12px 14px}#items button{display:block;text-align:left;width:100%;border-left:3px solid transparent;padding:8px 10px;font-size:14px}#items button.active{border-color:#ffd760;color:#ffd760;background:#37352e}svg{width:100%;height:100%;display:block;min-height:0;overflow:hidden}path{fill:transparent;stroke:none;cursor:pointer;fill-rule:evenodd}path.active{fill:rgba(255,205,64,.54);stroke:#ffe18b;stroke-width:2.5;stroke-linejoin:round}
+footer{border-top:1px solid #41434a;min-height:70px}#title{color:#ffdb70;font-size:18px;margin-right:16px}#desc{color:#bec4ce;flex:1;line-height:1.75;font-size:14px;min-width:200px}#map{transition:opacity .16s}#map.busy{opacity:.35}
+@media(max-width:820px){header strong,small{display:none}main{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}aside{display:flex;padding:4px}aside h2{display:none}#items{display:flex}header,footer{padding:5px}button,a{padding:6px 9px;font-size:13px}#desc{font-size:12px}#files{display:none}}
+#captions .active rect{fill:#ffda68;fill-opacity:1;stroke:#171b1e}#captions .active text{fill:#151b22}#captions .active circle{fill:#ffda68}#captions line{pointer-events:none}article{min-width:0;min-height:0}#sub{gap:2px}#sub button{padding:6px 10px}#toggle{color:#ffdf8c}#files a,#files button{padding:7px 10px}
+</style>
+<header><strong>斯普利河畔 <small>V18</small></strong><nav id="primary"></nav><nav id="files"><button id="toggle">隐藏标注</button><a href="../spreli-v18/transit-v15.png">轨道图</a><a id="png">原图</a><a id="flat">平面图</a><a id="blend">Blender 工程</a></nav></header>
+<main><article><nav id="sub"></nav><svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><image id="map" width="1920" height="1080"/><g id="hit"></g><g id="captions"></g></svg></article><aside><h2 id="hint">选择地点</h2><div id="items"></div></aside></main>
+<footer><strong id="title"></strong><span id="desc"></span></footer>
+<script>
+const $=id=>document.getElementById(id),mesh=MASKDATA,notes=NOTEDATA,labels=LABELDATA
+const tabs={campus:'大学城',home:'第十二街',shops:'苏活商店街',city:'全城'}
+const stems={campus:'02_University',home:'03_Twelfth',shops:'04_Soho',city:'01_Berlin'}
+const views={campus:[['campus','全区',''],['detail','柏林大学','_detail'],['art','大学艺术中心','_art'],['sports','体育中心','_focus']],home:[['home','全区',''],['court','210 号院','_detail'],['park','十二号公园','_focus'],['street','街心路口','_street']],shops:[['shops','全区',''],['floor1','集市 1F','_floor1'],['floor2','集市 2F','_floor2'],['floor3','集市 3F','_floor3'],['hall','剖开屋盖','_focus'],['mall','新天地','_detail']],city:[['city','全城',''],['fair','白鸥湾游乐园','_fair'],['waterfront','滨河区','_waterfront'],['northpark','北园','_northpark'],['kiosk','冰淇淋车','_kiosk'],['dining','园区餐厅','_dining'],['bay','码头与河湾','_bay'],['rest','芦苇湾','_rest'],['island','博物馆岛','_island'],['museum','历史馆','_museum'],['gallery','市美术馆','_gallery'],['theatre','大剧院','_theatre'],['fringe','近郊','_fringe'],['core','中心站','_detail'],['east','东北新城','_focus']]}
+for(let a of Object.values(views))a.push(['alt','反向等轴测','_alt'],['wide','高位全景','_wide'],['top','正射','_top'],['plan','平面',''])
+let region='campus',view='detail',chosen='',flatMode=false
+const btn=(to,txt,click,on)=>{let b=document.createElement('button');b.textContent=txt;b.onclick=click;if(on!==undefined)b.setAttribute('aria-pressed',String(on));to.append(b);return b}
+function highlight(t){
+ document.querySelectorAll('[data-key]').forEach(el=>el.classList.toggle('active',el.dataset.key===t))
+ $('title').textContent=t||tabs[region]
+ $('desc').textContent=t?notes[t]||'':mesh[view]?(view.startsWith('floor')?'屋盖已淡化。选择当前楼层的店铺，或切换楼层。':view==='shops'?'点选苏活室内集市进入首层，屋顶会自动淡化。':view==='fair'?'点冰淇淋车或园区餐厅查看近景。隐藏标注后仍可点选模型。':'移动鼠标查看范围，点击选定。'): '选择上方视角查看其他区域。'
+}
+function show(k,id,isFlat=false){
+ region=k;view=id;chosen='';flatMode=isFlat
+ $('captions').innerHTML=isFlat?'':Object.values(labels[id]||{}).join('')
+ $('toggle').disabled=isFlat||!labels[id]
+ for(let n of ['primary','sub','items','hit'])$(n).replaceChildren()
+ for(let a in tabs)btn($('primary'),tabs[a],()=>show(a,a),a===k)
+ for(let [v,t,s] of views[k])btn($('sub'),t,()=>show(k,v),id===v)
+ let floor=id.startsWith('floor'),flat=['fair','northpark','waterfront','bay','kiosk','dining'].includes(id)?'../spreli-v18/fair.svg':k==='city'?'../spreli-v18/city.svg':'../neighborhoods-v18/'+(floor?'market-'+id.slice(-1)+'f':k)+'.svg'
+ if(floor)btn($('sub'),isFlat?'返回白模':'本层平面',()=>show(k,id,!isFlat),isFlat)
+ let url=isFlat||id==='plan'?flat:stems[k]+views[k].find(a=>a[0]===id)[2]+'.png'
+ $('map').classList.add('busy');$('map').onload=()=>$('map').classList.remove('busy');$('map').setAttribute('href',url)
+ $('png').href=url;$('flat').href=flat;$('blend').href=stems[k]+'.blend'
+ let shapes=isFlat?null:mesh[id]
+ $('hint').textContent=shapes?'选择地点':'切换区域'
+ if(!shapes){for(let a in tabs)btn($('items'),tabs[a],()=>show(a,a))}
+ for(let t in shapes){
+  const pick=()=>{
+   let next=({city:{'芦苇湾疗养院':'rest','白鸥湾游乐园':'fair','博物馆岛':'island','大剧院':'theatre','渡轮码头':'bay','大学城':'campus','第十二街':'home','苏活商店街':'shops'},bay:{'白鸥湾游乐园':'fair'},island:{'城市历史博物馆':'museum','市美术馆':'gallery'},fair:{'冰淇淋车':'kiosk','园区餐厅':'dining'},waterfront:{'冰淇淋车':'kiosk','园区餐厅':'dining'},northpark:{'园区餐厅':'dining'}})[id]?.[t]
+   if(next){show(tabs[next]?next:'city',next);return}
+   if(t==='苏活室内集市'){show('shops','floor1');return}chosen=t;highlight(t)}
+  let p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',shapes[t]);$('hit').append(p);p.onclick=pick
+  let b=btn($('items'),t,pick)
+  const tag=Array.from($('captions').children).find(el=>el.dataset.key===t)
+  for(let e of [p,b,tag].filter(Boolean)){e.onclick=pick;e.dataset.key=t;e.onmouseenter=()=>highlight(t);e.onmouseleave=()=>highlight(chosen)}
+ }
+ highlight('')
+}
+$('map').onclick=()=>{chosen='';highlight('')}
+$('toggle').onclick=()=>{let off=$('captions').style.display==='none';$('captions').style.display=off?'':'none';$('toggle').textContent=off?'隐藏标注':'显示标注'}
+show('city','fair')
+</script></html>

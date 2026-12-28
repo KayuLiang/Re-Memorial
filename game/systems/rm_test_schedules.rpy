@@ -41,12 +41,17 @@ init -9 python:
             store.current_time_minutes = RM_TEST_TURNS[rm_core.TIME_SLOTS.index(clock_slot)][1]
 
     def rm_test_start_flow():
+        store.rm_check_plan_draft = None
+        store.rm_action_location = "家"
+        store.rm_outing_state = None
+        store.rm_media_material = None
         store.rm_test_flow_active = True
         store.rm_test_day = 101
         store.rm_test_turn_index = 0
         store.rm_test_last_result_text = ""
         store.rm_test_training_location = "gym"
-        store.rm_player = rm_core.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=renpy.random)
+        store.rm_player = rm_core.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=renpy.random)
+        rm_test_kitchen_reset()
         store.rm_player.day = 101
         store.rm_player.weekday = 3
         rm_core.start_day(store.rm_player)
@@ -72,10 +77,11 @@ init -9 python:
             "test_strength_training": "负重训练（测试）",
             "test_dex_training": "协调训练（测试）",
             "test_jogging": "慢跑（测试）",
+            "reading": "阅读",
+            "television": "看电视",
+            "housework": "做家务",
         }
 
-    def rm_test_is_daytime_turn():
-        return rm_ensure_player().current_time_slot in rm_core.TIME_SLOTS[:4]
 
     def rm_test_is_deep_night_turn():
         return rm_ensure_player().current_time_slot in rm_core.TIME_SLOTS[6:]
@@ -93,10 +99,10 @@ init -9 python:
             return not rm_test_is_deep_night_turn()
         return True
 
-    def rm_test_schedule_unavailable_text(schedule_id):
+    def rm_test_schedule_unavailable_text(schedule_id, location=None):
         if schedule_id in rm_core.TEST_TRAINING_SCHEDULE_ATTRIBUTES:
             reason = rm_core.training_schedule_legal(rm_ensure_player(), schedule_id,
-                store.rm_test_training_location)[1]
+                location or store.rm_test_training_location)[1]
             return {"gym_closed": "深夜健身房关闭。", "training_not_available_in_park": "公园只能慢跑。",
                 "severe_weather_blocks_outdoors": "恶劣天气不能在公园训练。",
                 "equipment_required": "家中缺少该训练所需设备。"}.get(reason, "当前地点不能执行该训练。")
@@ -104,10 +110,10 @@ init -9 python:
             return "休息（测试）只能在深夜以外使用。"
         if schedule_id == "test_sleep":
             return "晚上2结束后或深夜行动间可以睡觉。第三轮深夜结束会强制昏迷。"
-        return "当前时间不能使用该日程。"
+        return "当前时间不能使用该行动。"
 
     def rm_test_schedule_uses_check(schedule_id):
-        return schedule_id in ("test_strength_training", "test_dex_training", "test_jogging")
+        return schedule_id in ("test_strength_training", "test_dex_training", "test_jogging", "reading", "television", "housework")
 
     def rm_test_check_attribute(schedule_id):
         """Return the mock check attribute for a test schedule."""
@@ -117,6 +123,9 @@ init -9 python:
             "test_strength_training": "str",
             "test_dex_training": "dex",
             "test_jogging": "con",
+            "reading": "int",
+            "television": "int",
+            "housework": "dex",
         }
         if schedule_id not in mapping:
             raise ValueError("Unknown test schedule: {!r}".format(schedule_id))
@@ -138,7 +147,9 @@ init -9 python:
         if schedule_id in ("test_strength_training", "test_dex_training", "test_jogging"):
             return rm_core.test_training_requirement_for_schedule(character, schedule_id, rng=renpy.random)
         attribute = rm_test_check_attribute(schedule_id)
-        return int(character.formal_attributes.get(attribute, 0))
+        if schedule_id in ('reading','television','housework'):
+            return rm_core.reading_requirement(character.formal_attributes[attribute]) + ((store.rm_media_material or {}).get('target_modifier',0) if schedule_id in ('reading','television') else 0)
+        return rm_core.pass_check_requirement(character.formal_attributes.get(attribute,0))
 
     def rm_test_result_dict_for_schedule(result, character, dice_ids, schedule_id):
         attribute = result.attribute if result is not None else rm_test_check_attribute(schedule_id)
@@ -177,19 +188,44 @@ init -9 python:
 
     def rm_test_bonus_reroll_count(schedule_id, dice_ids):
         character = rm_ensure_player()
-        spec = rm_core.CheckSpec(rm_test_check_attribute(schedule_id), 1,
-            dice_ids=dice_ids, action_type=rm_core.ACTION_SCHEDULE, sport=True,
-            location=store.rm_test_training_location,
-            outdoors=store.rm_test_training_location == "park")
+        spec = rm_test_make_check_spec(schedule_id, dice_ids)
         weather = rm_core.weather_check_effects(character, spec)
         dice = [character.find_die(die_id) for die_id in dice_ids]
         bonus, penalty = rm_core.check_advantage_counts(character, spec, weather, dice)
         return max(0, bonus - penalty)
 
+    def rm_test_make_check_spec(schedule_id, dice_ids=(), requirement=None, bonus_die_ids=()):
+        character = rm_ensure_player()
+        if schedule_id in ('reading','television','housework'):
+            plan = getattr(store, "rm_check_plan_draft", None) or {}
+            location = "library" if schedule_id == "reading" and plan.get("place") == "市立图书馆" else "home"
+            return rm_core.make_activity_spec(character,schedule_id,dice_ids,location=location,
+                material=(store.rm_media_material or rm_media_default(schedule_id)) if schedule_id!='housework' else None,
+                bonus_die_ids=bonus_die_ids)
+        attribute = rm_test_check_attribute(schedule_id)
+        if requirement is None:
+            requirement = rm_test_check_requirement(schedule_id, character)
+        return rm_core.CheckSpec(
+            attribute,
+            requirement,
+            dice_ids=list(dice_ids),
+            action_type=rm_core.ACTION_SCHEDULE,
+            is_late_night=rm_test_is_deep_night_turn(),
+            big_failure_slack=rm_core.training_fatigue_big_failure_slack(character, schedule_id),
+            allowed_dice_attributes=rm_test_allowed_die_attributes(schedule_id),
+            required_dice_attributes=rm_test_required_die_attributes(schedule_id),
+            sport=True,
+            training=True,
+            schedule_category="training",
+            outdoors=store.rm_test_training_location == "park",
+            location=store.rm_test_training_location,
+            bonus_die_ids=bonus_die_ids,
+        )
+
     def rm_test_perform_schedule_check(schedule_id, dice_ids, requirement=None, bonus_die_ids=None):
         character = rm_ensure_player()
         legal, reason = rm_core.training_schedule_legal(character, schedule_id, store.rm_test_training_location)
-        if not legal:
+        if schedule_id in rm_core.TEST_TRAINING_SCHEDULE_ATTRIBUTES and not legal:
             return rm_test_result_dict_for_schedule(rm_core.unavailable_result(
                 rm_core.CheckSpec(rm_test_check_attribute(schedule_id), requirement or 1), reason),
                 character, dice_ids, schedule_id)
@@ -197,45 +233,10 @@ init -9 python:
         if requirement is None:
             requirement = rm_test_check_requirement(schedule_id, character)
         selected_ids = normalize_attribute_die_ids(dice_ids)
-        spec = rm_core.CheckSpec(
-            attribute,
-            requirement,
-            dice_ids=selected_ids,
-            action_type=rm_core.ACTION_SCHEDULE,
-            is_late_night=rm_test_is_deep_night_turn(),
-            big_failure_slack=rm_core.training_fatigue_big_failure_slack(character, schedule_id),
-            allowed_dice_attributes=rm_test_allowed_die_attributes(schedule_id),
-            required_dice_attributes=rm_test_required_die_attributes(schedule_id),
-            sport=True,
-            outdoors=store.rm_test_training_location == "park",
-            location=store.rm_test_training_location,
-            bonus_die_ids=bonus_die_ids,
-        )
+        spec = rm_test_make_check_spec(schedule_id, selected_ids, requirement, bonus_die_ids)
         result = rm_core.perform_check(character, spec, rng=renpy.random)
         return rm_test_result_dict_for_schedule(result, character, selected_ids, schedule_id)
 
-    def rm_test_apply_schedule_effect(schedule_id, result, character=None):
-        character = character or rm_ensure_player()
-        events = []
-        if schedule_id == "test_jogging":
-            applied = rm_core.apply_test_exercise_schedule_result(character, schedule_id, result, rng=renpy.random)
-            bonus = applied.get("bonus") or {}
-            for attribute in bonus.get("granted_attributes", []):
-                events.append("test_training_bonus:{}".format(attribute))
-        elif schedule_id in ("test_strength_training", "test_dex_training"):
-            applied = rm_core.apply_test_training_schedule_result(character, schedule_id, result, rng=renpy.random)
-            bonus = applied.get("bonus") or {}
-            for _index in range(int(bonus.get("success_count", 0))):
-                events.append("test_training_bonus:{}".format(rm_core.test_training_schedule_attribute(schedule_id)))
-        elif schedule_id == "test_rest":
-            rest = rm_core.resolve_test_day_rest(character, rng=renpy.random)
-            events.extend(rest.get("events", []))
-        elif schedule_id == "test_sleep":
-            sleep = rm_core.resolve_test_sleep(character, rng=renpy.random)
-            events.extend(sleep.get("events", []))
-        else:
-            raise ValueError("Unknown test schedule: {!r}".format(schedule_id))
-        return events
 
     def rm_test_execute_rest_schedule(schedule_id, character=None, bonus_die_ids=None):
         character = character or rm_ensure_player()
@@ -244,7 +245,8 @@ init -9 python:
             store.rm_test_last_result_text = "{}无法执行。{}".format(name, rm_test_schedule_unavailable_text(schedule_id))
             return {"schedule_id": schedule_id, "name": name, "available": False, "events": []}
         if schedule_id == "test_rest":
-            result = rm_core.resolve_test_day_rest(character, rng=renpy.random)
+            location, outdoors = rm_actual_rest_location()
+            result = rm_core.resolve_test_day_rest(character, rng=renpy.random, location=location, outdoors=outdoors)
         elif schedule_id == "test_sleep":
             result = rm_core.resolve_test_sleep(character, rng=renpy.random, bonus_die_ids=bonus_die_ids)
         else:
@@ -252,9 +254,11 @@ init -9 python:
         events = result.get("events", [])
         if not result.get("available", False):
             store.rm_test_last_result_text = "{}无法执行，不消耗行动轮。".format(name)
-            return {"available": False, "events": events}
-        turn = (rm_core.end_action_round(character, 0, rng=renpy.random, exact_mood_delta=True)
+            return {"available": False, "reason": result.get('reason'), "events": events}
+        turn = (rm_core.end_action_round(character, result['mood_delta_base'], rng=renpy.random, outdoors=result['outdoors'])
                 if schedule_id == "test_rest" else None)
+        if turn is not None:
+            events = list(events) + list(turn['events'])
         store.rm_test_last_result_text = "{}完成。{} 本轮事件：{}。".format(
             name,
             rm_test_rest_result_text(schedule_id, result),
@@ -282,16 +286,24 @@ init -9 python:
             return "无"
         texts = []
         for event in events:
-            if event == "death":
+            if isinstance(event,dict):
+                texts.append("病程事件：{}".format(event.get('change',event.get('type',''))))
+                continue
+            if event.startswith('recover_') or event.startswith('deepen_') or event.startswith('enter_') or event.startswith('switch_to_'):
+                texts.append("病程变化：{}".format(event))
+            elif event.startswith('training_compensation:'):
+                parts=event.split(':')
+                texts.append("长期锻炼：{}加成＋{}".format(rm_core.ATTRIBUTE_LABELS[parts[1]],parts[2]))
+            elif event == "death":
                 texts.append("生命值归零，角色死亡")
             elif event.startswith("health_restored:"):
                 texts.append("小休恢复生命 +{}".format(event.split(":", 1)[1]))
             elif event == "sleep_fatigue_cleared":
                 texts.append("按时睡觉，清除疲劳")
             elif event == "drowsiness_cleared":
-                texts.append("按时睡觉，清除困意")
+                texts.append("按时睡觉，清除涣散")
             elif event.startswith("drowsiness_reduced:"):
-                texts.append("困意减少 {} 层".format(event.rsplit(":", 1)[1]))
+                texts.append("涣散减少 {} 层".format(event.rsplit(":", 1)[1]))
             elif event == "deep_fatigue_started":
                 texts.append("近七天内三次获得疲劳，引发深度疲劳")
             elif event == "deep_fatigue_recovered":
@@ -355,8 +367,9 @@ init -9 python:
         if result is None or not result.available:
             store.rm_test_last_result_text = "检定无法执行，不消耗行动轮。"
             return {"available": False, "events": []}
-        events = rm_test_apply_schedule_effect(schedule_id, result, character)
         turn = rm_core.end_action_round(character, 0, rng=renpy.random, check=result)
+        events = turn['events']
+        result_dict = rm_test_result_dict_for_schedule(result,character,result.dice_ids,schedule_id)
         name = rm_test_schedule_names()[schedule_id]
         event_text = rm_test_event_text(events)
         store.rm_test_last_result_text = "{}完成。{} 本轮事件：{}。".format(
@@ -371,109 +384,35 @@ init -9 python:
             return ""
         if not result.available:
             return "检定无法执行：{}。".format(result.reason)
+        if getattr(result, 'retry_attempts', ()):
+            return "追加{}次后的最终结果：{}。".format(len(result.retry_attempts), result.rank)
         return "检定结果：{}，总值 {} / 目标 {}，Mood变化按成败结算。".format(
             result.rank,
             result.total,
             result.requirement,
         )
 
-    def rm_test_result_dict(result, character, die_id):
-        die = character.find_die(die_id)
-        die_faces = tuple(die.faces) if die else ()
-        dice_result = result.dice_results[0] if result.dice_results else None
-        roll_value = dice_result["value"] if dice_result else None
-        rolls = tuple(dice_result["rolls"][-1:]) if dice_result else ()
-        return {
-            "_result": result,
-            "available": result.available,
-            "reason": result.reason,
-            "stat": "str",
-            "stat_label": rm_core.ATTRIBUTE_LABELS["str"],
-            "stat_value": rm_core.effective_attribute(character, "str"),
-            "stat_half": result.attribute_modifier,
-            "die_id": die_id,
-            "die_label": "{} d{}".format(rm_core.ATTRIBUTE_LABELS["str"], len(die_faces)) if die else die_id,
-            "die_faces": die_faces,
-            "die_sides": len(die_faces),
-            "die_faces_text": format_die_faces(die_faces),
-            "rolls": rolls,
-            "mood_modifier": result.extra_modifier,
-            "total": result.total,
-            "success_threshold": result.requirement,
-            "success": result.success,
-            "rank": result.rank,
-            "roll_value": roll_value,
-        }
 
     def rm_test_perform_strength_training_check(die_id):
-        character = rm_ensure_player()
-        requirement = rm_core.test_strength_training_requirement(character)
-        spec = rm_core.CheckSpec("str", requirement, dice_ids=[die_id], action_type=rm_core.ACTION_SCHEDULE, sport=True)
-        result = rm_core.perform_check(character, spec, rng=renpy.random)
-        return rm_test_result_dict(result, character, die_id)
+        return rm_test_perform_schedule_check("test_strength_training", [die_id])
 
     def rm_test_finalize_strength_training(result_dict, character=None):
-        character = character or rm_ensure_player()
-        result = result_dict.get("_result")
-        if result is not None:
-            rm_core.apply_test_strength_training_result(character, result, rng=renpy.random)
-        turn = rm_core.end_action_round(character, 0, rng=renpy.random, check=result)
-        store.rm_test_last_result_text = "{}完成。{} 本轮事件：无。".format(
-            rm_test_schedule_names()["test_strength_training"],
-            rm_test_check_text(result) if result is not None else "",
-        )
-        return {
-            "schedule_id": "test_strength_training",
-            "name": rm_test_schedule_names()["test_strength_training"],
-            "check": result,
-            "turn": turn,
-            "events": [],
-        }
+        return rm_test_finalize_schedule_check("test_strength_training", result_dict, character)
 
     def rm_test_execute_schedule(schedule_id, character=None):
         if rm_test_schedule_uses_check(schedule_id):
             raise ValueError("Schedule must use the interactive dice check flow: {!r}".format(schedule_id))
         return rm_test_execute_rest_schedule(schedule_id, character)
-        character = character or rm_ensure_player()
-        result = None
-        events = []
-        mood_delta = 0
 
-        if schedule_id == "test_rest":
-            events.extend(rm_core.resolve_test_rest(character))
-            character.energy = min(rm_core.energy_max(character), character.energy + 2)
-        elif schedule_id == "test_sleep":
-            character.energy = rm_core.energy_max(character)
-        elif schedule_id == "test_strength_training":
-            raise ValueError("Strength training must use the interactive dice check flow.")
-        else:
-            raise ValueError("Unknown test schedule: {!r}".format(schedule_id))
-
-        turn = rm_core.end_action_round(character, mood_delta, rng=renpy.random, exact_mood_delta=True)
-        name = rm_test_schedule_names()[schedule_id]
-        event_text = "；".join(events) if events else "无"
-        store.rm_test_last_result_text = "{}完成。{} 本轮事件：{}。".format(
-            name,
-            rm_test_check_text(result),
-            event_text,
-        )
-        return {"schedule_id": schedule_id, "name": name, "check": result, "turn": turn, "events": events}
-
-    def rm_test_pending_card_request(character=None):
+    def rm_test_pending_card_request(character=None, growth_only=False):
         """Return the next pending dice reward/penalty card request for test flow."""
         character = character or rm_ensure_player()
         for attr in rm_core.pending_growth_reward_attrs(character):
-            return {
-                "mode": "growth",
-                "attr": attr,
-                "cards": rm_core.draw_pending_growth_reward_cards(character, attr, 3, rng=renpy.random),
-            }
+            return rm_core.pending_card_request(character, True, attr, rng=renpy.random)
+        if growth_only:
+            return None
         for attr in rm_core.pending_degradation_penalty_attrs(character):
-            return {
-                "mode": "degradation",
-                "attr": attr,
-                "cards": rm_core.draw_pending_degradation_penalty_cards(character, attr, 3, rng=renpy.random),
-            }
+            return rm_core.pending_card_request(character, False, attr, rng=renpy.random)
         return None
 
     def rm_test_pending_card_title(request):
@@ -484,12 +423,15 @@ init -9 python:
         return "{}骰子退化惩罚".format(attr_label)
 
     def rm_test_card_label(card):
+        if card.get('fogged'): return '迷雾卡'
         return rm_core.card_label(card)
 
     def rm_test_card_description(card):
+        if card.get('fogged'): return '确认后揭示本卡，并结算迷雾效果。'
         return rm_core.card_description(card)
 
     def rm_test_card_needs_die_choice(card):
+        if card.get('fogged') or card.get('fog_mode') in ('null','to_reward','to_penalty'): return False
         return rm_core.card_needs_die_choice(card)
 
     def rm_test_card_needs_face_choice(card):
@@ -522,17 +464,14 @@ init -9 python:
     def rm_test_apply_pending_card(request, card, character=None):
         character = character or rm_ensure_player()
         attr = request.get("attr")
-        if request.get("mode") == "growth":
-            result = rm_core.apply_pending_growth_reward(character, attr, card, rng=renpy.random)
-            kind = "奖励"
-        else:
-            result = rm_core.apply_pending_degradation_penalty(character, attr, card, rng=renpy.random)
-            kind = "惩罚"
+        result = rm_core.apply_pending_card_choice(character, request, card, rng=renpy.random)
+        kind = '奖励' if request['mode']=='growth' else '惩罚'
+        fog = {'normal':'原效果','double':'双倍','null':'无效','to_reward':'变为随机奖励','to_penalty':'变为随机惩罚'}.get(card.get('fog_mode'))
         return "{}{}：{}，结果={}".format(
             rm_core.ATTRIBUTE_LABELS.get(attr, attr),
             kind,
             rm_core.card_label(card),
-            "已应用" if result.get("applied") else "未应用",
+            (fog or '已应用') if result.get("applied") else "未应用",
         )
 
     def rm_test_console_adjust_mood(delta):
@@ -560,246 +499,6 @@ init -9 python:
         renpy.restart_interaction()
         return None
 
-
-screen rm_test_schedule_select():
-    modal True
-    zorder 210
-
-    use rm_allow_game_menu
-    use modal_dim_background
-
-    frame:
-        style "rm_test_schedule_frame"
-
-        vbox:
-            spacing 21
-            xfill True
-
-            text "选择日程" style "rm_test_schedule_title_text"
-            text "当前时间：[rm_test_day_text()] [rm_test_turn_text()]" style "rm_test_schedule_hint_text"
-            textbutton ("训练地点：" + {"gym": "健身房", "park": "公园", "home": "家"}[rm_test_training_location]):
-                style "rm_test_schedule_button"
-                action SetVariable("rm_test_training_location", {"gym": "park", "park": "home", "home": "gym"}[rm_test_training_location])
-
-            textbutton "休息（测试）":
-                style "rm_test_schedule_button"
-                sensitive rm_test_schedule_available("test_rest")
-                action Return("test_rest")
-
-            if rm_test_schedule_available("test_sleep"):
-                textbutton "睡觉（测试）":
-                    style "rm_test_schedule_button"
-                    sensitive rm_test_schedule_available("test_sleep")
-                    action Return("test_sleep")
-
-            textbutton "负重训练（测试）":
-                style "rm_test_schedule_button"
-                sensitive rm_test_schedule_available("test_strength_training")
-                action Return("test_strength_training")
-
-            textbutton "协调训练（测试）":
-                style "rm_test_schedule_button"
-                sensitive rm_test_schedule_available("test_dex_training")
-                action Return("test_dex_training")
-
-            textbutton "慢跑（测试）":
-                style "rm_test_schedule_button"
-                sensitive rm_test_schedule_available("test_jogging")
-                action Return("test_jogging")
-
-    if rm_ui_test_skin_active:
-        use rm_ui_test_close_button()
-
-
-# These screens only return a confirmed choice. The existing flow owns application.
-screen rm_test_pending_card_choice(request):
-    modal True
-    zorder 215
-    default selected_card = None
-    use rm_allow_game_menu
-    use modal_dim_background
-    if selected_card is not None:
-        key "game_menu" action SetScreenVariable("selected_card", None)
-    frame:
-        style "attribute_check_panel"
-        fixed:
-            text rm_test_pending_card_title(request) style "attribute_check_title"
-            text "先选择一项，再确认；选择期间不会消耗待结算次数。" style "attribute_check_muted_text" ypos 90
-            hbox:
-                ypos 188 spacing 24
-                for index, card in enumerate(request.get('cards', [])):
-                    button:
-                        id ("growth_card_"+str(index))
-                        style "attribute_check_choice"
-                        xysize (628,510)
-                        selected selected_card == index
-                        action SetScreenVariable("selected_card", index)
-                        vbox:
-                            spacing 30 xfill True
-                            text rm_test_card_label(card) style "attribute_check_section_title"
-                            text rm_test_card_description(card) style "attribute_check_body"
-                            text ("已选" if selected_card == index else "点击选择") style "attribute_check_hint_text"
-            vbox:
-                ypos 750 spacing 18 xsize 1936
-                if selected_card is not None:
-                    $ card = request['cards'][selected_card]
-                    text ("已选："+rm_test_card_label(card)) style "attribute_check_section_title"
-                    text ("下一步选择目标骰子；仍未应用奖励。" if rm_test_card_needs_die_choice(card) else "确认后立即结算这一项；含随机结果的部分在结算时确定。") style "attribute_check_muted_text"
-                else:
-                    text "选择上方一项以查看确认步骤。" style "attribute_check_muted_text"
-            add Solid("#b4aa96") ypos 958 xysize (1936,2)
-            if selected_card is not None:
-                textbutton "取消选择" id "growth_clear" style "attribute_check_tab_button" ypos 984 xsize 240 action SetScreenVariable("selected_card", None)
-            textbutton ("下一步：选择骰子" if selected_card is not None and rm_test_card_needs_die_choice(request['cards'][selected_card]) else "确认并应用"):
-                id "growth_confirm"
-                style "attribute_check_button"
-                xpos 1456 ypos 984 xsize 480
-                sensitive selected_card is not None
-                action Return(request['cards'][selected_card] if selected_card is not None else None)
-    if rm_ui_test_skin_active:
-        use rm_ui_test_close_button()
-
-screen rm_test_pending_die_choice(request, card=None):
-    modal True
-    zorder 216
-    default selected_die = None
-    use rm_allow_game_menu
-    use modal_dim_background
-    $ candidates = rm_test_pending_dice_choices(request, card)
-    $ display_rows = {d['id']: d for d in rm_dice_view.rows(rm_ensure_player())}
-    if selected_die is not None:
-        key "game_menu" action SetScreenVariable("selected_die", None)
-    frame:
-        style "attribute_check_panel"
-        fixed:
-            text "选择目标骰子" style "attribute_check_title"
-            text rm_test_pending_card_title(request) style "attribute_check_muted_text" ypos 90
-            vpgrid:
-                ypos 188 xysize (1120,714)
-                cols 1 spacing 16 mousewheel True draggable True scrollbars "vertical"
-                vscrollbar_xsize 10
-                vscrollbar_base_bar "#dfd7c8"
-                vscrollbar_thumb "#9c8d70"
-                vscrollbar_hover_thumb "#6c6048"
-                vscrollbar_unscrollable "hide"
-                for die in candidates:
-                    $ row = display_rows[die['id']]
-                    button:
-                        id ("growth_die_"+die['id'])
-                        style "attribute_check_choice"
-                        xysize (1080,194)
-                        selected selected_die == die['id']
-                        action SetScreenVariable("selected_die", die['id'])
-                        vbox:
-                            spacing 12
-                            text ("{} D{} · {:02d}  /  {}".format(row['label'], row['sides'], row['serial'], row['enchantment_label'])) style "attribute_check_section_title"
-                            text die['faces_text'] style "attribute_check_body"
-            add Solid("#b4aa96") xpos 1192 ypos 188 xysize (1,714)
-            vbox:
-                xpos 1232 ypos 188 spacing 30 xsize 704
-                if card:
-                    text rm_test_card_label(card) style "attribute_check_section_title"
-                    text rm_test_card_description(card) style "attribute_check_body"
-                if selected_die is not None:
-                    $ chosen = rm_ensure_player().find_die(selected_die)
-                    text "变化预览" style "attribute_check_section_title"
-                    text rm_dice_view.growth_comparison(chosen, card or {}) style "attribute_check_body" id "growth_comparison"
-                    text ("下一步选择具体骰面。" if card and rm_test_card_needs_face_choice(card) else "确认后才会应用到这颗骰子。") style "attribute_check_muted_text"
-                else:
-                    text "从左侧选择一颗骰子。只列出符合条件的目标。" style "attribute_check_muted_text"
-            add Solid("#b4aa96") ypos 958 xysize (1936,2)
-            if selected_die is not None:
-                textbutton "取消选择" id "growth_clear" style "attribute_check_tab_button" ypos 984 xsize 240 action SetScreenVariable("selected_die", None)
-            textbutton ("下一步：选择骰面" if card and rm_test_card_needs_face_choice(card) else "确认并应用"):
-                id "growth_confirm"
-                style "attribute_check_button"
-                xpos 1456 ypos 984 xsize 480
-                sensitive selected_die is not None
-                action Return(selected_die)
-    if rm_ui_test_skin_active:
-        use rm_ui_test_close_button()
-
-screen rm_test_pending_face_choice(die_id, card=None):
-    modal True
-    zorder 217
-    default selected_face = None
-    use rm_allow_game_menu
-    use modal_dim_background
-    $ die = rm_ensure_player().find_die(die_id)
-    if selected_face is not None:
-        key "game_menu" action SetScreenVariable("selected_face", None)
-    frame:
-        style "attribute_check_panel"
-        fixed:
-            text "选择目标骰面" style "attribute_check_title"
-            text (_die_label(die)+"  ·  "+rm_test_card_label(card or {})) style "attribute_check_muted_text" ypos 90
-            vpgrid:
-                ypos 188 xysize (1120,714)
-                cols 3 spacing 16 mousewheel True draggable True scrollbars "vertical"
-                vscrollbar_xsize 10
-                vscrollbar_base_bar "#dfd7c8"
-                vscrollbar_thumb "#9c8d70"
-                vscrollbar_hover_thumb "#6c6048"
-                vscrollbar_unscrollable "hide"
-                for face in rm_test_pending_face_choices(die_id, card=card):
-                    button:
-                        id ("growth_face_"+str(face['index']))
-                        style "attribute_check_choice"
-                        xysize (352,150)
-                        selected selected_face == face['index']
-                        action SetScreenVariable("selected_face", face['index'])
-                        text "第[face['index'] + 1]面：[face['value']]" style "attribute_check_section_title" align (.5,.5)
-            add Solid("#b4aa96") xpos 1192 ypos 188 xysize (1,714)
-            vbox:
-                xpos 1232 ypos 188 spacing 30 xsize 704
-                text "变化预览" style "attribute_check_section_title"
-                if selected_face is not None:
-                    text rm_dice_view.growth_comparison(die, card or {}, selected_face) style "attribute_check_title" id "growth_comparison"
-                    text "只改变这一个骰面，其余骰面保持原值。" style "attribute_check_muted_text"
-                else:
-                    text "选择一个可用骰面，查看本次变化。" style "attribute_check_body"
-                text "确认后应用；取消选择可重新比较。" style "attribute_check_muted_text"
-            add Solid("#b4aa96") ypos 958 xysize (1936,2)
-            if selected_face is not None:
-                textbutton "取消选择" id "growth_clear" style "attribute_check_tab_button" ypos 984 xsize 240 action SetScreenVariable("selected_face", None)
-            textbutton "确认并应用":
-                id "growth_confirm"
-                style "attribute_check_button"
-                xpos 1456 ypos 984 xsize 480
-                sensitive selected_face is not None
-                action Return(selected_face)
-    if rm_ui_test_skin_active:
-        use rm_ui_test_close_button()
-
-
-style rm_test_schedule_frame is frame:
-    xalign 0.5
-    yalign 0.5
-    xsize 693
-    background ConditionSwitch("rm_ui_test_skin_active", Frame("gui/ui_test_skin/dice_list.png", 62, 34), "True", "#eee7d8f4")
-    padding (40, 37)
-
-style rm_test_schedule_title_text is gui_text:
-    size 45
-    bold True
-    color "#000000"
-
-style rm_test_schedule_hint_text is gui_text:
-    size 29
-    color "#000000"
-
-style rm_test_schedule_button is button:
-    xfill True
-    ysize 75
-    background ConditionSwitch("rm_ui_test_skin_active", Frame("gui/ui_test_skin/option_button.png", 40, 16), "True", "#d9cdbb")
-    hover_background ConditionSwitch("rm_ui_test_skin_active", Frame("gui/ui_test_skin/option_button.png", 40, 16), "True", "#eadfcc")
-    padding (24, 0)
-
-style rm_test_schedule_button_text is button_text:
-    size 32
-    color "#000000"
-    hover_color "#000000"
-    yalign 0.5
 
 style rm_test_reward_card_button is button:
     xsize 400

@@ -8,14 +8,14 @@ define crt_scroll_speed = 18.0
 define crt_overscan = 32
 define crt_mode_settings = {
     "subtle": {
-        "scanline": 0.40,
-        "noise": 0.30,
+        "scanline": 0.24,
+        "noise": 0.18,
         "flicker": 0.012,
         "jitter": 0,
     },
     "interference": {
-        "scanline": 0.62,
-        "noise": 0.50,
+        "scanline": 0.46,
+        "noise": 0.34,
         "flicker": 0.045,
         "jitter": 11,
     },
@@ -68,14 +68,35 @@ transform crt_horizontal_jitter(amount=0):
         pause 0.18
     repeat
 
+# The scanlines belong to the glass. Lose them as the print leaves the tube.
+transform opening_crt_release:
+    pos (0, 0)
+    zoom 1.0
+    alpha 1.0
+    pause 0.54
+    linear 0.52 alpha 0.0
+
+
 screen crt_effect(mode="subtle"):
     modal False
-    zorder 1000
+    # Cover the documents (20), leaving memories (30) and dialogue (100) clear.
+    zorder (21 if opening_active else 1000)
 
     $ settings = crt_mode_settings.get(mode, crt_mode_settings["subtle"])
 
+    if opening_active and mode != "shutdown":
+        # The source bars are only 14% opaque. Use dark scanlines on the tube.
+        $ settings = dict(settings, scanline=0.62 if mode == "subtle" else 0.84)
+
     if persistent.crt_effect_enabled:
         fixed:
+            if opening_active:
+                if mode == "shutdown":
+                    at opening_crt_release
+                elif renpy.get_screen("opening_identity_document"):
+                    at opening_press_view(opening_press_scale(), glass=True)
+                else:
+                    at opening_monitor_content
             xsize config.screen_width
             ysize config.screen_height
             clipping True
@@ -91,6 +112,8 @@ screen crt_effect(mode="subtle"):
                     ysize config.screen_height * 2
                     alpha settings["scanline"]
                     at crt_scanline_scroll(crt_scroll_speed)
+                    if opening_active:
+                        matrixcolor TintMatrix("#100c08")
 
                 add "crt_noise_cycle":
                     xsize config.screen_width + crt_overscan * 2
@@ -101,3 +124,5 @@ screen crt_effect(mode="subtle"):
                     xsize config.screen_width + crt_overscan * 2
                     ysize config.screen_height
                     at crt_flicker(settings["flicker"])
+                    if opening_active:
+                        matrixcolor TintMatrix("#23170b")

@@ -29,6 +29,7 @@ init python:
         player.palpitations = True
         player.intoxication = 1
         player.good_routine = True
+        player.energy = min(player.energy, rm_core.energy_max(player))
         for emotion, layers in (("anxiety", 2), ("distraction", 3), ("joy", 1)):
             rm_core.add_emotion(player, emotion, layers)
         player.long_emotions.update(confidence=True, doubt=True)
@@ -64,104 +65,107 @@ testcase status_hud.flow:
     pause .3
     assert not id "status_hud"
     run SetVariable("rm_player", rm_status_test_player())
-    pause .4
-    assert eval renpy.get_physical_size() == (status_width, status_height)
+    pause .3
     assert id "status_expand"
-    assert id "status_group_treatment"
-    assert id "status_group_current"
-    assert id "status_group_injury"
-    assert id "status_group_life"
     assert not id "status_item_weather"
-    python:
-        print("Status HUD environment:", rm_status_environment())
-    assert id "hud_environment"
-    assert eval renpy.render(renpy.get_displayable("top_status", "hud_environment"), 440, 100, 0, 0).get_size()[1] == 78
-    assert eval rm_status_environment() == ["多云 · 适温", "医院"]
-    assert eval rm_status_text_width("WWW") > rm_status_text_width("iii")
-    assert eval isinstance(rm_status_text_width("余烬"), int)
+    assert eval len(rm_sticker_status_layout(rm_sticker_status_rows())) < len(rm_sticker_status_rows())
+    assert eval all(item['x'] + item['width'] <= 328 and item['y'] < 336 for item in rm_sticker_status_layout(rm_sticker_status_rows()))
+    assert eval rm_sticker_location() == "医院"
+    assert eval rm_sticker_weather()[0] == "sun-cloudy"
     move pos (1200, 700)
-    pause .1
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_NARROW
-    assert eval int(rm_status_test_transform("status_group_treatment").xpos) == RM_STATUS_WIDE - RM_STATUS_NARROW
-    assert eval int(rm_status_test_transform("status_group_treatment").ypos) == 40
-    assert eval int(rm_status_test_transform("status_item_ember").ypos) == 28
-    screenshot ("../../tmp/status_hud/%dx%d/collapsed.png" % (status_width, status_height))
-    assert id "status_more_treatment"
-    click id "status_more_treatment"
-    pause .3
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_WIDE
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/status-full.png" % (status_width,status_height))
+    click id "status_expand"
+    assert screen "rm_hud_details"
+    assert "状态"
+    assert not id "hud_nav_user-square"
+    keysym "K_ESCAPE"
+    assert not screen "rm_hud_details"
     assert "界面排版测试"
-    click id "status_expand"
-    pause .3
-    run Function(renpy.set_focus, "rm_test_status_overlay", "status_more_treatment")
-    keysym "K_RETURN"
-    pause .3
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_WIDE
-    click id "status_expand"
-    pause .3
     run Function(renpy.set_focus, "rm_test_status_overlay", "status_expand")
     keysym "K_RETURN"
-    pause .08
-    assert eval int(rm_status_test_transform("status_item_pending_lithium").ypos) == 70
-    screenshot ("../../tmp/status_hud/%dx%d/expanding.png" % (status_width, status_height))
-    pause .3
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_WIDE
-    assert eval int(rm_status_test_transform("status_group_treatment").xpos) == 0
-    assert eval RM_HUD_SIDE_Y + rm_status_test_transform("status_expand").ypos + 40 <= RM_HUD_DIALOGUE_Y - 96 - 8
-    assert eval renpy.render(renpy.get_displayable("rm_test_status_overlay", "status_item_ember"), RM_STATUS_WIDE, 100, 0, 0).get_size()[0] < 150
-    assert not screen "rm_hud_details"
-    assert screen "say"
-    assert "界面排版测试"
-    move pos (1200, 700)
-    pause .1
-    screenshot ("../../tmp/status_hud/%dx%d/expanded.png" % (status_width, status_height))
-    run Function(renpy.hide, "pal")
-    pause .2
-    screenshot ("../../tmp/status_hud/%dx%d/two-characters.png" % (status_width, status_height))
+    assert screen "rm_hud_details"
+    keysym "K_ESCAPE"
     move id "status_item_ember"
     pause .2
     assert id "status_hud_tip"
-    screenshot ("../../tmp/status_hud/%dx%d/detail.png" % (status_width, status_height))
-    click id "status_item_ember"
-    assert "界面排版测试"
-    run Function(renpy.set_focus, "rm_test_status_overlay", "status_item_ember")
-    keysym "K_RETURN"
-    assert "界面排版测试"
-    move pos (1200, 700)
-    click id "status_expand"
-    pause .3
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_NARROW
-    # Rapid toggles must leave a valid end layout and never advance the dialogue.
-    click id "status_expand"
-    click id "status_expand"
-    pause .3
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_NARROW
-    assert "界面排版测试"
-    run SetField(_preferences, "transitions", 0)
-    click id "status_expand"
-    pause .1
-    assert eval renpy.get_displayable("rm_test_status_overlay", "status_group_treatment").style.xmaximum == RM_STATUS_WIDE
-    # Dark background, one right-side character; positions are the production transforms.
-    run Function(renpy.hide, "fro")
-    run Function(renpy.hide, "pal")
-    run Function(renpy.show, "bg", what=Solid("#182129"), zorder=-1)
-    pause .3
-    screenshot ("../../tmp/status_hud/%dx%d/dark-right-character.png" % (status_width, status_height))
-    click id "status_expand"
     run SetVariable("rm_player", rm_core.create_initial_character())
     run SetVariable("story_hud_effects", [dict(id="emotion_anxiety", label="焦虑", category="emotion", display_count=2, tooltip="测试状态详情。")])
-    pause .3
-    assert id "status_group_current"
-    assert not id "status_group_treatment"
-    assert not id "status_group_injury"
-    assert not id "status_group_life"
+    pause .2
+    assert id "status_item_emotion_anxiety"
     assert not id "status_expand"
-    assert not id "status_more_current"
-    screenshot ("../../tmp/status_hud/%dx%d/sparse.png" % (status_width, status_height))
-    # A long authored label keeps its complete name in accessible detail, not beyond the sidebar.
+    assert eval rm_sticker_weather() == (None, [])
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/status-sparse.png" % (status_width,status_height))
     run SetVariable("story_hud_effects", [dict(id="long_label", label="很长的剧情长期状态名称用于测试自动省略与完整详情", display_count=180, tooltip="测试内容。")])
-    pause .3
+    pause .2
+    assert eval rm_sticker_status_layout(rm_sticker_status_rows())[0]['text'].endswith("…")
     move id "status_item_long_label"
     pause .2
     assert id "status_hud_tip"
-    screenshot ("../../tmp/status_hud/%dx%d/long-label.png" % (status_width, status_height))
+    click id "status_item_long_label"
+    assert screen "rm_hud_details"
+    assert "很长的剧情长期状态名称用于测试自动省略与完整详情"
+    keysym "K_ESCAPE"
+    run SetVariable("story_hud_effects", [])
+    pause .2
+    assert not id "status_hud"
+    assert not id "status_expand"
+
+
+testcase status_hud.live_components:
+    run Start("rm_hud_visual_preview")
+    run Function(renpy.hide, "pal")
+    run SetField(rm_player, "current_weather", "light_rain")
+    run SetField(rm_player, "weather_overlays", ["fog", "wind", "thunder"])
+    run SetField(rm_player, "day", 365)
+    run SetField(rm_player, "mood", 100)
+    run SetField(rm_player, "energy", 0)
+    run SetField(rm_player, "health", 15)
+    run SetVariable("rm_player", rm_status_test_player())
+    run SetField(rm_player, "day", 365)
+    run SetField(rm_player, "current_weather", "light_rain")
+    run SetField(rm_player, "weather_overlays", ["fog", "wind", "thunder"])
+    run SetField(rm_player, "mood", 100)
+    run SetField(rm_player, "energy", 0)
+    run SetField(rm_player, "health", 15)
+    pause .3
+    assert eval rm_sticker_weather() == ("rain", ["fog", "wind", "lightning"])
+    assert eval len(rm_sticker_day_layout(365)) == 3
+    assert eval [rm_sticker_mood_x(v) for v in (-100, 0, 100)] == [0, 107, 214]
+    assert id "hud_balance_slot"
+    assert id "hud_magic_lock"
+    assert not id "hud_magic_slot"
+    assert not id "hud_magic_value"
+    move pos (1450, 700)
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/integrated.png" % (status_width,status_height))
+    run SetField(rm_player, "mood", -100)
+    run SetField(rm_player, "energy", rm_status_energy_max())
+    run SetField(rm_player, "health", rm_status_health()[1])
+    run SetField(rm_player, "day", 999)
+    pause .2
+    assert eval len(rm_sticker_day_layout(999)) == 3
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/meters-full.png" % (status_width,status_height))
+    run SetField(rm_player, "health", 0)
+    pause .2
+    assert id "health_death_title"
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/health-zero.png" % (status_width,status_height))
+    run SetField(rm_player, "health", 15)
+    run SetVariable("story_hud_character_panel_unlocked", False)
+    run SetVariable("story_hud_inventory_unlocked", False)
+    run SetVariable("story_hud_medicine_unlocked", False)
+    run SetVariable("inventory", [])
+    assert not id "hud_nav_user-square"
+    assert not id "hud_nav_dice-five"
+    assert not id "hud_nav_backpack"
+    assert not id "hud_nav_pill"
+    assert not id "hud_nav_device-mobile"
+    run SetVariable("story_hud_character_panel_unlocked", True)
+    assert id "hud_nav_user-square"
+    assert id "hud_nav_dice-five"
+    assert not id "hud_nav_backpack"
+    run SetVariable("story_hud_inventory_unlocked", True)
+    run SetVariable("story_hud_medicine_unlocked", True)
+    assert id "hud_nav_backpack"
+    assert id "hud_nav_pill"
+    assert not id "hud_nav_device-mobile"
+    run SetVariable("inventory", ["手机"])
+    assert id "hud_nav_device-mobile"

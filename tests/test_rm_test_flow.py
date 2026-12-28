@@ -31,74 +31,66 @@ class SequenceRandom(object):
 
 class RMTestFlowCoreTests(unittest.TestCase):
     def test_strength_training_requirement_uses_curved_formal_strength_target(self):
-        character = rm.create_initial_character({"str": 4, "dex": 2, "int": 2}, rng=random.Random(1))
+        character = rm.create_initial_character({"str": 14, "dex": 8, "int": 8}, rng=random.Random(1))
         character.attribute_values["str"] = 3
         character.attribute_bonuses["str"].append({"value": 2, "source": "test"})
 
-        self.assertEqual(rm.test_strength_training_requirement(character), 5)
+        self.assertEqual(rm.test_strength_training_requirement(character), 14/10+11.25-210/34)
 
     def test_training_requirement_uses_curved_formal_attribute_target(self):
-        character = rm.create_initial_character({"str": 2, "dex": 4, "int": 2}, rng=random.Random(101))
+        character = rm.create_initial_character({"str": 8, "dex": 14, "int": 8}, rng=random.Random(101))
         character.attribute_values["dex"] = 3
         character.attribute_bonuses["dex"].append({"value": 2, "source": "test"})
 
-        self.assertEqual(rm.test_training_requirement(character, "str"), 4)
-        self.assertEqual(rm.test_training_requirement(character, "dex"), 5)
-        self.assertEqual([rm.training_requirement_from_attribute_value(x) for x in (1, 6, 11, 16, 20)], [3, 7, 14, 23, 32])
+        self.assertEqual(rm.test_training_requirement(character, "str"), 4.550000000000001)
+        self.assertEqual(rm.test_training_requirement(character, "dex"), 14/10+11.25-210/34)
+        self.assertEqual([rm.training_requirement_from_attribute_value(x) for x in (1, 6, 11, 16, 20)], [x/10+11.25-210/(x+20) for x in (1,6,11,16,20)])
 
     def test_strength_training_progress_maps_result_ranks(self):
         expected = {
             rm.RESULT_BIG_FAILURE: 0,
-            rm.RESULT_FAILURE: 1,
-            rm.RESULT_SUCCESS: 2,
-            rm.RESULT_HARD_SUCCESS: 3,
-            rm.RESULT_BIG_SUCCESS: 6,
+            rm.RESULT_FAILURE: 3,
+            rm.RESULT_SUCCESS: 6,
+            rm.RESULT_HARD_SUCCESS: 12,
+            rm.RESULT_BIG_SUCCESS: 0,
         }
 
         for rank, progress in expected.items():
             with self.subTest(rank=rank):
                 self.assertEqual(rm.test_strength_training_progress_delta(rank), progress)
 
-    def test_rest_converts_six_strength_training_progress_to_attribute_bonus_status(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(2))
-        character.test_growth_progress["str"] = 6
+    def test_removed_legacy_str_progress_does_not_grant_bonus(self):
+        character=rm.create_initial_character(rng=random.Random(2))
+        character.test_growth_progress['str']=6
+        events=rm.process_small_rest(character,random.Random(2))
+        self.assertFalse(any(event.startswith('test_training_bonus:') for event in events))
+        self.assertEqual(character.attribute_bonuses['str'],[])
+        self.assertEqual(character.growth_reward_pending['str'],0)
 
-        events = rm.resolve_test_rest(character)
-        summary = rm.character_summary(character)
+    def test_removed_legacy_dex_progress_does_not_grant_bonus(self):
+        character=rm.create_initial_character(rng=random.Random(2))
+        character.test_growth_progress['dex']=6
+        events=rm.process_small_rest(character,random.Random(2))
+        self.assertFalse(any(event.startswith('test_training_bonus:') for event in events))
+        self.assertEqual(character.attribute_bonuses['dex'],[])
+        self.assertEqual(character.growth_reward_pending['dex'],0)
 
-        self.assertIn("test_strength_bonus:str", events)
-        self.assertEqual(character.test_growth_progress["str"], 0)
-        self.assertEqual(character.current_attribute("str"), 4)
-        self.assertTrue(any(status["id"] == "attr_bonus_str_test_strength_training" for status in summary["statuses"]))
-
-    def test_rest_converts_six_dex_training_progress_to_attribute_bonus_status(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(102))
-        character.test_growth_progress["dex"] = 6
-
-        events = rm.resolve_test_rest(character)
-        summary = rm.character_summary(character)
-
-        self.assertIn("test_training_bonus:dex", events)
-        self.assertEqual(character.test_growth_progress["dex"], 0)
-        self.assertEqual(character.current_attribute("dex"), 4)
-        self.assertTrue(any(status["id"] == "attr_bonus_dex_test_dex_training" for status in summary["statuses"]))
-
-    def test_test_small_rest_reports_settlement_and_growth_reward_pending(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(7))
-        character.test_growth_progress["str"] = 6
-        character.attribute_bonus_gain_counters["str"] = 3
-
-        events = rm.resolve_test_small_rest(character)
-        status_ids = {status["id"] for status in rm.status_summary(character)}
-
-        self.assertIn("small_rest", events)
-        self.assertIn("test_strength_bonus:str", events)
-        self.assertEqual(character.growth_reward_pending["str"], 1)
-        self.assertIn("attr_bonus_str_test_strength_training", status_ids)
-        self.assertIn("growth_reward_pending_str", status_ids)
+    def test_small_rest_converts_growth_and_clears_shared_load(self):
+        character=rm.create_initial_character(rng=random.Random(7))
+        character.dice_growth_progress['str']=18
+        character.training_load=3
+        events=rm.process_small_rest(character,random.Random(7))
+        status_ids={row['id'] for row in rm.status_summary(character)}
+        self.assertIn('growth_reward_pending:str',events)
+        self.assertIn('training_load_cleared',events)
+        self.assertEqual(character.training_load,0)
+        self.assertEqual(character.dice_growth_progress['str'],0)
+        self.assertEqual(character.growth_reward_pending['str'],1)
+        self.assertIn('growth_reward_pending_str',status_ids)
+        self.assertEqual(character.attribute_bonuses['str'],[])
 
     def test_day_rest_rolls_random_usable_con_die_to_restore_energy(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(8))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(8))
         character.energy = 1
 
         result = rm.resolve_test_day_rest(character, rng=random.Random(0))
@@ -110,7 +102,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(character.energy, min(rm.energy_max(character), 1 + result["restored"]))
 
     def test_day_rest_does_not_reduce_shared_training_load(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(105))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(105))
         rm.add_training_fatigue(character, "test_strength_training", 2)
         rm.add_training_fatigue(character, "test_dex_training", 1)
 
@@ -121,7 +113,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertFalse(any(event.startswith("fatigue_reduced") for event in result["events"]))
 
     def test_test_sleep_uses_quality_check_and_restores_energy(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(9))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(9))
         character.energy = 0
         character.test_growth_progress["str"] = 6
         character.training_load = 3
@@ -134,33 +126,28 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(character.training_load, 0)
         self.assertIn("training_load_cleared", result["events"])
 
-    def test_sleep_converts_training_progress_once_and_enters_small_rest(self):
-        for slot in ("sleep_decision", "night_break_1", "forced_sleep"):
+    def test_sleep_converts_generic_progress_once_and_enters_small_rest(self):
+        for slot in ('sleep_decision','night_break_1','forced_sleep'):
             with self.subTest(slot=slot):
-                character = rm.create_initial_character(rng=random.Random(9))
-                character.test_growth_progress.update(str=6, dex=6)
-                character.attribute_bonus_gain_counters.update(str=3, dex=3)
-                rm.start_turn(character, slot)
-                result = rm.begin_sleep(character, SequenceRandom([.5, .5, .5, .5]))
-                for attr in ("str", "dex"):
-                    event = "test_training_bonus:" + attr
-                    self.assertEqual(result["events"].count(event), 1)
-                    self.assertEqual(character.test_growth_progress[attr], 0)
-                    self.assertEqual(len(character.attribute_bonuses[attr]), 1)
-                    self.assertEqual(character.growth_reward_pending[attr], 1)
-                again = rm.begin_sleep(character, SequenceRandom([.5, .5]))
-                self.assertFalse(again["available"])
-                self.assertEqual(character.growth_reward_pending["str"], 1)
+                character=rm.create_initial_character(rng=random.Random(9))
+                character.dice_growth_progress.update(str=18,dex=18)
+                rm.start_turn(character,slot)
+                result=rm.begin_sleep(character,SequenceRandom([.5]*10))
+                for attr in ('str','dex'):
+                    self.assertEqual(result['events'].count('growth_reward_pending:'+attr),1)
+                    self.assertEqual(character.dice_growth_progress[attr],0)
+                    self.assertEqual(character.growth_reward_pending[attr],1)
+                self.assertFalse(rm.begin_sleep(character,SequenceRandom([.5]*10))['available'])
+                self.assertEqual(character.growth_reward_pending['str'],1)
 
-    def test_direct_small_rest_converts_existing_bonus_before_special_progress(self):
-        character = rm.create_initial_character(rng=random.Random(8))
-        character.test_growth_progress["dex"] = 6
-        character.attribute_value_gain_counters["dex"] = 1
-        events = rm.process_small_rest(character, SequenceRandom([.9]))
-        self.assertEqual(character.test_growth_progress["dex"], 0)
-        self.assertEqual(character.attribute_values["dex"], 0)
-        self.assertEqual(len(character.attribute_bonuses["dex"]), 1)
-        self.assertIn("test_training_bonus:dex", events)
+    def test_direct_small_rest_converts_existing_bonus_without_legacy_reward(self):
+        character=rm.create_initial_character(rng=random.Random(8))
+        character.attribute_bonuses['dex'].append({'value':1,'source':'existing'})
+        character.test_growth_progress['dex']=6
+        events=rm.process_small_rest(character,SequenceRandom([.9]))
+        self.assertEqual(character.attribute_values['dex'],1)
+        self.assertEqual(character.attribute_bonuses['dex'],[])
+        self.assertNotIn('test_training_bonus:dex',events)
 
     def test_training_failure_degradation_is_settled_once_before_mood_changes(self):
         for schedule, attr in rm.TEST_TRAINING_SCHEDULE_ATTRIBUTES.items():
@@ -174,7 +161,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
                 apply(character, schedule, check, random.Random(3))
                 self.assertEqual(character.degradation_progress[attr], 4)
                 rm.end_action_round(character, 0, random.Random(4), check=check)
-                self.assertEqual(character.mood, 46)
+                self.assertEqual(character.mood, 48.25)
                 self.assertEqual(character.degradation_progress[attr], 0)
                 self.assertEqual(character.degradation_penalty_pending[attr], 1)
 
@@ -187,7 +174,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
             self.assertEqual(character.degradation_penalty_pending["str"], 0)
 
     def test_sunday_sleep_runs_small_rest_then_large_rest(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(10))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(10))
         character.day = 7
         character.weekday = 7
         character.attribute_values["str"] = 1
@@ -197,14 +184,14 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertIn("small_rest", result["events"])
         self.assertIn("large_rest", result["events"])
         self.assertIn("value_to_formal:str", result["events"])
-        self.assertEqual(character.formal_attributes["str"], 4)
+        self.assertEqual(character.formal_attributes["str"], 11)
         self.assertEqual(character.attribute_values["str"], 0)
 
     def test_status_summary_includes_attribute_values_bonuses_and_training_progress(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(3))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(3))
         character.attribute_values["str"] = 2
         character.attribute_bonuses["dex"].append({"value": 2, "source": "debug"})
-        character.test_growth_progress["str"] = 5
+        character.training_compensation["str"] = 3
         character.dice_growth_progress["int"] = 4
         character.growth_reward_pending["pow"] = 1
 
@@ -215,13 +202,13 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertIn("attr_value_str_1", status_ids)
         self.assertIn("attr_value_str_2", status_ids)
         self.assertIn("attr_bonus_dex_debug", status_ids)
-        self.assertIn("test_growth_str", status_ids)
+        self.assertIn("training_compensation_str", status_ids)
         self.assertIn("dice_growth_int", status_ids)
         self.assertIn("growth_reward_pending_pow", status_ids)
         self.assertTrue(all(status["tooltip"] for status in statuses))
 
     def test_test_flow_can_apply_exact_mood_delta_without_pow_adjustment(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(4))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(4))
         character.formal_attributes["pow"] = 12
         character.mood = 0
 
@@ -231,42 +218,22 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(character.mood, 10)
 
     def test_console_helpers_mutate_mood_states_and_attributes(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(6))
-
-        rm.test_console_adjust_mood(character, 10)
-        self.assertEqual(character.mood, 10)
-
-        rm.test_console_set_mood_state(character, "high")
-        self.assertEqual(character.mood, 80)
-        self.assertEqual(character.disease_state, rm.DISEASE_NONE)
-
-        rm.test_console_set_mood_state(character, "low")
-        self.assertEqual(character.mood, -80)
-        self.assertEqual(character.disease_state, rm.DISEASE_NONE)
-
-        rm.test_console_set_mood_state(character, "stable")
-        self.assertEqual(character.mood, 0)
-        self.assertEqual(character.disease_state, rm.DISEASE_NONE)
-
-        rm.test_console_set_mood_state(character, "depression")
-        self.assertEqual(character.disease_state, rm.DISEASE_DEPRESSION)
-        self.assertEqual(character.dep, 80)
-
-        rm.test_console_set_mood_state(character, "mania")
-        self.assertEqual(character.disease_state, rm.DISEASE_MANIA)
-        self.assertEqual(character.man, 80)
-
-        rm.test_console_adjust_formal_attribute(character, "str", 1)
-        rm.test_console_adjust_attribute_value(character, "str", 1)
-        rm.test_console_adjust_attribute_bonus(character, "str", 1)
-
-        self.assertEqual(character.formal_attributes["str"], 4)
-        self.assertEqual(character.attribute_values["str"], 1)
-        self.assertTrue(any(item["source"] == "console" and item["value"] == 1 for item in character.attribute_bonuses["str"]))
-        self.assertEqual(character.current_attribute("str"), 6)
+        character=rm.create_initial_character({'str':10,'dex':10,'int':10},random.Random(6))
+        rm.test_console_adjust_mood(character,10)
+        self.assertEqual(character.mood,10)
+        for name,direction,stage in (('high',rm.DISEASE_MANIA,1),('low',rm.DISEASE_DEPRESSION,1),('mania',rm.DISEASE_MANIA,2),('depression',rm.DISEASE_DEPRESSION,2)):
+            rm.test_console_set_mood_state(character,name)
+            self.assertEqual((character.disease_state,character.disease_stage),(direction,stage))
+            self.assertEqual(character.degradation_penalty_pending['pow'],0)
+        rm.test_console_set_mood_state(character,'stable')
+        self.assertEqual((character.mood,character.disease_state),(0,rm.DISEASE_NONE))
+        rm.test_console_adjust_formal_attribute(character,'str',1)
+        rm.test_console_adjust_attribute_value(character,'str',1)
+        rm.test_console_adjust_attribute_bonus(character,'str',1)
+        self.assertEqual(character.current_attribute('str'),13)
 
     def test_strength_training_check_can_use_one_to_three_selected_dice(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(11))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(11))
         character.energy = 20
         character.dice_pool.append(rm.RMDice("str_extra_1", "str", [1, 2, 3, 4, 5, 6]))
         character.dice_pool.append(rm.RMDice("str_extra_2", "str", [1, 2, 3, 4, 5, 6]))
@@ -280,7 +247,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(len(result.dice_results), 3)
 
     def test_dex_training_check_can_use_one_to_three_selected_dice(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(103))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(103))
         character.energy = 20
         character.dice_pool.append(rm.RMDice("dex_extra_1", "dex", [1, 2, 3, 4, 5, 6]))
         character.dice_pool.append(rm.RMDice("dex_extra_2", "dex", [1, 2, 3, 4, 5, 6]))
@@ -294,7 +261,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(len(result.dice_results), 3)
 
     def test_training_schedule_fatigue_increases_requirement_and_big_failure_range(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(107))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(107))
         rm.add_training_fatigue(character, "test_dex_training", 2)
 
         requirement = rm.test_training_requirement_for_schedule(character, "test_strength_training", rng=random.Random(1))
@@ -313,11 +280,11 @@ class RMTestFlowCoreTests(unittest.TestCase):
 
         result = rm.perform_check(character, spec, rng=random.Random(108))
 
-        self.assertEqual(requirement, 5 + 2 + 5)
+        self.assertEqual(requirement, 5.25 + 2 + 5)
         self.assertEqual(result.rank, rm.RESULT_BIG_FAILURE)
 
     def test_training_schedule_result_adds_matching_fatigue_layer(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(109))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(109))
         result = rm.CheckResult(available=True, attribute="dex", rank=rm.RESULT_SUCCESS, success=True)
 
         rm.apply_test_training_schedule_result(character, "test_dex_training", result, rng=random.Random(110))
@@ -325,7 +292,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(character.training_load, 1)
 
     def test_jogging_check_can_use_con_dex_str_but_requires_con_die(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(111))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(111))
         character.energy = 20
         character.dice_pool = [
             rm.RMDice("con_jog", "con", [2]),
@@ -364,8 +331,8 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(with_con.dice_ids, ["con_jog", "dex_jog", "str_jog"])
 
     def test_jogging_bonus_can_grant_multiple_attributes_from_one_opportunity(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(114))
-        character.formal_attributes["con"] = 20
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(114))
+        character.formal_attributes["con"] = 96
         result = rm.CheckResult(available=True, attribute="con", rank=rm.RESULT_SUCCESS, success=True)
 
         applied = rm.apply_test_exercise_schedule_result(
@@ -382,8 +349,8 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertFalse(any(item["source"] == "test_jogging" for item in character.attribute_bonuses["str"]))
 
     def test_jogging_bonus_guarantees_at_least_one_attribute_when_opportunity_succeeds(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(115))
-        character.formal_attributes["con"] = 20
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(115))
+        character.formal_attributes["con"] = 96
         result = rm.CheckResult(available=True, attribute="con", rank=rm.RESULT_SUCCESS, success=True)
 
         applied = rm.apply_test_exercise_schedule_result(
@@ -398,8 +365,8 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(sum(1 for attr in ("con", "dex", "str") for item in character.attribute_bonuses[attr] if item.get("source") == "test_jogging"), 1)
 
     def test_jogging_bonus_decay_uses_con_dex_str_bonus_layers_at_one_sixth_each(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(116))
-        character.formal_attributes["con"] = 20
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(116))
+        character.formal_attributes["con"] = 96
         for attr in ("con", "dex", "str"):
             character.attribute_bonuses[attr].append({"value": 1, "source": "existing"})
         result = rm.CheckResult(available=True, attribute="con", rank=rm.RESULT_SUCCESS, success=True)
@@ -409,7 +376,7 @@ class RMTestFlowCoreTests(unittest.TestCase):
         self.assertEqual(summary["roll_plan"], [0.2894])
 
     def test_jogging_schedule_result_adds_shared_load(self):
-        character = rm.create_initial_character({"str": 3, "dex": 3, "int": 2}, rng=random.Random(117))
+        character = rm.create_initial_character({"str": 10, "dex": 10, "int": 10}, rng=random.Random(117))
         result = rm.CheckResult(available=True, attribute="con", rank=rm.RESULT_FAILURE, success=False)
 
         rm.apply_test_exercise_schedule_result(character, "test_jogging", result, rng=random.Random(118))
@@ -478,7 +445,7 @@ class RMTestFlowRenpyTests(unittest.TestCase):
         self.assertIn("$ rm_test_required_stat = rm_test_check_attribute(schedule_id)", source)
         self.assertIn("$ rm_test_allowed_stats = rm_test_allowed_die_attributes(schedule_id)", source)
         self.assertIn("$ rm_test_required_die_stats = rm_test_required_die_attributes(schedule_id)", source)
-        self.assertIn("call screen attribute_dice_select(rm_test_required_stat, min_dice=1, max_dice=3, requirement=rm_test_requirement, check_kind=rm_test_check_kind, action_type=rm_core.ACTION_SCHEDULE, allowed_stats=rm_test_allowed_stats, required_die_stats=rm_test_required_die_stats)", source)
+        self.assertIn("call rm_attribute_check_select(rm_test_required_stat, min_dice=1, max_dice=3, requirement=rm_test_requirement, check_kind=rm_test_check_kind, action_type=rm_core.ACTION_SCHEDULE, allowed_stats=rm_test_allowed_stats, required_die_stats=rm_test_required_die_stats, check_spec=rm_test_preview_spec, plan=rm_test_check_plan)", source)
         self.assertNotIn("call screen attribute_dice_confirm(rm_test_required_stat, selected_die_ids)", source)
         self.assertIn("$ rm_test_check_result = rm_test_perform_schedule_check(schedule_id, selected_die_ids, rm_test_requirement, rm_bonus_die_ids)", source)
         self.assertIn("call screen attribute_check_roll_animation(rm_test_check_result)", source)
@@ -490,7 +457,7 @@ class RMTestFlowRenpyTests(unittest.TestCase):
         source = (GAME_DIR / "screens_attribute_checks.rpy").read_text(encoding="utf-8")
 
         self.assertIn("rm_check_formula(preview,required_stat)", source)
-        self.assertIn("rm_core.ATTRIBUTE_LABELS[attribute]", source)
+        self.assertIn("rm_core.ATTRIBUTE_LABELS[die.attribute]", source)
         self.assertIn("rm_core.ATTRIBUTE_LABELS[a] for a in allowed", source)
 
     def test_attribute_dice_select_has_tabs_summary_and_inline_confirm(self):
@@ -510,38 +477,40 @@ class RMTestFlowRenpyTests(unittest.TestCase):
         self.assertIn("sensitive can_confirm and not confirm_open and not details_open", source)
         self.assertIn('style "attribute_check_confirm_dim"', source)
         self.assertIn('id "check_cancel"', source)
-        self.assertIn("action Return(actual_ids)", source)
+        self.assertIn('id "check_confirm" action commit', source)
+        self.assertRegex(source, r'commit = [^\n]*Return\(actual_ids\)')
 
     def test_roll_animation_is_interactive_and_result_shows_rank(self):
         source = (GAME_DIR / "screens_attribute_checks.rpy").read_text(encoding="utf-8")
 
         self.assertEqual(source.count("use rm_allow_game_menu"), 4)
-        self.assertIn("default roll_table = RMRealtimeDice", source)
+        self.assertIn("default roll_table = rm_table_for_roll(result)", source)
+        self.assertIn("table = RMRealtimeDice(rm_check_rows(result))", source)
         self.assertIn("Function(roll_table.launch)", source)
-        self.assertIn("sensitive phase != 'rolling'", source)
+        self.assertIn('roll_finished = phase == "settled"', source)
+        self.assertIn('Function(rm_remember_roll_pose,result,roll_table),Return()', source)
         self.assertIn("attribute_check_rank_label", source)
 
-    def test_test_schedule_screen_and_executor_define_three_test_schedules(self):
+    def test_schedule_selector_and_executor_share_schedule_ids(self):
         source = TEST_SCHEDULES_PATH.read_text(encoding="utf-8")
+        source += (GAME_DIR / "ui" / "rm_dice_rewards.rpy").read_text(encoding="utf-8")
 
         for label in ("休息（测试）", "睡觉（测试）", "负重训练（测试）", "协调训练（测试）"):
             with self.subTest(label=label):
                 self.assertIn(label, source)
-        self.assertIn('screen rm_test_schedule_select():', source)
+        selector = (GAME_DIR / "ui" / "rm_action_selector.rpy").read_text(encoding="utf-8")
+        source += selector
+        self.assertIn('screen rm_test_schedule_select(outing=False):', selector)
         self.assertGreaterEqual(source.count("use rm_allow_game_menu"), 4)
-        self.assertIn('Return("test_rest")', source)
-        self.assertIn('Return("test_sleep")', source)
-        self.assertIn('Return("test_strength_training")', source)
-        self.assertIn('Return("test_dex_training")', source)
-        self.assertIn('Return("test_jogging")', source)
-        self.assertIn("rm_core.test_strength_training_requirement(character)", source)
-        self.assertIn('return schedule_id in ("test_strength_training", "test_dex_training", "test_jogging")', source)
+        for schedule in ("test_rest", "test_sleep", "test_strength_training", "test_dex_training", "test_jogging"):
+            self.assertIn(f'"{schedule}": (', selector)
+        self.assertIn('Return(schedule)', selector)
+        self.assertIn("rm_core.test_training_requirement_for_schedule(character, schedule_id", source)
+        self.assertIn('return schedule_id in ("test_strength_training", "test_dex_training", "test_jogging", "reading", "television", "housework")', source)
         self.assertIn('"test_dex_training": "dex"', source)
         self.assertIn('"test_jogging": "con"', source)
         self.assertIn('rm_test_allowed_die_attributes(schedule_id)', source)
         self.assertIn('rm_test_required_die_attributes(schedule_id)', source)
-        self.assertIn('for attribute in bonus.get("granted_attributes", [])', source)
-        self.assertIn('"test_training_bonus:{}".format(attribute)', source)
         self.assertIn("def rm_test_schedule_available(schedule_id):", source)
         self.assertIn("def rm_test_schedule_uses_check(schedule_id):", source)
         self.assertIn("def rm_test_execute_rest_schedule(schedule_id, character=None, bonus_die_ids=None):", source)
@@ -552,33 +521,35 @@ class RMTestFlowRenpyTests(unittest.TestCase):
         self.assertIn("def rm_test_finalize_schedule_check(schedule_id, result_dict, character=None):", source)
         self.assertIn("def rm_test_perform_strength_training_check(die_id):", source)
         self.assertIn("def rm_test_finalize_strength_training(result_dict, character=None):", source)
-        self.assertIn("def rm_test_pending_card_request(character=None):", source)
+        self.assertIn("def rm_test_pending_card_request(character=None, growth_only=False):", source)
         self.assertIn("def rm_test_card_needs_die_choice(card):", source)
         self.assertIn("def rm_test_card_description(card):", source)
         self.assertIn("def rm_test_apply_card_selection(card, die_id=None, face_index=None):", source)
         self.assertIn("def rm_test_pending_dice_choices(request, card=None, character=None):", source)
-        self.assertIn("rm_test_pending_dice_choices(request, card)", source)
+        self.assertIn("rm_test_pending_dice_choices(request,card)", source)
         self.assertIn("rm_core.growth_reward_dice_candidates(character, attr, card)", source)
         self.assertIn("screen rm_test_pending_card_choice", source)
-        self.assertIn("default selected_card = None", source)
+        self.assertIn("default selected_card = (initial[0] if initial else None)", source)
         self.assertIn("rm_test_card_description(card)", source)
-        self.assertIn("screen rm_test_pending_die_choice(request, card=None):", source)
+        self.assertIn("screen rm_test_pending_die_choice(request, card=None, allow_back=False, reward_context=None):", source)
         self.assertIn("screen rm_test_pending_face_choice", source)
-        self.assertIn("rm_core.apply_test_strength_training_result(character, result", source)
+        self.assertIn('return rm_test_finalize_schedule_check("test_strength_training", result_dict, character)', source)
         self.assertIn("rm_core.resolve_test_sleep(character", source)
         self.assertIn("def rm_test_event_text(events):", source)
         self.assertIn("小休结算", source)
         self.assertIn("骰子成长奖励", source)
-        self.assertIn("exact_mood_delta=True", source)
+        self.assertIn("result['mood_delta_base']", source)
+        self.assertNotIn('character.energy + 2', source)
         story_source = (GAME_DIR / "story" / "9-9-9-test-flow.rpy").read_text(encoding="utf-8")
-        self.assertIn("rm_test_pending_die_choice(rm_test_pending_request, rm_test_pending_card)", story_source)
+        self.assertIn("rm_core.reveal_pending_card", story_source)
+        self.assertIn("allow_back=not bool(rm_test_pending_card.get('fog_mode'))", story_source)
 
     def test_unavailable_check_results_do_not_fallback_to_zero_rolls(self):
         schedules = TEST_SCHEDULES_PATH.read_text(encoding="utf-8")
         screens = (GAME_DIR / "screens_attribute_checks.rpy").read_text(encoding="utf-8")
 
         self.assertNotIn("else (0,)", schedules)
-        self.assertNotIn("else 0", schedules)
+        self.assertIn("roll_value = rolls[0] if rolls else None", schedules)
         self.assertIn("if rows:", screens)
         self.assertIn("rm_check_reason(result.get('reason'))", screens)
 
@@ -590,7 +561,7 @@ class RMTestFlowRenpyTests(unittest.TestCase):
         self.assertIn("screen rm_test_status_overlay():", source)
         flat = (GAME_DIR / "ui/rm_hud_flat.rpy").read_text(encoding="utf-8")
         status = (GAME_DIR / "ui/rm_status_hud.rpy").read_text(encoding="utf-8")
-        self.assertIn("use rm_status_hud", flat)
+        self.assertIn("use rm_sticker_status", flat)
         self.assertIn("rm_hud_status.snapshot(rm_ensure_player(), story_hud_effects)", status)
         self.assertIn("hovered SetScreenVariable", source)
         self.assertIn("viewport:", source)
@@ -613,11 +584,13 @@ class RMTestFlowRenpyTests(unittest.TestCase):
         for label in (
             "Mood -10",
             "Mood +10",
-            "进入高涨情绪",
-            "进入低落情绪",
+            "躁狂I",
+            "抑郁I",
             "正常状态",
-            "抑郁状态",
-            "躁狂状态",
+            "抑郁II",
+            "躁狂II",
+            "抑郁III",
+            "躁狂III",
             "特定属性",
             "特定属性加值",
             "特定属性加成",

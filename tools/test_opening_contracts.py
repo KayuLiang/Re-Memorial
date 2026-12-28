@@ -2,6 +2,7 @@ import ast
 import re
 import textwrap
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 
@@ -423,19 +424,19 @@ define crt_mode_settings = {
             r'crt_mode_settings\.get\(\s*mode,\s*crt_mode_settings\["subtle"\]\s*\)',
         )
         self.assertRegex(self.source, r"(?m)^\s*modal\s+False\s*$")
-        self.assertRegex(self.source, r"(?m)^\s*zorder\s+1000\s*$")
+        self.assertIn("zorder (21 if opening_active else 1000)", self.source)
 
     def test_crt_mode_settings_define_all_presets_and_parameters(self):
         expected_settings = {
             "subtle": {
-                "scanline": 0.40,
-                "noise": 0.30,
+                "scanline": 0.24,
+                "noise": 0.18,
                 "flicker": 0.012,
                 "jitter": 0,
             },
             "interference": {
-                "scanline": 0.62,
-                "noise": 0.50,
+                "scanline": 0.46,
+                "noise": 0.34,
                 "flicker": 0.045,
                 "jitter": 11,
             },
@@ -505,14 +506,16 @@ define crt_mode_settings = {
         )
         outer_fixed, outer_index = block_with_header(screen_block, "fixed:")
         outer_children = direct_child_lines(outer_fixed)
+        self.assertIn("at opening_monitor_content", outer_fixed)
         self.assertEqual(
             [
+                "if opening_active:",
                 "xsize config.screen_width",
                 "ysize config.screen_height",
                 "clipping True",
                 "fixed:",
             ],
-            outer_children[:4],
+            outer_children[:5],
         )
         self.assertNotIn(
             'at crt_horizontal_jitter(settings["jitter"])',
@@ -565,6 +568,7 @@ define crt_mode_settings = {
                 "ysize config.screen_height * 2",
                 'alpha settings["scanline"]',
                 "at crt_scanline_scroll(crt_scroll_speed)",
+                "if opening_active:",
             ],
             scanline_children,
         )
@@ -675,9 +679,11 @@ class HueSeparationEffectContractTests(unittest.TestCase):
         )
         self.assertIn('_hue_separation_clear_camera("master")', start_block)
         self.assertIn('_hue_separation_clear_camera("screens")', start_block)
-        self.assertIn('_hue_separation_apply_camera("master")', start_block)
-        self.assertIn('if scope == "fullscreen":', start_block)
-        self.assertIn('_hue_separation_apply_camera("screens")', start_block)
+        self.assertIn("_hue_separation_refresh_cameras()", start_block)
+        refresh_block = function_block(self.source, "_hue_separation_refresh_cameras")
+        self.assertIn('_hue_separation_apply_camera("master")', refresh_block)
+        self.assertIn('if hue_separation_scope == "fullscreen" and not opening_active:', refresh_block)
+        self.assertIn('_hue_separation_apply_camera("screens")', refresh_block)
         self.assertIn(
             'renpy.show_screen("hue_separation_glitch_controller")',
             start_block,
@@ -768,9 +774,7 @@ class FilterPreferenceContractTests(unittest.TestCase):
         preference_position = start.index(
             "if persistent.hue_separation_enabled:"
         )
-        apply_position = start.index(
-            '_hue_separation_apply_camera("master")'
-        )
+        apply_position = start.index("_hue_separation_refresh_cameras()")
         self.assertLess(active_position, preference_position)
         self.assertLess(preference_position, apply_position)
         self.assertIn(
@@ -834,47 +838,36 @@ class OpeningSystemShellContractTests(unittest.TestCase):
         )
         self.source = OPENING_SYSTEM_PATH.read_text(encoding="utf-8")
 
-    def test_opening_shell_defines_exact_color_tokens(self):
-        expected_tokens = {
-            "opening_color_desktop": "#6f8078",
-            "opening_color_desktop_dark": "#46534f",
-            "opening_color_border": "#5b8db8",
-            "opening_color_border_dark": "#315f88",
-            "opening_color_paper": "#e7e4d9",
-            "opening_color_phosphor": "#a8c7aa",
-        }
-
-        for token_name, value in expected_tokens.items():
-            with self.subTest(token_name=token_name):
-                self.assertRegex(
-                    self.source,
-                    rf'(?m)^define {re.escape(token_name)} = "{re.escape(value)}"$',
-                )
+    def test_desktop_and_glass_surfaces_exist(self):
+        for filename in ("meadow.png", "browser.svg", "dialog.svg", "console.svg", "task.svg"):
+            self.assertIn("gui/opening/" + filename, self.source)
+            self.assertTrue((GAME_DIR / "gui" / "opening" / filename).is_file())
 
     def test_opening_shell_defines_core_screens_and_scope_transform(self):
         expected_fragments = (
-            "screen opening_system_desktop(body_screen, body_args=None):",
+            "screen opening_system_desktop(body_screen, body_args=None, shutting_down=False):",
             "screen opening_window_frame(title, body_screen, body_args=None):",
             "screen opening_oscilloscope():",
-            "transform opening_scope_scroll(distance=opening_scope_wave_span):",
+            "class OpeningScopeWave(renpy.Displayable):",
         )
 
         for fragment in expected_fragments:
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, self.source)
 
-    def test_opening_medical_desktop_dims_all_child_colors_to_seventy_percent(self):
+    def test_opening_medical_desktop_applies_glass_shading(self):
         transform_block, _ = block_with_header(
             self.source,
             "transform opening_ui_dimmed:",
         )
         desktop_block, _ = block_with_header(
             self.source,
-            "screen opening_system_desktop(body_screen, body_args=None):",
+            "screen opening_system_desktop(body_screen, body_args=None, shutting_down=False):",
         )
 
-        self.assertIn('matrixcolor TintMatrix("#b3b3b3")', transform_block)
-        self.assertIn("at opening_ui_dimmed", desktop_block)
+        self.assertIn('shader "rememorial.opening_glass"', transform_block)
+        self.assertIn("terminal_transforms = [opening_ui_dimmed]", desktop_block)
+        self.assertIn("at terminal_transforms", desktop_block)
 
     def test_opening_shell_window_uses_dynamic_body_screen(self):
         window_block, _ = block_with_header(
@@ -897,70 +890,49 @@ class OpeningSystemShellContractTests(unittest.TestCase):
         self.assertNotIn("len(body_args)", window_block)
         self.assertNotIn("暂不支持超过四个", window_block)
 
-    def test_opening_shell_window_border_is_uniform_and_explicit(self):
-        outer_style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_window_outer_frame is frame:",
-        )
-        inner_style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_window_inner_frame is frame:",
-        )
+    def test_browser_content_aligns_with_both_live_documents(self):
+        browser, _ = block_with_header(self.source, "screen opening_window_frame(title, body_screen, body_args=None):")
+        window, _ = block_with_header(browser, "fixed:")
+        body, _ = block_with_header(window, "frame:")
+        self.assertIn("clipping True", body)
+        x, y = parse_style_tuple(window, "pos")
+        bx, by = parse_style_tuple(body, "pos")
+        px, py = parse_style_tuple(body, "padding")
+        width, height = parse_style_tuple(body, "xysize")
+        for name in ("consent_dialog", "identity_document"):
+            style, _ = block_with_header(self.source, f"style opening_{name}_frame is frame:")
+            self.assertEqual((x + bx + px,), parse_style_tuple(style, "xpos"))
+            self.assertEqual((y + by + py,), parse_style_tuple(style, "ypos"))
+            self.assertEqual((height - 2 * py,), parse_style_tuple(style, "ysize"))
+            self.assertLess(parse_style_tuple(style, "xsize")[0], width - 2 * px)
 
-        self.assertIn("background Solid(opening_color_border_dark)", outer_style_block)
-        padding = parse_style_tuple(outer_style_block, "padding")
-        self.assertIn(padding, {(5, 5), (5, 5, 5, 5)})
-        inner_padding = parse_style_tuple(inner_style_block, "padding")
-        self.assertIn(inner_padding, {(0, 0), (0, 0, 0, 0)})
-        self.assertNotIn("background Solid(opening_color_border)", inner_style_block)
-        self.assertNotIn("background Solid(opening_color_border_dark)", inner_style_block)
+    def test_browser_tracks_the_open_page_and_exposes_window_controls(self):
+        browser, _ = block_with_header(self.source, "screen opening_window_frame(title, body_screen, body_args=None):")
+        self.assertIn("Windows Internet Explorer", browser)
+        self.assertIn("opening_page_paths[body_screen]", browser)
+        self.assertIn("opening_page_names[body_screen]", browser)
+        controls, _ = block_with_header(self.source, "screen opening_window_buttons(inactive=False):")
+        self.assertIn('("—", "□", "×")', controls)
+        self.assertIn('use opening_window_buttons(inactive=True)', browser)
+        self.assertEqual(parse_renpy_dict(self.source, "opening_page_names").keys(),
+                         parse_renpy_dict(self.source, "opening_page_paths").keys())
 
-    def test_opening_shell_clips_main_body_region(self):
-        style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_window_body_frame is frame:",
-        )
-
-        self.assertIn("clipping True", style_block)
-        self.assertIn("xfill True", style_block)
-        self.assertIn("yfill True", style_block)
-
-    def test_title_bar_uses_win7_blue_and_exposes_window_controls(self):
-        title_style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_title_bar_frame is frame:",
-        )
-        window_block, _ = block_with_header(
-            self.source,
-            "screen opening_window_frame(title, body_screen, body_args=None):",
-        )
-
-        self.assertIn("background Solid(opening_color_border)", title_style_block)
-        self.assertIn('text "—"', window_block)
-        self.assertIn('text "□"', window_block)
-        self.assertIn('text "×"', window_block)
+    def test_fault_cannot_repeat_during_the_following_memory(self):
+        for header in ("opening_archive_code_event", "opening_archive_error_event(start, end)", "opening_archive_blackout"):
+            effect, _ = block_with_header(self.source, f"transform {header}:")
+            self.assertNotIn("repeat", effect)
+            self.assertTrue(effect.strip().endswith("alpha 0.0"))
 
     def test_taskbar_has_single_top_highlight_without_second_upper_border(self):
         desktop_block, _ = block_with_header(
             self.source,
-            "screen opening_system_desktop(body_screen, body_args=None):",
+            "screen opening_system_desktop(body_screen, body_args=None, shutting_down=False):",
         )
         taskbar_style_block, _ = block_with_header(
             self.source,
             "style opening_shell_taskbar_frame is frame:",
         )
-        taskbar_content_style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_taskbar_content_frame is frame:",
-        )
-        time_style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_taskbar_time_text is gui_text:",
-        )
-        status_style_block, _ = block_with_header(
-            self.source,
-            "style opening_shell_taskbar_status_text is gui_text:",
-        )
+        self.assertIn('background "gui/opening/task.svg"', taskbar_style_block)
 
         highlight_lines = re.findall(
             r'(?m)^\s*add Solid\([^)\n]+\)\s+xpos 0 ypos 0 xsize config\.screen_width ysize 3\s*$',
@@ -971,82 +943,38 @@ class OpeningSystemShellContractTests(unittest.TestCase):
             desktop_block,
             r'(?m)^\s*add Solid\([^)\n]+\)\s+xpos 0 ypos (?:1|2) xsize config\.screen_width ysize (?:1|2)\s*$',
         )
-        self.assertIn('text "⊕"', desktop_block)
-        self.assertIn('text "特殊治疗管理系统"', desktop_block)
-        self.assertIn('text "13:30"', desktop_block)
-        self.assertEqual((59,), parse_style_tuple(taskbar_style_block, "ysize"))
-        self.assertEqual((19, 8, 19, 8), parse_style_tuple(taskbar_content_style_block, "padding"))
-        time_size = parse_style_tuple(time_style_block, "size")[0]
-        status_size = parse_style_tuple(status_style_block, "size")[0]
-        self.assertLessEqual(time_size + status_size, 43)
+        self.assertIn('use opening_icon("applications-internet"', desktop_block)
+        self.assertIn('use opening_icon("utilities-terminal"', desktop_block)
+        self.assertIn(r'text "13:30\n2026/6/19"', desktop_block)
+        self.assertEqual((72,), parse_style_tuple(taskbar_style_block, "ysize"))
+        self.assertEqual(1440, sum(parse_style_tuple(taskbar_style_block, key)[0] for key in ("ypos", "ysize")))
 
     def test_scope_screen_uses_local_scroll_transform_and_metrics(self):
-        scope_block, _ = block_with_header(
-            self.source,
-            "screen opening_oscilloscope():",
-        )
+        scope_block, _ = block_with_header(self.source, "screen opening_oscilloscope():")
+        self.assertIn("add OpeningScopeWave()", scope_block)
+        for metric in ('text "HR', 'text "SpO2', 'text "SYS / DIA'):
+            self.assertIn(metric, scope_block)
 
-        self.assertIn("opening_scope_scroll", scope_block)
-        self.assertIn('text "HR', scope_block)
-        self.assertIn('text "SpO2', scope_block)
-        self.assertIn('text "GAIN', scope_block)
-
-    def test_scope_wave_span_constant_drives_scroll_and_duplicate_segment(self):
-        transform_block, _ = block_with_header(
-            self.source,
-            "transform opening_scope_scroll(distance=opening_scope_wave_span):",
-        )
-        scope_block, _ = block_with_header(
-            self.source,
-            "screen opening_oscilloscope():",
-        )
-        wave_span = parse_define_scalar(self.source, "opening_scope_wave_span")
-
-        self.assertEqual(635, wave_span)
-        self.assertIn("linear 4.8 xoffset -distance", transform_block)
-        self.assertIn("xsize opening_scope_wave_span * 2", scope_block)
-        self.assertIn("at opening_scope_scroll", scope_block)
-        self.assertEqual(
-            2,
-            scope_block.count("use opening_scope_wave_segment("),
-        )
-        self.assertIn(
-            "use opening_scope_wave_segment(0)",
-            scope_block,
-        )
-        self.assertIn(
-            "use opening_scope_wave_segment(opening_scope_wave_span)",
-            scope_block,
-        )
+    def test_scope_wave_sweeps_and_erases_ahead(self):
+        wave_block, _ = block_with_header(self.source, "class OpeningScopeWave(renpy.Displayable):")
+        self.assertIn("(st * 150.0) % 600", wave_block)
+        self.assertIn("(x - sweep) % 600 < 24", wave_block)
+        self.assertIn("renpy.redraw(self, 1.0 / 30.0)", wave_block)
+        self.assertIn("result.canvas().lines", wave_block)
 
     def test_scope_wave_is_code_native_solid_trace_without_glyphs(self):
-        segment_block, _ = block_with_header(
-            self.source,
-            "screen opening_scope_wave_segment(segment_x):",
-        )
-
-        self.assertGreaterEqual(
-            segment_block.count("add Solid(opening_color_phosphor"),
-            6,
-        )
-        self.assertIn("for beat_x in range(", segment_block)
-        self.assertRegex(segment_block, r"\bxsize\s+\d+\s+ysize\s+3\b")
-        self.assertRegex(segment_block, r"\bxsize\s+3\s+ysize\s+\d+\b")
+        wave_block, _ = block_with_header(self.source, "class OpeningScopeWave(renpy.Displayable):")
+        self.assertIn("result.canvas().lines", wave_block)
+        self.assertIn("phase", wave_block)
         self.assertNotIn("opening_shell_scope_wave_text", self.source)
         self.assertNotRegex(self.source, r"[▁▂▃▄▅▆▇]")
 
     def test_scope_geometry_uses_consistent_600_pixel_budget(self):
-        scope_block, _ = block_with_header(
-            self.source,
-            "screen opening_oscilloscope():",
-        )
-
-        self.assertIn("xsize 600", scope_block)
-        self.assertIn("xpos 24", scope_block)
+        scope_block, _ = block_with_header(self.source, "screen opening_oscilloscope():")
+        wave_block, _ = block_with_header(self.source, "class OpeningScopeWave(renpy.Displayable):")
+        self.assertIn("renpy.Render(600, 136)", wave_block)
+        self.assertIn("add OpeningScopeWave() xpos 24 ypos 93", scope_block)
         self.assertIn("xsize 600 ysize 1", scope_block)
-        self.assertIn("xpos 24", scope_block)
-        self.assertIn("xsize opening_scope_wave_span * 2", scope_block)
-        self.assertNotIn("xsize 603", scope_block)
 
     def test_opening_shell_does_not_depend_on_legacy_medical_wave_scroll(self):
         self.assertNotIn("medical_wave_scroll", self.source)
@@ -1057,7 +985,6 @@ class OpeningSystemShellContractTests(unittest.TestCase):
         self.assertNotIn("ReMemorialLayeredMing.ttf", self.source)
 
         for style_name in (
-            "opening_records_meta_text",
             "opening_consent_preview_text",
             "opening_consent_document_text",
             "opening_identity_field_text",
@@ -1068,6 +995,9 @@ class OpeningSystemShellContractTests(unittest.TestCase):
                     f"style {style_name} is gui_text:",
                 )
                 self.assertIn("font opening_document_font", style_block)
+
+        records_matrix, _ = block_with_header(self.source, "style opening_records_matrix_text is gui_text:")
+        self.assertIn('font opening_archive_font', records_matrix)
 
 
 class OpeningPreSystemSequenceContractTests(unittest.TestCase):
@@ -1148,6 +1078,9 @@ class OpeningPreSystemSequenceContractTests(unittest.TestCase):
         )
 
         self.assertIn('key "dismiss" action Return()', screen_block)
+        self.assertIn('add Solid("#000000")', screen_block)
+        self.assertNotIn("monitor.png", screen_block)
+        self.assertNotIn("meadow.png", screen_block)
         self.assertRegex(
             screen_block,
             r'(?m)^\s*(mousearea|button):\s*$',
@@ -1233,7 +1166,7 @@ class OpeningPreSystemSequenceContractTests(unittest.TestCase):
     def test_opening_system_desktop_uses_negative_zorder_below_dialogue(self):
         block, _ = block_with_header(
             self.system_source,
-            "screen opening_system_desktop(body_screen, body_args=None):",
+            "screen opening_system_desktop(body_screen, body_args=None, shutting_down=False):",
         )
         self.assertRegex(block, r"(?m)^\s*zorder\s+-\d+\s*$")
         self.assertNotIn("zorder 8", block)
@@ -1340,7 +1273,6 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             "metal_scrape.ogg",
             "handoff_shout.ogg",
             "isolation_door.ogg",
-            "keyboard_fast.ogg",
             "paper_flip.ogg",
             "electronic_low.ogg",
         )
@@ -1352,21 +1284,59 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
     def test_medical_flow_screens_have_data_driven_records_notice_and_consent(self):
         for header in (
             "screen opening_loading_body():",
-            "screen opening_records_body(progress, status_text):",
-            "screen opening_notice_body(message):",
+            "screen opening_records_body(progress=None, status_text=None):",
+            "screen opening_notice_body(message=None):",
             "screen opening_consent_body():",
-            "screen opening_consent_document():",
+            "screen opening_consent_document(adjustment=None, dialogue_mode=False, wait_to_bottom=False):",
         ):
             with self.subTest(header=header):
                 self.assertIn(header, self.system_source)
 
         records_block, _ = block_with_header(
             self.system_source,
-            "screen opening_records_body(progress, status_text):",
+            "screen opening_records_body(progress=None, status_text=None):",
         )
-        self.assertIn("status_text", records_block)
-        self.assertIn("progress", records_block)
-        self.assertRegex(records_block, r"(bar\s+value|xsize\s+int\()[^\n]*progress")
+        self.assertIn("DynamicDisplayable(opening_records_matrix, archive_started)", records_block)
+        self.assertIn("clipping True", records_block)
+        self.assertNotIn("at opening_archive_scroll", records_block)
+        self.assertNotIn("病历 / 访谈 / 诊断记录", records_block)
+        self.assertNotIn("RECOVERY", records_block)
+        events_block, _ = block_with_header(self.system_source, "screen opening_archive_events():")
+        self.assertIn("DynamicDisplayable(opening_records_popup_text, archive_started)", events_block)
+        self.assertIn("opening_archive_error_event", events_block)
+        self.assertIn('text title style "opening_glass_title"', events_block)
+        self.assertIn('text message style "opening_win7_message_text"', events_block)
+        self.assertIn('oxygen/dialog-close.png', events_block)
+        self.assertIn('opening_fault_focus(start, focus_end - start)', events_block)
+
+    def test_archive_types_then_scrolls_the_record_offscreen(self):
+        clock = SimpleNamespace(get_time=lambda: now)
+        env = dict(renpy=SimpleNamespace(display=SimpleNamespace(core=clock)),
+                   Text=lambda text, **kwargs: text, Fixed=lambda *rows, **kwargs: rows)
+        for name in ("opening_typed", "opening_archive_rows", "opening_records_matrix", "opening_records_popup_text"):
+            exec(textwrap.dedent(function_block(self.system_source, name)), env)
+        records = env["opening_records_matrix"]
+        command = env["opening_records_popup_text"]
+        now = 2.4
+        self.assertIn("意识模糊", records(0, 0, 0)[0][-1])
+        now = 3.1
+        typing = command(0, 0, 0)[0].splitlines()[-1]
+        self.assertTrue(typing.endswith("_"))
+        self.assertNotIn("/read", typing)
+        now = 4.0
+        self.assertTrue(command(0, 0, 0)[0].splitlines()[-2].startswith(typing[:-1]))
+        now = 4.95
+        page = records(0, 0, 0)[0]
+        self.assertEqual(len(page), 10)
+        self.assertNotIn("患者资料", "".join(page))
+        self.assertEqual("".join(page).count("弗洛，弗洛——"), 1)
+        log = command(0, 0, 0)[0]
+        self.assertNotIn("弗洛", log)
+        self.assertIn("I/O ERROR", log)
+        now = 7.9
+        last, refresh = records(0, 0, 0)
+        self.assertFalse(set(page).intersection(last))
+        self.assertIsNone(refresh)
 
     def test_consent_bottom_helper_requires_measured_range_and_uses_four_pixel_tolerance(self):
         block = function_block(self.system_source, "opening_consent_at_bottom")
@@ -1379,33 +1349,31 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
     def test_consent_screen_binds_local_adjustment_and_gates_return_on_live_position(self):
         block, _ = block_with_header(
             self.system_source,
-            "screen opening_consent_document():",
+            "screen opening_consent_document(adjustment=None, dialogue_mode=False, wait_to_bottom=False):",
         )
         self.assertIn('style_prefix "opening_consent"', block)
         self.assertIn(
-            "default consent_adjustment = ui.adjustment("
+            "default local_adjustment = ui.adjustment("
             "raw_changed=opening_consent_adjustment_changed, "
             "ranged=opening_consent_adjustment_ranged)",
             block,
         )
+        self.assertIn("consent_adjustment = adjustment if adjustment is not None else local_adjustment", block)
 
         viewport_block, _ = block_with_header(block, "viewport:")
         for setting in (
             "yadjustment consent_adjustment",
-            "mousewheel True",
-            "draggable True",
-            'scrollbars "vertical"',
+            "mousewheel not dialogue_mode",
+            "draggable not dialogue_mode",
+            'scrollbars (None if dialogue_mode else "vertical")',
         ):
             with self.subTest(setting=setting):
                 self.assertIn(setting, viewport_block)
 
-        button_block, _ = block_with_header(block, 'textbutton "下一页":')
-        self.assertIn(
-            "sensitive opening_consent_at_bottom(consent_adjustment)",
-            button_block,
-        )
-        self.assertIn("action Return()", button_block)
-        self.assertNotIn("SetScreenVariable", button_block)
+        self.assertIn("can_next=(not dialogue_mode and not wait_to_bottom and opening_consent_at_bottom(consent_adjustment))", block)
+        pager_block, _ = block_with_header(self.system_source, "screen opening_page_pager(page, can_back=False, can_next=False):")
+        self.assertIn("sensitive can_next", pager_block)
+        self.assertIn("action Return()", pager_block)
 
     def test_consent_range_callback_unlocks_only_after_viewport_measurement(self):
         block = function_block(
@@ -1518,7 +1486,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             "五、信息核对",
             "上述信息一经签署，将作为本次治疗及后续系统评估的依据。如有遗漏、错误或隐瞒，患者及家属/监护人已知悉可能产生相应风险。",
             "姓名：弗洛；性别：男；年龄：24；ID：██████████████████",
-            "初始属性（剩余可分配点数：x）",
+            "初始属性",
             "六、患者声明",
             "本人自愿接受本次治疗。",
             "患者签名：______________；家属/监护人签名：______________；医师签名：______________；日期：████年██月██日",
@@ -1569,22 +1537,10 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
         self.assertLess(first, second)
         self.assertNotIn("opening_active = False", block)
 
-    def test_scene_08_updates_five_statuses_progress_and_safe_record_sounds(self):
+    def test_scene_08_shows_the_archive_and_preserves_optional_cues(self):
         block, _ = block_with_header(self.sequence_source, "label opening_scene_08:")
-        statuses = (
-            "正在整理病历……",
-            "正在校准心境……",
-            "正在归档记忆……",
-            "正在写入访谈记录……",
-            "正在恢复基础认知……",
-        )
-        positions = [block.index(status) for status in statuses]
-        self.assertEqual(sorted(positions), positions)
-        self.assertGreaterEqual(
-            block.count('show screen opening_system_desktop("opening_records_body"'),
-            5,
-        )
-        for sound in ("keyboard_fast.ogg", "paper_flip.ogg", "electronic_low.ogg"):
+        self.assertEqual(1, block.count('show screen opening_system_desktop("opening_records_body"'))
+        for sound in ("paper_flip.ogg", "electronic_low.ogg"):
             with self.subTest(sound=sound):
                 self.assertIn(f'audio/opening/{sound}', block)
         self.assertIn("show screen opening_flash_once", block)
@@ -1706,7 +1662,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             'fro "应该怎么做？"',
             'system "请滑动滚轮以阅读全文。"',
             'fro "然后呢？"',
-            'system "点击屏幕下方的‘下一页’按钮。"',
+            'system "点击屏幕下方的右侧三角，进入下一页。"',
         )
         positions = [block.index(line) for line in expected_dialogue]
         self.assertEqual(sorted(positions), positions)
@@ -1714,6 +1670,9 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             'show screen opening_system_desktop("opening_consent_body")',
             block,
         )
+        reading = block.index("wait_to_bottom=True")
+        self.assertLess(positions[1], reading)
+        self.assertLess(reading, positions[2])
         self.assertIn("call screen opening_consent_document", block)
         self.assertIn("jump opening_scene_12", block)
         for cleanup in (
@@ -1736,7 +1695,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             'show screen opening_system_desktop("opening_identity_preview_body")',
             'fro "日期——"',
             "call screen opening_date_insert",
-            'show screen opening_system_desktop("opening_identity_preview_body")',
+            'show screen opening_system_desktop("opening_identity_preview_body", (True,))',
             'fro "上面的初始属性——这是什么？"',
             'system "关于你在这场手术中物质的使用，一经确认无法更改，请保证你充分利用它们的价值。"',
             'system "个人信息确认无误后，请长按‘确认’按钮完成签名。"',
@@ -1784,7 +1743,6 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             "hide screen crt_effect",
             "hide screen opening_system_desktop",
             "opening_active = False",
-            "return",
         )
         for cleanup in cleanup_lines:
             with self.subTest(cleanup=cleanup):
@@ -1793,8 +1751,8 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
 
     def test_identity_screens_use_native_inserts_and_required_personal_fields(self):
         for header in (
-            "screen opening_identity_preview_body():",
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_preview_body(show_attributes=False):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
             "screen opening_identity_document():",
             "screen opening_name_insert():",
             "screen opening_date_insert():",
@@ -1804,11 +1762,11 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
 
         preview_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_preview_body():",
+            "screen opening_identity_preview_body(show_attributes=False):",
         )
         identity_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
         )
         combined = preview_block + identity_block
         for text in ("姓名：弗洛", "性别：男", "年龄：24", "ID：████████"):
@@ -1833,11 +1791,11 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
     def test_stat_rows_lock_constitution_and_use_existing_adjustment_actions(self):
         row_block, _ = block_with_header(
             self.system_source,
-            "screen opening_stat_row(label_text, stat_name, value, locked=False):",
+            "screen opening_stat_row(label_text, stat_name, value, locked=False, preview=False):",
         )
         identity_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
         )
 
         self.assertIn('text "固定"', row_block)
@@ -1848,11 +1806,11 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
         self.assertIn("Function(opening_adjust_stat, stat_name, 1)", row_block)
 
         required_rows = (
-            'use opening_stat_row("体质", "con", rm_opening_attribute_value("con"), locked=True)',
-            'use opening_stat_row("力量", "str", rm_opening_attribute_value("str"))',
-            'use opening_stat_row("灵巧", "dex", rm_opening_attribute_value("dex"))',
-            'use opening_stat_row("智识", "int", rm_opening_attribute_value("int"))',
-            'use opening_stat_row("意志", "pow", rm_opening_attribute_value("pow"), locked=True)',
+            'use opening_stat_row("体质", "con", rm_opening_attribute_value("con"), locked=True, preview=preview)',
+            'use opening_stat_row("力量", "str", rm_opening_attribute_value("str"), preview=preview)',
+            'use opening_stat_row("灵巧", "dex", rm_opening_attribute_value("dex"), preview=preview)',
+            'use opening_stat_row("智识", "int", rm_opening_attribute_value("int"), preview=preview)',
+            'use opening_stat_row("意志", "pow", rm_opening_attribute_value("pow"), locked=True, preview=preview)',
         )
         for row in required_rows:
             with self.subTest(row=row):
@@ -1862,7 +1820,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
     def test_identity_ui_binds_existing_remaining_and_completion_rules(self):
         identity_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
         )
         document_block, _ = block_with_header(
             self.system_source,
@@ -1883,7 +1841,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
     def test_signature_state_machine_is_owned_by_outer_document_scope(self):
         body_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
         )
         document_block, _ = block_with_header(
             self.system_source,
@@ -1902,17 +1860,13 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
 
         self.assertIn('key "mousedown_1"', document_block)
         self.assertIn('key "mouseup_1"', document_block)
-        self.assertIn("timer 0.05 repeat True", document_block)
-        self.assertRegex(
-            document_block,
-            r"(?m)^    if signature_holding:\s*\n"
-            r"        timer 0\.05 repeat True",
-        )
+        self.assertIn("if not signature_complete and (signature_holding or signature_progress > 0.0):", document_block)
+        self.assertIn("timer 0.025 repeat True action Function(opening_signature_update)", document_block)
         self.assertNotIn('key "mousedown_1"', body_block)
         self.assertNotIn('key "mouseup_1"', body_block)
-        self.assertNotIn("timer 0.05", body_block)
+        self.assertNotIn("timer 0.025", body_block)
         self.assertIn(
-            "use opening_identity_body(signature_hovered, signature_progress)",
+            "use opening_identity_body(signature_hovered, (1.5 if signature_complete else signature_progress))",
             document_block,
         )
         self.assertIn("hovered SetScreenVariable", body_block)
@@ -1921,7 +1875,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
     def test_signature_hover_area_does_not_consume_mouse_button_events(self):
         body_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
         )
         signature_match = re.search(
             r'(?m)^\s*frame:\s*\n\s*style "opening_signature_frame"',
@@ -1952,59 +1906,64 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
         self.assertIn('key "mousedown_1"', document_block)
         self.assertIn('key "mouseup_1"', document_block)
 
-    def test_signature_uses_runtime_elapsed_with_gate_and_early_reset(self):
+    def test_signature_release_rewinds_and_repress_resumes(self):
         body_block, _ = block_with_header(
             self.system_source,
-            "screen opening_identity_body(signature_hovered, signature_progress):",
+            "screen opening_identity_body(signature_hovered, signature_progress, preview=False, show_attributes=True):",
         )
         document_block, _ = block_with_header(
             self.system_source,
             "screen opening_identity_document():",
         )
-        start_helper = function_block(
-            self.system_source,
-            "opening_start_signature_hold",
+        self.assertRegex(document_block, r'(?s)key "mousedown_1".*?signature_hovered and opening_stats_complete\(\).*?Function\(opening_signature_update, True\)')
+        self.assertRegex(document_block, r'(?s)key "mouseup_1".*?signature_holding, Function\(opening_signature_update, False\)')
+        self.assertRegex(body_block, r'(?s)unhovered \[.*?Function\(opening_signature_update, False\)')
+        scope = dict(signature_complete=False, signature_started_at=None,
+                     signature_holding=False, signature_progress=0.0)
+        now, ready = 10.0, False
+        engine = SimpleNamespace(
+            current_screen=lambda: SimpleNamespace(scope=scope),
+            display=SimpleNamespace(core=SimpleNamespace(get_time=lambda: now),
+                                    interface=SimpleNamespace(keyboard_focused=True)),
         )
-        self.assertRegex(
-            document_block,
-            r"(?s)key\s+\"mousedown_1\".*?signature_hovered.*?"
-            r"opening_stats_complete\(\).*?"
-            r"Function\(opening_start_signature_hold\)",
-        )
-        self.assertIn("renpy.current_screen()", start_helper)
-        self.assertIn('scope["signature_started_at"] = renpy.get_game_runtime()', start_helper)
-        self.assertIn('scope["signature_holding"] = True', start_helper)
-        self.assertIn('scope["signature_progress"] = 0.0', start_helper)
-        self.assertIn("renpy.restart_interaction()", start_helper)
-        self.assertRegex(
-            document_block,
-            r"(?s)key\s+\"mouseup_1\".*?signature_holding.*?"
-            r"signature_progress.*?0\.0.*?signature_started_at.*?None",
-        )
-        self.assertRegex(
-            body_block,
-            r"(?s)unhovered\s+\[.*?signature_holding.*?False.*?"
-            r"signature_progress.*?0\.0.*?signature_started_at.*?None",
-        )
-        self.assertRegex(
-            document_block,
-            r"renpy\.get_game_runtime\(\)\s*-\s*signature_started_at",
-        )
-        self.assertRegex(
-            document_block,
-            r"(?s)max\(\s*0\.0\s*,\s*min\(\s*1\.5\s*,\s*"
-            r"renpy\.get_game_runtime\(\)\s*-\s*signature_started_at",
-        )
-        self.assertIn(">= 1.5", document_block)
-        self.assertRegex(
-            document_block,
-            r'(?s)key "mouseup_1".*?'
-            r"renpy\.get_game_runtime\(\) - signature_started_at >= 1\.5.*?"
-            r'SetScreenVariable\("signature_complete", True\).*?Return\(\)',
-        )
-        self.assertNotIn("signature_progress + 0.05", self.system_source)
-        self.assertIn("StaticValue(signature_progress, 1.5)", body_block)
-        self.assertEqual(2, document_block.count("Return()"))
+        env = dict(renpy=engine, opening_stats_complete=lambda: ready)
+        exec(textwrap.dedent(function_block(self.system_source, "opening_signature_update")), env)
+        update = env["opening_signature_update"]
+        update(True)
+        self.assertFalse(scope["signature_holding"])
+        ready = True
+        update(True)
+        now += 0.8
+        update(False)
+        self.assertAlmostEqual(scope["signature_progress"], 0.8)
+        now += 0.2
+        update()
+        partial = scope["signature_progress"]
+        self.assertTrue(0.0 < partial < 0.8)
+        update(True)
+        now += 0.2
+        update()
+        self.assertAlmostEqual(scope["signature_progress"], partial + 0.2)
+        update(False)
+        now += 1.0
+        update()
+        self.assertEqual(scope["signature_progress"], 0.0)
+        self.assertFalse(scope["signature_complete"])
+        update(True)
+        engine.display.interface.keyboard_focused = False
+        now += 2.0
+        update()
+        self.assertFalse(scope["signature_holding"])
+        self.assertFalse(scope["signature_complete"])
+        engine.display.interface.keyboard_focused = True
+        update(True)
+        now += 1.5
+        update(False)
+        self.assertTrue(scope["signature_complete"])
+        self.assertEqual(scope["signature_progress"], 1.5)
+        self.assertIn("OpeningSignatureRing(signature_progress / 1.5, signature_face)", body_block)
+        self.assertRegex(document_block, r'if signature_complete:\s+timer 0\.12 action Return\(\)')
+        self.assertEqual(1, document_block.count("Return()"))
 
     def test_opening_identity_styles_exist(self):
         for style_name in (
@@ -2014,7 +1973,7 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
             "opening_stat_row_frame",
             "opening_stat_button",
             "opening_signature_frame",
-            "opening_signature_progress_bar",
+            "opening_signature_text",
         ):
             with self.subTest(style_name=style_name):
                 self.assertRegex(
@@ -2059,8 +2018,8 @@ class OpeningMedicalConsentContractTests(unittest.TestCase):
         xsize = parse_style_tuple(document_style, "xsize")[0]
         ysize = parse_style_tuple(document_style, "ysize")[0]
         padding = parse_style_tuple(document_style, "padding")
-        self.assertEqual((204, 2072), (xpos, xsize))
-        self.assertEqual((237, 907), (ypos, ysize))
+        self.assertEqual((209, 1213), (xpos, xsize))
+        self.assertEqual((242, 896), (ypos, ysize))
         self.assertLessEqual(ypos + ysize, 1167)
 
         top_padding = padding[1]
@@ -2101,7 +2060,7 @@ class OpeningHandoffContractTests(unittest.TestCase):
         )
 
         self.assertIn("text status_text", verification)
-        self.assertIn("StaticValue(progress, 100.0)", verification)
+        self.assertIn("AnimatedValue(progress, 100.0", verification)
         self.assertIn("use opening_oscilloscope", verification)
         self.assertNotIn("opening_system_desktop", verification)
         self.assertIn('add Solid("#000000")', countdown)
@@ -2110,21 +2069,22 @@ class OpeningHandoffContractTests(unittest.TestCase):
         self.assertRegex(countdown, r"(?m)^\s*size\s+(?:[7-9]\d|1\d\d)\s*$")
         self.assertRegex(countdown, r'(?m)^\s*color\s+"#(?:fff|ffffff)"\s*$')
 
-    def test_scene_13_runs_exact_verification_progress_and_crt_transition(self):
+    def test_scene_13_starts_verification_and_shutdown_together(self):
         block, _ = block_with_header(
             self.sequence_source,
             "label opening_scene_13:",
         )
         ordered = (
-            'show screen crt_effect(mode="interference")',
+            'show screen crt_effect(mode="shutdown")',
             '"核验通过。", 35',
             '"医疗单元已就位。", 72',
             '"意识将在 3 秒内重启。", 100',
-            "hide screen crt_effect",
-            'show screen crt_effect(mode="shutdown")',
+            "shutting_down=True",
+            "if not (persistent.crt_effect_enabled and _preferences.transitions):",
+            "renpy.pause(0.78, hard=True, modal=False)",
+            "hue_separation_stop()",
             "hide screen opening_system_desktop",
             "hide screen crt_effect",
-            "scene black",
             "jump opening_scene_14",
         )
         cursor = 0
@@ -2133,36 +2093,23 @@ class OpeningHandoffContractTests(unittest.TestCase):
                 position = block.index(fragment, cursor)
                 cursor = position + len(fragment)
 
-        self.assertEqual(
-            3,
-            block.count(
-                'show screen opening_system_desktop("opening_verification_body"'
-            ),
-        )
-        self.assertRegex(block, r"pause\s+0\.45\b")
+        self.assertNotIn("scene black", block)
         self.assertNotIn("opening_active = False", block)
         self.assertNotIn("hide screen opening_verification_body", block)
         self.assertNotRegex(block, r"(?m)^\s*return\s*$")
-        for screen_name in (
-            "opening_memory_overlay",
-            "opening_flash_once",
-            "opening_countdown",
-        ):
-            with self.subTest(screen_name=screen_name):
-                self.assertIn(f"hide screen {screen_name}", block)
 
-    def test_scene_14_is_black_numeric_countdown_then_hard_silent_handoff(self):
+    def test_scene_14_runs_three_montage_beats_then_hands_off_in_silence(self):
         block, _ = block_with_header(
             self.sequence_source,
             "label opening_scene_14:",
         )
         ordered = (
-            "scene black",
             "show screen opening_countdown(3)",
             "hide screen opening_countdown",
             "show screen opening_countdown(2)",
             "hide screen opening_countdown",
             "show screen opening_countdown(1)",
+            "renpy.pause(1.4, hard=True, modal=False)",
             "hide screen opening_countdown",
             "scene black",
             "renpy.pause(2.5, hard=True, modal=False)",
@@ -2181,9 +2128,9 @@ class OpeningHandoffContractTests(unittest.TestCase):
                     1,
                     block.count(f"show screen opening_countdown({number})"),
                 )
-        self.assertEqual(3, len(re.findall(r"(?m)^\s*pause\s+0\.8\s*$", block)))
+        self.assertEqual(3, block.count("renpy.pause(0.8, hard=True, modal=False)"))
         scene_lines = re.findall(r"(?m)^\s*scene\s+.*$", block)
-        self.assertGreaterEqual(len(scene_lines), 2)
+        self.assertEqual(len(scene_lines), 1)
         self.assertTrue(
             all(line.strip() == "scene black" for line in scene_lines),
             scene_lines,
@@ -2209,8 +2156,6 @@ class OpeningHandoffContractTests(unittest.TestCase):
             "opening_name_insert",
             "opening_date_insert",
             "opening_identity_document",
-            "opening_system_desktop",
-            "crt_effect",
         ):
             with self.subTest(screen_name=screen_name):
                 self.assertIn(f"hide screen {screen_name}", block)

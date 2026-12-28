@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1213" height="122" viewBox="0 0 1213 122">
+<defs>
+<linearGradient id="surface" x2="0" y2="100%"><stop offset="0.0%" stop-color="#e6f5ff" stop-opacity="1.000"/><stop offset="50.0%" stop-color="#b6dbfc" stop-opacity="1.000"/><stop offset="100.0%" stop-color="#89bdeb" stop-opacity="1.000"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1213" height="122" rx="0" fill="url(#surface)" opacity="1"/>
+</svg>

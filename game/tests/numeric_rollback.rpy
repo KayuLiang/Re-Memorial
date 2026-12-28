@@ -114,7 +114,7 @@ testcase numeric_rollback.save_nested_state:
         rm_core.add_dice_growth_progress(rm_player, "dex", 2)
         rm_player.find_die("dex_1").faces[0] = 1
     assert eval rm_player.attribute_values["dex"] == 2
-    assert eval (rm_player.dice_growth_progress["dex"], rm_player.growth_reward_pending["dex"]) == (4, 1)
+    assert eval (rm_player.dice_growth_progress["dex"], rm_player.growth_reward_pending["dex"]) == (4, 0)
     assert eval rm_player.find_die("dex_1").faces[0] == 1
     run Function(renpy.load, "numeric-rollback-verification")
     pause .2

@@ -97,9 +97,9 @@ transform story_ui_bleed_canvas:
     xalign 0.5
     yalign 0.5
 
-define notebook_dialogue_x = 384
-define notebook_dialogue_y = 1173
-define notebook_dialogue_width = 1707
+define notebook_dialogue_x = 480
+define notebook_dialogue_y = 1209
+define notebook_dialogue_width = 1822
 define notebook_dialogue_height = 315
 
 transform notebook_tab_pull:
@@ -118,53 +118,58 @@ transform notebook_tab_caption:
     pause .12
     linear .08 alpha 1.0
 
+screen story_centered_say(who, what):
+    window:
+        id "window"
+        style "centered_window"
+        background None
+        text what:
+            id "what"
+            style "centered_text"
+            font rememorial_dialogue_font
+            color "#ffffff"
+            xmaximum 2000
+
+
 screen say(who, what):
-    zorder (100 if renpy.get_screen("phone_panel_background", layer="master") else 0)
-    if renpy.get_screen("phone_panel_background", layer="master"):
-        use modal_dim_background
-    # One stable paper layout for speech, narration and inner monologue.
-    fixed:
-        xysize (2560, 1440)
-        use quick_menu
-        # User will paint separate photographs. Do not crop standing sprites.
+    zorder (100 if opening_active or renpy.get_screen("phone_panel_background", layer="master") else 0)
+    if opening_active:
+        use opening_dialogue_strip(who, what)
+    else:
+        if renpy.get_screen("phone_panel_background", layer="master"):
+            use modal_dim_background
         fixed:
-            pos (139, RM_HUD_DIALOGUE_Y + 16)
-            xysize (192, 213)
-            at Transform(rotate=-3, rotate_pad=False)
-            add "gui/hud_flat/photo_mount.svg"
-            text ("照片待绘" if who is not None else "旁白"):
-                align (.5, .48)
-                size 24
-                color "#888273"
-        add "gui/hud_flat/photo_clip.svg" pos (299, RM_HUD_DIALOGUE_Y + 5)
-        if who is not None:
-            fixed:
-                pos (notebook_dialogue_x, RM_HUD_DIALOGUE_Y + 11)
-                xysize (notebook_dialogue_width, 75)
+            xysize (2560, 1440)
+            add "gui/hud_sticker/dialogue.png" xysize (2560, 1440)
+            if who is not None:
                 text who:
                     id "who"
-                    yalign .5
-                    size 51
-                    color RM_HUD_INK
-        add Solid("#a59e90") pos (notebook_dialogue_x, RM_HUD_DIALOGUE_Y + 85) xysize (notebook_dialogue_width, 1)
-        window:
-            id "window"
-            style "notebook_text_window"
-            xysize (2560, 1440)
-            text what:
-                id "what"
-                xpos notebook_dialogue_x
-                ypos notebook_dialogue_y
-                xsize notebook_dialogue_width
-                style "notebook_say_dialogue"
-                color RM_HUD_INK
-        imagebutton:
-            pos (2389, RM_HUD_DIALOGUE_Y + 240)
-            xysize (64, 64)
-            idle Transform("gui/hud_flat/play_ink.svg", xysize=(64, 64))
-            hover Transform("gui/hud_flat/play_hover.svg", xysize=(64, 64))
-            alt "继续"
-            action QueueEvent("dismiss_unfocused")
+                    style "rm_sticker_body"
+                    pos (480, 1124)
+                    anchor (0.0, 0.0)
+                    font RM_STICKER_BLACK
+                    size 53
+                    color "#ffe15a"
+                    bold False
+                    outlines []
+            window:
+                id "window"
+                style "notebook_text_window"
+                xysize (2560, 1440)
+                text what:
+                    id "what"
+                    xpos notebook_dialogue_x
+                    ypos notebook_dialogue_y
+                    xsize notebook_dialogue_width
+                    style "notebook_say_dialogue"
+                    font RM_STICKER_BOLD
+                    size 43
+                    line_spacing 6
+                    layout "subtitle"
+                    color "#fff7de"
+                    outlines []
+            use quick_menu
+
 
 
 ## 通过 Character 对象使名称框可用于样式化。
@@ -300,42 +305,40 @@ style choice_button_text is default:
 ## 快捷菜单显示于游戏内，以便于访问游戏外的菜单。
 
 screen quick_menu():
-    # Tabs first, foreground page second: the stems sit BETWEEN the leaves.
     default control_tip = None
     if quick_menu and not opening_active and rm_hud_visible():
-        # Fixed 96x117 hit areas, moving artwork only. No hover-boundary oscillation.
-        for icon, caption, control_x, target in (
-            ("article", "历史", 1931, ShowMenu("history")),
-            ("eye-slash", "隐藏 UI", 2037, HideInterface()),
-            ("arrows-clockwise", "自动", 2144, Preference("auto-forward", "toggle")),
-            ("fast-forward", "快进", 2251, Skip()),
-            ("sliders-horizontal", "设置", 2357, ShowMenu("preferences")),
+        for icon, artwork, caption, control_x, control_y, target in (
+            ("article", "diary", "历史", 1687, 1047, ShowMenu("history")),
+            ("eye-slash", "eye-close", "隐藏 UI", 1847, 1040, HideInterface()),
+            ("arrows-clockwise", "refresh-2", "自动", 2004, 1034, Preference("auto-forward", "toggle")),
+            ("fast-forward", "fast-forward", "快进", 2167, 1027, Skip()),
+            ("sliders-horizontal", "settings-horizontal", "设置", 2326, 1018, ShowMenu("preferences")),
         ):
-            $ tab_state = "selected" if renpy.is_selected(target) else ("hover" if control_tip and control_tip[0] == caption else "idle")
             button:
                 id ("dialogue_" + icon)
-                pos (control_x, RM_HUD_DIALOGUE_Y - 96)
-                xysize (96, 117)
+                pos (control_x - 20, control_y - 20)
+                xysize (118, 118)
                 padding (0, 0)
                 background None
                 hover_background None
                 selected_background None
                 alt caption
                 action target
-                hovered SetLocalVariable("control_tip", (caption, control_x))
+                hovered SetLocalVariable("control_tip", (caption, control_x, control_y))
                 unhovered SetLocalVariable("control_tip", None)
-                add ("gui/hud_flat/dialogue_" + icon + "_" + tab_state + ".svg"):
-                    at notebook_tab_pull
-    add "gui/hud_flat/notebook_page.svg" pos (53, RM_HUD_DIALOGUE_Y - 11)
-    if quick_menu and not opening_active and rm_hud_visible() and control_tip:
-        text control_tip[0]:
-            id "dialogue_control_tip"
-            xpos control_tip[1] + 48
-            ypos RM_HUD_DIALOGUE_Y - 32
-            xanchor .5
-            size 21
-            color RM_HUD_INK
-            at notebook_tab_caption
+                add (RM_STICKER + "icon-" + artwork + ".png"):
+                    pos (20, 20)
+                    xysize (78, 78)
+                    matrixcolor (TintMatrix("#ffe34d") if renpy.is_selected(target) or control_tip and control_tip[0] == caption else IdentityMatrix())
+        if control_tip:
+            text control_tip[0]:
+                id "dialogue_control_tip"
+                pos (control_tip[1] + 39, control_tip[2] - 48)
+                xanchor .5
+                style "rm_sticker_body"
+                size 21
+                outlines [(2, "#292923", 0, 0)]
+
 
 default quick_menu = True
 

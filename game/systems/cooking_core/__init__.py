@@ -18,8 +18,71 @@ _OTHER = re.compile(r"^other_(fruit|vegetable)\((.+)\)$")
 def load_tables(directory=DATA_DIR):
     """Return independently editable ingredient, recipe and rule tables."""
     directory = Path(directory)
-    return tuple(json.loads((directory / name).read_text(encoding="utf-8"))
-                 for name in ("ingredients.json", "recipes.json", "config.json"))
+    ingredients, recipes, config = tuple(json.loads((directory / name).read_text(encoding="utf-8"))
+                                         for name in ("ingredients.json", "recipes.json", "config.json"))
+    overlay_path = directory / "master_overlay.json"
+    if overlay_path.exists():
+        overlay = json.loads(overlay_path.read_text(encoding="utf-8"))
+        recipe_by_id = {row["id"]: row for row in recipes}
+        recipe_by_name = {row["name"]: row for row in recipes}
+        for name, patch in overlay.get("ingredients", {}).items():
+            if "fixed" in patch:
+                ingredients.setdefault(name, {}).update(patch)
+            elif name in recipe_by_name:
+                recipe_by_name[name]["food_text"] = patch
+            elif name == "美式咖啡" and "美式咖啡" in recipe_by_name:
+                recipe_by_name["美式咖啡"]["food_text"] = patch
+        for recipe_id, patch in overlay.get("recipes", {}).items():
+            if recipe_id in recipe_by_id:
+                recipe_by_id[recipe_id].update(patch)
+        config.update(overlay.get("rules", {}))
+        config["effect_dictionary"] = overlay.get("effect_dictionary", {})
+        config["aliases"] = overlay.get("aliases", {})
+        config["quality_multiplier"].setdefault("奇怪的", 0.5)
+    final_path = directory / "final_effects.json"
+    if final_path.exists():
+        final = json.loads(final_path.read_text(encoding="utf-8"))
+        for row in recipes:
+            row.update(final.get("recipes", {}).get(row["id"], {}))
+        config.update(final.get("rules", {}))
+    approved_path = directory / "approved_content.json"
+    if approved_path.exists():
+        approved = json.loads(approved_path.read_text(encoding="utf-8"))
+        for name, patch in approved.get("ingredients", {}).items():
+            ingredients.setdefault(name, {}).update(patch)
+        by_id = {row["id"]: row for row in recipes}
+        for recipe_id, patch in approved.get("recipes", {}).items():
+            if recipe_id in by_id:
+                by_id[recipe_id].update(patch)
+            else:
+                recipes.append(dict(patch, id=recipe_id))
+        labels = dict(config.get("food_effect_labels", {}))
+        config.update(approved.get("rules", {}))
+        labels.update(config.get("food_effect_labels", {}))
+        config["food_effect_labels"] = labels
+        if final_path.exists():
+            for row in recipes:
+                status = final.get("recipes", {}).get(row["id"], {})
+                for key in ("effect_status", "effect_revision"):
+                    if key in status:
+                        row[key] = status[key]
+    text_path = directory / "food_text.json"
+    if text_path.exists():
+        texts = json.loads(text_path.read_text(encoding="utf-8"))["items"]
+        for name, row in ingredients.items():
+            if name in texts:
+                row.update(texts[name])
+        for recipe in recipes:
+            if recipe["name"] in texts:
+                recipe["food_text"] = dict(texts[recipe["name"]])
+            elif recipe.get("display_variants"):
+                variants = {name: dict(texts[name]) for name in recipe["display_variants"].values() if name in texts}
+                recipe["food_text_variants"] = variants
+                recipe["food_text"] = {"description": "\n\n".join(
+                    name + "\n" + fields["description"] for name, fields in variants.items())}
+        for food in config.get("ready_foods", {}).values():
+            food["description"] = texts.get(food["name"], {}).get("description", "")
+    return ingredients, recipes, config
 
 
 def _item_id(item):
@@ -34,6 +97,7 @@ def aggregate(items, ingredients):
     raw_produce = set()
     seafood_types = set()
     raw_veg_mush = set()
+    raw_veg_mush_units = 0
     fixed_total = 0
     for item in items:
         name = _item_id(item)
@@ -53,6 +117,7 @@ def aggregate(items, ingredients):
             raw_produce.add(name)
         if not row["processed"] and ("vegetable" in row["categories"] or "mushroom" in row["categories"]):
             raw_veg_mush.add(name)
+            raw_veg_mush_units += 1
         if "seafood" in row["categories"]:
             seafood_types.add(name)
     total = len(items)
@@ -67,7 +132,7 @@ def aggregate(items, ingredients):
         "ingredient_count": total, "fixed_total": fixed_total,
         "water_share": degrees["water_degree"] / float(total) if total else 0,
         "raw_produce_types": len(raw_produce), "seafood_types": len(seafood_types),
-        "raw_vegetable_or_mushroom": categories["vegetable"] + categories["mushroom"],
+        "raw_vegetable_or_mushroom": raw_veg_mush_units,
         "raw_vegetable_or_mushroom_types": len(raw_veg_mush),
     }
 
@@ -103,7 +168,8 @@ def _value(key, stats, recipe, items, ingredients):
     other = _OTHER.match(key)
     if other:
         category, excluded = other.groups()
-        return sum(category in ingredients[_item_id(item)]["categories"] and _item_id(item) != excluded
+        excluded_names = set(excluded.split("|"))
+        return sum(category in ingredients[_item_id(item)]["categories"] and _item_id(item) not in excluded_names
                    for item in items)
     if key in ingredients:
         return stats["count"][key]
@@ -208,16 +274,25 @@ def r_from_slots(structure=False, structural_ingredients=(), concrete_slots=(),
     return score
 
 
-def _processing_result(items, ingredients):
-    if len(items) != 1:
+def _processing_result(items, ingredients, config):
+    if not items:
         return None
     name = _item_id(items[0])
-    outputs = {"咖啡豆": "咖啡粉", "茶叶": "抹茶粉", "可可": "可可粉",
-               "红豆": "豆沙", "绿豆": "豆沙"}
+    if ("fruit" in ingredients[name]["categories"] and not ingredients[name]["processed"]
+            and all(_item_id(item) == name for item in items)):
+        fixed = sum(ingredients[name]["fixed"] if isinstance(item, str)
+                    else item.get("fixed", ingredients[name]["fixed"]) for item in items)
+        output = "优质果酱" if fixed >= config.get("jam_quality_threshold", 5) else "果酱"
+        return {"id": output, "fixed": ingredients[output]["fixed"]}
+    if len(items) != 1:
+        return None
+    outputs = config.get("processing_single", {})
+    if ingredients[name].get("process_result") in ingredients:
+        outputs = dict(outputs, **{name: ingredients[name]["process_result"]})
     if name in outputs:
-        return {"id": outputs[name], "fixed": ingredients[name]["fixed"]}
-    if "fruit" in ingredients[name]["categories"]:
-        return {"id": "果酱", "fixed": ingredients[name]["fixed"]}
+        output = outputs[name]
+        return {"id": output, "fixed": ingredients[output]["fixed"]
+                if ingredients[output]["fixed"] is not None else ingredients[name]["fixed"]}
     if ingredients[name]["processed"]:
         return {"id": name, "fixed": items[0].get("fixed", ingredients[name]["fixed"]) if isinstance(items[0], dict) else ingredients[name]["fixed"]}
     return None
@@ -234,20 +309,25 @@ def preview(items, ingredients=None, recipes=None, config=None):
             candidates.append({"recipe": recipe, "conflict": flavor_conflict(recipe, stats, config),
                                "target": recipe_target(recipe, len(items))})
     if not candidates:
-        processed = _processing_result(items, ingredients)
+        processed = _processing_result(items, ingredients, config)
         if processed:
             return {"kind": "processed", "item": processed, "stats": stats, "candidates": []}
         return {"kind": "wet_goop_no_recipe", "stats": stats, "candidates": [],
                 "target": config["wet_goop_target"]}
-    minimum = min(candidate["conflict"] for candidate in candidates)
-    candidates = [c for c in candidates if c["conflict"] == minimum]
+    matched = candidates
+    minimum = min(candidate["conflict"] for candidate in matched)
+    candidates = [c for c in matched if c["conflict"] == minimum]
+    after_conflict = candidates
     highest = max(c["recipe"]["parse_priority"] for c in candidates)
     candidates = [c for c in candidates if c["recipe"]["parse_priority"] == highest]
+    after_priority = candidates
     beaten = {name for c in candidates for name in c["recipe"]["overrides"]}
     candidates = [c for c in candidates if c["recipe"]["id"] not in beaten] or candidates
     targets = [c["target"] for c in candidates]
     target = min(targets) if all(t is not None for t in targets) else None
-    return {"kind": "recipe", "stats": stats, "candidates": candidates, "target": target}
+    return {"kind": "recipe", "stats": stats, "candidates": candidates, "target": target,
+            "competition": {"matched": matched, "after_conflict": after_conflict,
+                            "after_priority": after_priority, "finalists": candidates}}
 
 
 def frozen(instance, key, generator):
@@ -255,6 +335,48 @@ def frozen(instance, key, generator):
     if key not in values:
         values[key] = generator()
     return values[key]
+
+
+def produced_item(recipe, dish_name, ingredients):
+    """Return an inventory item for recipes that explicitly produce one."""
+    if recipe.get("output_item"):
+        name = recipe["output_item"]
+        return {"id": name, "fixed": ingredients[name]["fixed"]}
+    if recipe.get("intermediate_output"):
+        source = ingredients[dish_name]["source"]
+        return {"id": dish_name, "fixed": ingredients[source]["fixed"]}
+    return None
+
+
+def assemble(instance, ingredients=None, recipes=None, config=None, rng=None):
+    """Resolve a sandbox dish from recipe rules without a cooking check."""
+    if "result" in instance:
+        return instance["result"]
+    if ingredients is None or recipes is None or config is None:
+        ingredients, recipes, config = load_tables()
+    rng = rng or random
+    view = preview(instance["ingredients"], ingredients, recipes, config)
+    if view["kind"] == "processed":
+        result = {"status": "processed", "item": view["item"],
+                  "produced_item": view["item"]}
+    elif view["kind"] == "wet_goop_no_recipe":
+        result = {"status": "assembled", "recipe_id": None, "name": "潮湿黏糊",
+                  "spec": None, "matched_count": 0, "finalist_count": 0}
+    else:
+        pool = view["candidates"]
+        selected_id = frozen(instance, "candidate_choice", lambda: rng.choice(pool)["recipe"]["id"])
+        selected = next(candidate for candidate in pool if candidate["recipe"]["id"] == selected_id)
+        recipe = selected["recipe"]
+        result = {"status": "assembled", "recipe_id": recipe["id"],
+                  "name": display_name(recipe, view["stats"]), "spec": recipe["spec"],
+                  "matched_count": len(view["competition"]["matched"]),
+                  "finalist_count": len(pool),
+                  "effects": settle_effects(recipe, config, items=instance["ingredients"], ingredients=ingredients)}
+        item = produced_item(recipe, result["name"], ingredients)
+        if item:
+            result["produced_item"] = item
+    instance["result"] = result
+    return result
 
 
 def _weighted_quality(rank, config, rng):
@@ -282,6 +404,79 @@ def display_name(recipe, stats):
     return recipe["name"]
 
 
+def settle_effects(recipe, config, quality="普通的", large=False, rng=None, items=None, ingredients=None):
+    """Settle configured food effects without turning Budget into an effect."""
+    rng = rng or random
+    base = recipe.get("base_effect", {})
+    quality_scale = config["quality_multiplier"].get(quality, 1)
+    positive_scale = quality_scale * (1.5 if large else 1)
+    mood = base.get("mood")
+    effects = {
+        "energy": base.get("energy"),
+        "mood": mood * positive_scale if mood is not None and mood > 0 else mood,
+        "fullness": base.get("fullness") * (2 if large else 1)
+                    if base.get("fullness") is not None else None,
+        "positive_probabilities": {}, "positive_layers": {},
+        "probabilistic_layers": {},
+        "effect_durations": dict(recipe.get("effect_durations", {})),
+        "negative_effects": dict(recipe.get("negative_effects", {})),
+        "negative_outcome_groups": list(recipe.get("negative_outcome_groups", [])),
+        "effect_notes": list(recipe.get("effect_notes", [])),
+        "special_effects": list(recipe.get("special_effects", [])),
+    }
+    names = {_item_id(item) for item in (items or [])}
+    for rule in recipe.get("conditional_effects", []):
+        active = rule.get("ingredient") in names
+        if rule.get("signal") and items:
+            if ingredients is None:
+                ingredients = load_tables()[0]
+            active = sum(ingredients[_item_id(item)]["signals"].get(rule["signal"], 0)
+                         for item in items) >= 1
+        if active:
+            effects["special_effects"].append(rule["effect"])
+    for name, probability in recipe.get("positive_probabilities", {}).items():
+        effects["positive_probabilities"][name] = min(1.0, probability * positive_scale)
+    for name, rule in recipe.get("probabilistic_layers", {}).items():
+        effects["probabilistic_layers"][name] = {
+            "probability": min(1.0, rule["probability"] * positive_scale),
+            "layers": rule["layers"],
+        }
+    layers = dict(recipe.get("positive_layers", {}))
+    for tag in recipe.get("special_effects", []):
+        if tag.startswith("ritual_"):
+            layers["ritual"] = int(tag.split("_")[1])
+    for name, amount in layers.items():
+        scaled = amount * positive_scale
+        whole = int(math.floor(scaled))
+        result = whole + int(rng.random() < scaled - whole)
+        effects["positive_layers"][name] = min(config["ritual_cap"], result) if name == "ritual" else result
+    return effects
+
+
+def happiness_after_action(current_mood, active, config):
+    """Apply the confirmed end-of-action rule to the current Mood value."""
+    return current_mood * config["happiness_action_mood_multiplier"] if active else current_mood
+
+
+def ritual_after_short_rest(stacks, config):
+    return int(math.floor(stacks / config["ritual_short_rest_divisor"]))
+
+
+def meaning_on_receive(current_mood, pathological, config):
+    if pathological:
+        return {"mood": current_mood * config["meaning_mood_multiplier"],
+                "insurance_days": 0, "extra_stability_check": True}
+    return {"mood": current_mood, "insurance_days": config["meaning_duration_days"],
+            "extra_stability_check": False}
+
+
+def meaning_on_pathological_entry(current_mood, insurance_days, config):
+    if insurance_days <= 0:
+        return {"blocked": False, "mood": current_mood, "insurance_days": 0}
+    return {"blocked": True, "mood": current_mood * config["meaning_mood_multiplier"],
+            "insurance_days": 0}
+
+
 def cook(instance, dice_faces, cooking_level, skill_fixed=0, energy=None,
          ingredients=None, recipes=None, config=None, rng=None):
     """Settle one pending instance; the same instance always returns its first result."""
@@ -295,7 +490,8 @@ def cook(instance, dice_faces, cooking_level, skill_fixed=0, energy=None,
     if view["kind"] == "processed":
         if energy is not None and energy < 1:
             return {"status": "insufficient_energy", "energy_cost": 1}
-        result = {"status": "processed", "item": view["item"], "energy_cost": 1}
+        result = {"status": "processed", "item": view["item"],
+                  "produced_item": view["item"], "energy_cost": 1}
         instance["result"] = result
         return result
     if view["target"] is None:
@@ -336,18 +532,22 @@ def cook(instance, dice_faces, cooking_level, skill_fixed=0, energy=None,
     recipe = selected["recipe"] if selected else None
     satiety = config["specs"][recipe["spec"]]["satiety"] * (2 if large else 1) if recipe and recipe["spec"] else None
     base_budget = recipe["Budget"] if recipe else None
-    multiplier = config["quality_multiplier"].get(quality)
+    settled_effects = settle_effects(recipe, config, quality, large, rng, items, ingredients) if recipe else None
+    name = display_name(recipe, stats) if recipe else "潮湿黏糊"
     result = {
         "status": "cooked", "recipe_id": recipe["id"] if recipe else None,
-        "name": display_name(recipe, stats) if recipe else "潮湿黏糊", "quality": quality,
+        "name": name, "spec": recipe["spec"] if recipe else None, "quality": quality,
         "rank": rank, "rolls": rolls, "score": score, "target": view["target"],
         "conflict": conflict, "large_portion": large, "satiety": satiety,
         "base_budget": base_budget,
-        "final_budget": base_budget * multiplier if base_budget is not None and multiplier is not None else None,
-        "effect_probability_multiplier": 1.5 if large else 1,
+        "final_budget": base_budget,
+        "effects": settled_effects,
         "xp_delta": config["result_xp"][rank] + (config["quality_xp_per_satiety"][quality] * satiety if satiety is not None else 0),
         "energy_cost": cost,
     }
+    item = produced_item(recipe, name, ingredients) if recipe else None
+    if item:
+        result["produced_item"] = item
     instance["result"] = result
     return result
 
@@ -400,17 +600,21 @@ def quick_cook(instance, recipe_id, mastery, quality="普通的", energy=None,
         final_quality = quality
     large = frozen(instance, "large_portion_roll", lambda: count >= 8 or count >= 6 and rng.random() < .5)
     satiety = config["specs"][recipe["spec"]]["satiety"] * (2 if large else 1)
+    settled_effects = settle_effects(recipe, config, final_quality, large, rng, items, ingredients)
+    name = display_name(recipe, stats)
     result = {
-        "status": "cooked", "recipe_id": recipe_id, "name": display_name(recipe, stats),
+        "status": "cooked", "recipe_id": recipe_id, "name": name, "spec": recipe["spec"],
         "quality": final_quality, "rank": None, "rolls": [], "score": None, "target": None,
         "conflict": conflict, "large_portion": large,
         "satiety": satiety, "base_budget": recipe["Budget"],
-        "final_budget": recipe["Budget"] * config["quality_multiplier"][final_quality]
-                        if final_quality in config["quality_multiplier"] else None,
-        "effect_probability_multiplier": 1.5 if large else 1,
+        "final_budget": recipe["Budget"],
+        "effects": settled_effects,
         "xp_delta": config["quality_xp_per_satiety"][final_quality] * satiety,
         "energy_cost": 1,
     }
+    item = produced_item(recipe, name, ingredients)
+    if item:
+        result["produced_item"] = item
     instance["result"] = result
     return result
 

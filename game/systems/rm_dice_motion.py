@@ -5,17 +5,21 @@ import copy
 
 STEP = 1.0 / 120
 VIEW = (0, -.819, .574)
-TABLE_LIMITS = (4.1, 1.5)
+TABLE_LIMITS = (3.94, 1.5)
 
 
-def camera(progress=1.0, selection=False):
+def camera(progress=1.0, selection=False, pitch_end=90):
     """Shared orthographic camera; the two screens meet at the same pixel pose."""
     t = max(0, min(1, progress))
     t = t*t*(3-2*t)
-    pitch = math.radians(22+68*t)
+    pitch = math.radians(22+(pitch_end-22)*t)
+    # Both stages use the same screen-space origin at the handoff. The
+    # selection panel starts at 40 + 36 + 310, the full-screen stage at 375.
+    start_y = 180 + (40 + 36 + 310) - 375
+    center_y = 180 if selection else start_y + (350 - start_y)*t
     return dict(view=(0,-math.cos(pitch),math.sin(pitch)),
-                up=(0,math.sin(pitch),math.cos(pitch)),scale=112+14*t,
-                center=(968,175 if selection else 340+10*t))
+                up=(0,math.sin(pitch),math.cos(pitch)),scale=100+12*t,
+                center=(968,center_y))
 
 
 def staging_pose(model):
@@ -210,16 +214,19 @@ def step(world):
             p[i] += v[i]*STEP
             omega[i] *= .999
         ground_contact(body,world)
-        # Table rails use the same die radius as the pairwise broad phase.
+        # Slow outward travel through the ink margin before reaching its limit.
         for i, limit in enumerate(TABLE_LIMITS):
+            if p[i]*v[i] <= 0:
+                continue
+            margin = max(0.0,min(1.0,(abs(p[i])-limit+.52)/.52))
+            v[i] *= 1.0-STEP*11.0*margin*margin
             if abs(p[i]) > limit:
                 p[i] = math.copysign(limit,p[i])
-                if p[i]*v[i] > 0:
-                    v[i] *= -.38
-                    omega[2] += v[i]*.6
-                    if abs(v[i]) > .1:
-                        body['sleep'] = 0.0
-                    world['contacts'] += 1
+                v[i] *= -.14
+                omega[2] += v[i]*.6
+                if abs(v[i]) > .1:
+                    body['sleep'] = 0.0
+                world['contacts'] += 1
     # Presentation uses spherical pair contacts; the exported convex vertices
     # still determine ground contact and drawing. Three dice do not need a SDK.
     for i, a in enumerate(bodies):

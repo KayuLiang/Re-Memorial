@@ -1,6 +1,9 @@
 # Re: Memorial demo script.
 
 define system = Character("系统提示")
+
+# Scene titles and timestamps use their own screen, separate from notebook dialogue.
+define story_centered = Character(None, what_style="centered_text", window_style="centered_window", screen="story_centered_say", statement_name="say-centered")
 define mystery = Character("？？？")
 define god = Character("“山神”")
 define doctor = Character("医生")

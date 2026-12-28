@@ -1,0 +1,4630 @@
+{
+  "version": "2026-09-28-final",
+  "source": "用户批准按最后一版定稿；优先保留0.5.3逐菜批准值",
+  "recipes": {
+    "recipe_000": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "excitement": 1
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "过量饮用有心悸风险。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.5,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_001": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort",
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "excitement": 1
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "不触发普通咖啡的心悸副作用。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 2.5,
+        "remaining": -1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_002": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "tea_focus",
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_003": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort",
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.5,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_004": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort",
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.0,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 2.0,
+        "manual_bonus": 0,
+        "spent": 1.5,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_005": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort",
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.5,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_006": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_007": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "cooling_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_008": {
+      "spec": "饮料",
+      "Technique": -0.4,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 4,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 0,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": -1.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_009": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_010": {
+      "spec": "饮料",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 6,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 5,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 1.0,
+        "remaining": 1.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_011": {
+      "spec": "饮料",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "cooling_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 5
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "按酒精规则结算。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 6,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 1,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.2,
+        "remaining": 0.3,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_012": {
+      "spec": "饮料",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 5
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [
+        {
+          "palpitations": 0.15,
+          "dissipation": 0.15
+        }
+      ],
+      "effect_notes": [
+        "不获得兴奋；按1杯酒精结算。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 6,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 3,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.45,
+        "remaining": 0.05,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_013": {
+      "spec": "饮料",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "cooling_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 5
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "按酒精规则结算。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.5,
+      "Target": 6,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 0,
+        "mood": 1,
+        "fullness": 1
+      },
+      "effect_budget": {
+        "formula": 1.5,
+        "manual_bonus": 0,
+        "spent": 1.2,
+        "remaining": 0.3,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_014": {
+      "spec": "简餐",
+      "Technique": -0.4,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 9,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_015": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_016": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_017": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_018": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_019": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_020": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_021": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_022": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.125,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.125,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.125,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_023": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_024": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_025": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_026": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 19,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_027": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_028": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_029": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_030": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_031": {
+      "spec": "简餐",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 13,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_032": {
+      "spec": "简餐",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 13,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_033": {
+      "spec": "简餐",
+      "Technique": -0.1,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 13,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_034": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {
+        "ritual": 3
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 4.1,
+        "remaining": -0.1,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_035": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 4.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_036": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 4.5,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_037": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort",
+        "cooling_drink"
+      ],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.7,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 2.7,
+        "manual_bonus": 0,
+        "spent": 2.75,
+        "remaining": -0.05,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_038": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.7,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 2.7,
+        "manual_bonus": 0,
+        "spent": 2.75,
+        "remaining": -0.05,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_039": {
+      "spec": "简餐",
+      "Technique": -0.1,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 13,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_040": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_041": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.7,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 2.7,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.7,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_042": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.7,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 2.7,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.7,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_043": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_044": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3,
+        "remaining": 1,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_045": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_046": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_047": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_048": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_049": {
+      "spec": "甜品",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {
+        "ritual": 3
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 21,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.85,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_050": {
+      "spec": "甜品",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {
+        "ritual": 3
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 21,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.85,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_051": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.35,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 3.35,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.35,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_052": {
+      "spec": "简餐",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_053": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.4,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 1.4,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": -0.6,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_054": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.05,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 2.05,
+        "manual_bonus": 0,
+        "spent": 3.25,
+        "remaining": -1.2,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_055": {
+      "spec": "甜品",
+      "Technique": 0.05,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.05,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 2.05,
+        "manual_bonus": 0,
+        "spent": 3.25,
+        "remaining": -1.2,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_056": {
+      "spec": "甜品",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.65,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.65,
+        "manual_bonus": 0,
+        "spent": 4.6,
+        "remaining": 0.05,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_057": {
+      "spec": "甜品",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.65,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.65,
+        "manual_bonus": 0,
+        "spent": 4.6,
+        "remaining": 0.05,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_058": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 19,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 4.0,
+        "remaining": 0.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_059": {
+      "spec": "简餐",
+      "Technique": 0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_060": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "可作为原料继续烹饪。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "按熟制物品结算",
+      "base_effect": {
+        "mood": 1
+      }
+    },
+    "recipe_061": {
+      "spec": "简餐",
+      "Technique": -0.2,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.125,
+      "Target": 12,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.125,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.125,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_062": {
+      "spec": "简餐",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 13,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 4.0,
+        "remaining": -0.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_063": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_064": {
+      "spec": "甜品",
+      "Technique": -0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {
+        "joy": {
+          "probability": 0.5,
+          "layers": 1
+        }
+      },
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.4,
+      "Target": 13,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 1.4,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": -0.6,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_065": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_066": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_067": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_068": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_069": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_070": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_071": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "meaning": 0.25
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.875,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.875,
+        "manual_bonus": 0,
+        "spent": 5.6,
+        "remaining": 0.275,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_072": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 6.25,
+      "Target": 24,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 6.25,
+        "manual_bonus": 0,
+        "spent": 5.0,
+        "remaining": 1.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_073": {
+      "spec": "甜品",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.4,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 1,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 1.4,
+        "manual_bonus": 0,
+        "spent": 1.2,
+        "remaining": 0.2,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_074": {
+      "spec": "甜品",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.4,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 1,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 1.4,
+        "manual_bonus": 0,
+        "spent": 1.2,
+        "remaining": 0.2,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_075": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_076": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_077": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_078": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_079": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_080": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_081": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_082": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_083": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.875,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.875,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.875,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_084": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.625,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.625,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.625,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_085": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_086": {
+      "spec": "简餐",
+      "Technique": 0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.5,
+      "Target": 20,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.5,
+        "manual_bonus": 0,
+        "spent": 5.5,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_087": {
+      "spec": "简餐",
+      "Technique": 0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_088": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 19,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 4.5,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_089": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 6.0,
+      "Target": 28,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 6.0,
+        "manual_bonus": 0,
+        "spent": 6.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_090": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 7.0,
+      "Target": 30,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 7.0,
+        "manual_bonus": 0,
+        "spent": 6.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_091": {
+      "spec": "盛宴",
+      "Technique": 0.3,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 39,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 8.5,
+        "remaining": 1.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_092": {
+      "spec": "盛宴",
+      "Technique": 0.3,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "meaning": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 39,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 10.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_093": {
+      "spec": "盛宴",
+      "Technique": 0.3,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 15
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 39,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 9.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_094": {
+      "spec": "盛宴",
+      "Technique": 0.3,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 15
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 39,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 9.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_095": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 9.0,
+      "Target": 35,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 9.0,
+        "manual_bonus": 0,
+        "spent": 6.0,
+        "remaining": 3.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_096": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 11.0,
+      "Target": 40,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 11.0,
+        "manual_bonus": 0,
+        "spent": 6.0,
+        "remaining": 5.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_097": {
+      "spec": "盛宴",
+      "Technique": 0.3,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "meaning": 0.5
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 12.0,
+      "Target": 44,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 12.0,
+        "manual_bonus": 0,
+        "spent": 10.0,
+        "remaining": 2.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_098": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 1.75,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 3,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 1.75,
+        "manual_bonus": 0,
+        "spent": 1.6,
+        "remaining": 0.15,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_099": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_100": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_101": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_102": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.625,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.625,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.625,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_103": {
+      "spec": "简餐",
+      "Technique": -0.3,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 10,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_104": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.875,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.875,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.875,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_105": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.875,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.875,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.875,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_106": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.625,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.625,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.625,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_107": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.125,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.125,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.125,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_108": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.125,
+      "Target": 20,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.125,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.125,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_109": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.875,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.875,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.875,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_110": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_111": {
+      "spec": "简餐",
+      "Technique": 0.1,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 4.5,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_112": {
+      "spec": "简餐",
+      "Technique": -0.2,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "cooling_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 6.25,
+      "Target": 16,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 6.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 3.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_113": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.125,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.125,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 2.125,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_114": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_115": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort",
+        "warm_drink"
+      ],
+      "positive_probabilities": {
+        "meaning": 0.25
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.5,
+      "Target": 21,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.5,
+        "manual_bonus": 0,
+        "spent": 5.5,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_116": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "按酒精规则结算。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.75,
+      "Target": 19,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.75,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_117": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_118": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 2.5,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 2.5,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 0.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_119": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.875,
+      "Target": 23,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.875,
+        "manual_bonus": 0,
+        "spent": 5.0,
+        "remaining": 0.875,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_120": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 6.625,
+      "Target": 25,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 6.625,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 3.625,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_121": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "spicy"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "luck": 1
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.125,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 5.125,
+        "manual_bonus": 0,
+        "spent": 2.0,
+        "remaining": 3.125,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算",
+        "unpriced_effects": [
+          "幸运"
+        ]
+      }
+    },
+    "recipe_122": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.375,
+      "Target": 18,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.375,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.375,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_123": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_124": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 17,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_125": {
+      "spec": "简餐",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "实际使用兽奶时获得奶类舒缓。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 17,
+      "budget_bonus": 0,
+      "conditional_effects": [
+        {
+          "ingredient": "兽奶",
+          "effect": "dairy_comfort"
+        }
+      ],
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 2.5,
+        "remaining": 0.75,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_126": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "结构菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 28,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 5,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 4.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_127": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 38,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 8.5,
+        "remaining": 1.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_128": {
+      "spec": "盛宴",
+      "Technique": 0.3,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 15
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 39,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 9.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_129": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "使用辣味材料时带来辛辣感。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 11.5,
+      "Target": 41,
+      "budget_bonus": 0,
+      "conditional_effects": [
+        {
+          "signal": "spicy_degree",
+          "effect": "spicy"
+        }
+      ],
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 11.5,
+        "manual_bonus": 0,
+        "spent": 6.0,
+        "remaining": 5.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_130": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 15
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 38,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 9.0,
+        "remaining": 1.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_131": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "meaning": 0.5
+      },
+      "positive_layers": {
+        "ritual": 15
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 38,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 0,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 10.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_132": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 38,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 6.0,
+        "remaining": 4.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_133": {
+      "spec": "盛宴",
+      "Technique": 0.25,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "happiness": 1
+      },
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [
+        "使用辣味材料时带来辛辣感。"
+      ],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 10.0,
+      "Target": 38,
+      "budget_bonus": 0,
+      "conditional_effects": [
+        {
+          "signal": "spicy_degree",
+          "effect": "spicy"
+        }
+      ],
+      "base_effect": {
+        "energy": 3,
+        "mood": 15,
+        "fullness": 5
+      },
+      "effect_budget": {
+        "formula": 10.0,
+        "manual_bonus": 0,
+        "spent": 8.5,
+        "remaining": 1.5,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_134": {
+      "spec": "甜品",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "dairy_comfort"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.325,
+      "Target": 20,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.325,
+        "manual_bonus": 0,
+        "spent": 3.5,
+        "remaining": 0.825,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_135": {
+      "spec": "甜品",
+      "Technique": 0.2,
+      "dish_class": "特殊菜",
+      "special_effects": [],
+      "positive_probabilities": {
+        "meaning": 0.25
+      },
+      "positive_layers": {
+        "ritual": 3
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {},
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 5.65,
+      "Target": 22,
+      "budget_bonus": 1,
+      "base_effect": {
+        "energy": 1,
+        "mood": 0,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.65,
+        "manual_bonus": 1,
+        "spent": 5.6,
+        "remaining": 0.05,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_136": {
+      "spec": "甜品",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "cooling_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 19,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 4.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_137": {
+      "spec": "甜品",
+      "Technique": 0.15,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "cooling_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {
+        "ritual": 10
+      },
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "cooling_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 4.0,
+      "Target": 19,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 5,
+        "fullness": 2
+      },
+      "effect_budget": {
+        "formula": 4.0,
+        "manual_bonus": 0,
+        "spent": 4.0,
+        "remaining": 0.0,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_138": {
+      "spec": "简餐",
+      "Technique": 0.0,
+      "dish_class": "特殊菜",
+      "special_effects": [
+        "warm_drink"
+      ],
+      "positive_probabilities": {},
+      "positive_layers": {},
+      "probabilistic_layers": {},
+      "effect_durations": {
+        "warm_drink": 2
+      },
+      "negative_effects": {},
+      "negative_outcome_groups": [],
+      "effect_notes": [],
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true,
+      "effect_status": "已定稿",
+      "Budget": 3.25,
+      "Target": 15,
+      "budget_bonus": 0,
+      "base_effect": {
+        "energy": 1,
+        "mood": 10,
+        "fullness": 3
+      },
+      "effect_budget": {
+        "formula": 3.25,
+        "manual_bonus": 0,
+        "spent": 3.0,
+        "remaining": 0.25,
+        "deficit_policy": "保留已定效果，缺口记录，不自动增预算"
+      }
+    },
+    "recipe_139": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_140": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_141": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_142": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_143": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_144": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_145": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_146": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_147": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_148": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    },
+    "recipe_149": {
+      "effect_status": "已定稿",
+      "effect_revision": "2026-09-28-final",
+      "effects_configured": true
+    }
+  },
+  "rules": {
+    "food_effect_labels": {
+      "joy": "喜悦",
+      "happiness": "幸福感",
+      "meaning": "意义感",
+      "ritual": "仪式感",
+      "dairy_comfort": "奶类舒缓",
+      "cooling_drink": "清凉",
+      "warm_drink": "温暖",
+      "luck": "幸运",
+      "excitement": "兴奋",
+      "tea_focus": "移除1层涣散",
+      "spicy": "辛辣",
+      "palpitations": "心悸",
+      "dissipation": "涣散"
+    }
+  }
+}

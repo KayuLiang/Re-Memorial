@@ -6,7 +6,12 @@
       "water_degree": 1,
       "liquid_degree": 1
     },
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "冰": {
     "fixed": 0,
@@ -101,7 +106,12 @@
     "fixed": 1,
     "categories": [],
     "signals": {},
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "蛋": {
     "fixed": 2,
@@ -109,7 +119,12 @@
       "egg"
     ],
     "signals": {},
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "兽奶": {
     "fixed": 2,
@@ -160,7 +175,12 @@
       "vegetable"
     ],
     "signals": {},
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "辣椒": {
     "fixed": 2,
@@ -370,7 +390,12 @@
       "coffee_degree": 1,
       "coffee_load": 1
     },
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "茶叶": {
     "fixed": 3,
@@ -378,7 +403,12 @@
     "signals": {
       "tea_degree": 1
     },
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "蜂蜜": {
     "fixed": 3,
@@ -393,7 +423,12 @@
     "fixed": 3,
     "categories": [],
     "signals": {},
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "鲜虾": {
     "fixed": 4,
@@ -430,7 +465,12 @@
       "oilfat_degree": 1,
       "dairy_degree": 1
     },
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "可可": {
     "fixed": 4,
@@ -439,7 +479,12 @@
       "cocoa_degree": 1,
       "cocoa_load": 1
     },
-    "processed": false
+    "processed": false,
+    "edible": false,
+    "can_continue_process": false,
+    "effect_id": "not_direct_edible",
+    "natural_effect": "不可直接食用，可以作为原料用于烹饪。",
+    "precise_effect": "不可直接食用，可以作为原料用于烹饪。"
   },
   "兽肉": {
     "fixed": 5,
@@ -580,7 +625,17 @@
     "signals": {
       "tomato_degree": 1
     },
-    "processed": true
+    "processed": true,
+    "edible": true,
+    "can_continue_process": true,
+    "effect_id": "processed_sauce",
+    "base_effect": {
+      "energy": 0,
+      "mood": 0,
+      "fullness": 1
+    },
+    "natural_effect": "可食用。饱腹感轻微。可以作为原料继续烹饪。",
+    "precise_effect": "可食用。食用后，心境不变；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。可以作为原料继续烹饪。"
   },
   "老干爹辣椒酱": {
     "fixed": 2,
@@ -589,6 +644,156 @@
       "spicy_degree": 1,
       "spicy_load": 1
     },
-    "processed": true
+    "processed": true,
+    "edible": true,
+    "can_continue_process": true,
+    "effect_id": "raw_negative_spicy",
+    "base_effect": {
+      "energy": 0,
+      "mood": -1,
+      "fullness": 1
+    },
+    "natural_effect": "可食用。直接食用会略微降低心境，饱腹感轻微。炎热天气下食用可能带来额外负担。可以作为原料继续烹饪。",
+    "precise_effect": "可食用。食用后，心境−1；若当前饥饿>0，则饥饿−1，否则增加1点饱腹进度。夏季食用时，中暑保底进度+1。可以作为原料继续烹饪。"
+  },
+  "熟青菜": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "青菜"
+  },
+  "熟土豆": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "土豆"
+  },
+  "熟番茄": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {
+      "tomato_degree": 1
+    },
+    "processed": true,
+    "source": "番茄"
+  },
+  "熟洋葱": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "洋葱"
+  },
+  "熟茄子": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "茄子"
+  },
+  "熟辣椒": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {
+      "spicy_degree": 1,
+      "spicy_load": 1
+    },
+    "processed": true,
+    "source": "辣椒"
+  },
+  "熟胡萝卜": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "胡萝卜"
+  },
+  "熟白萝卜": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "白萝卜"
+  },
+  "熟南瓜": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "南瓜"
+  },
+  "熟玉米": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "玉米"
+  },
+  "熟普通蘑菇": {
+    "fixed": 2,
+    "categories": [
+      "mushroom"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "普通蘑菇"
+  },
+  "熟西兰花": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "西兰花"
+  },
+  "熟莲藕": {
+    "fixed": 2,
+    "categories": [
+      "vegetable"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "莲藕"
+  },
+  "熟松茸": {
+    "fixed": 6,
+    "categories": [
+      "mushroom"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "松茸"
+  },
+  "熟松露": {
+    "fixed": 6,
+    "categories": [
+      "mushroom"
+    ],
+    "signals": {},
+    "processed": true,
+    "source": "松露"
   }
 }

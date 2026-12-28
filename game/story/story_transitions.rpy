@@ -9,7 +9,7 @@ label story_time_transition(time_text):
     hide pal
 
     pause 0.4
-    centered "[time_text]"
+    story_centered "[time_text]"
     pause 0.4
 
     $ story_hud_hidden = False

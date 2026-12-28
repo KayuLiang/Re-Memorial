@@ -1,0 +1,153 @@
+{
+  "library": "Material Design Icons by Pictogrammers",
+  "license_source": "https://github.com/Templarian/MaterialDesign/blob/master/LICENSE",
+  "retrieved": "2026-09-26",
+  "icons": [
+    {
+      "name": "book-open-page-variant",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/book-open-page-variant.svg",
+      "file": "mdi/book-open-page-variant.svg"
+    },
+    {
+      "name": "archive",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/archive.svg",
+      "file": "mdi/archive.svg"
+    },
+    {
+      "name": "close",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/close.svg",
+      "file": "mdi/close.svg"
+    },
+    {
+      "name": "chevron-left",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/chevron-left.svg",
+      "file": "mdi/chevron-left.svg"
+    },
+    {
+      "name": "chevron-right",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/chevron-right.svg",
+      "file": "mdi/chevron-right.svg"
+    },
+    {
+      "name": "magnify",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/magnify.svg",
+      "file": "mdi/magnify.svg"
+    },
+    {
+      "name": "delete",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/delete.svg",
+      "file": "mdi/delete.svg"
+    },
+    {
+      "name": "information",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/information.svg",
+      "file": "mdi/information.svg"
+    },
+    {
+      "name": "exit-to-app",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/exit-to-app.svg",
+      "file": "mdi/exit-to-app.svg"
+    },
+    {
+      "name": "pot-steam",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/pot-steam.svg",
+      "file": "mdi/pot-steam.svg"
+    },
+    {
+      "name": "noodles",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/noodles.svg",
+      "file": "mdi/noodles.svg"
+    },
+    {
+      "name": "rice",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/rice.svg",
+      "file": "mdi/rice.svg"
+    },
+    {
+      "name": "fish",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/fish.svg",
+      "file": "mdi/fish.svg"
+    },
+    {
+      "name": "egg",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/egg.svg",
+      "file": "mdi/egg.svg"
+    },
+    {
+      "name": "food-apple",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/food-apple.svg",
+      "file": "mdi/food-apple.svg"
+    },
+    {
+      "name": "mushroom",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/mushroom.svg",
+      "file": "mdi/mushroom.svg"
+    },
+    {
+      "name": "chili-hot",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/chili-hot.svg",
+      "file": "mdi/chili-hot.svg"
+    },
+    {
+      "name": "carrot",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/carrot.svg",
+      "file": "mdi/carrot.svg"
+    },
+    {
+      "name": "food-drumstick",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/food-drumstick.svg",
+      "file": "mdi/food-drumstick.svg"
+    },
+    {
+      "name": "fruit-grapes",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/fruit-grapes.svg",
+      "file": "mdi/fruit-grapes.svg"
+    },
+    {
+      "name": "fruit-pineapple",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/fruit-pineapple.svg",
+      "file": "mdi/fruit-pineapple.svg"
+    },
+    {
+      "name": "fruit-watermelon",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/fruit-watermelon.svg",
+      "file": "mdi/fruit-watermelon.svg"
+    },
+    {
+      "name": "fruit-citrus",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/fruit-citrus.svg",
+      "file": "mdi/fruit-citrus.svg"
+    },
+    {
+      "name": "cup-water",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/cup-water.svg",
+      "file": "mdi/cup-water.svg"
+    },
+    {
+      "name": "bottle-tonic",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/bottle-tonic.svg",
+      "file": "mdi/bottle-tonic.svg"
+    },
+    {
+      "name": "cube-outline",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/cube-outline.svg",
+      "file": "mdi/cube-outline.svg"
+    },
+    {
+      "name": "food-steak",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/food-steak.svg",
+      "file": "mdi/food-steak.svg"
+    },
+    {
+      "name": "fruit-pear",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/fruit-pear.svg",
+      "file": "mdi/fruit-pear.svg"
+    },
+    {
+      "name": "food-variant",
+      "source": "https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/food-variant.svg",
+      "file": "mdi/food-variant.svg"
+    }
+  ],
+  "approval": "用户于2026-09-27批准候选图标板整套接入"
+}

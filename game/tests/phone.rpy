@@ -71,10 +71,10 @@ testcase phone.interaction:
     assert eval phone_preview("ami") == "暂无消息"
     run Show("phone_panel")
     pause .4
-    assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_FULL
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_FULL]) < 1
+    assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
+    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
     screenshot "E:/ChatGPT/Temp/rememorial-upper-focus/home.png"
-    click id "phone_app_messages"
+    click "信息"
     assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
     pause .3
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
@@ -95,6 +95,7 @@ testcase phone.interaction:
     click "阅读下一条消息"
     pause .3
     assert eval len(phone_history("ami")) == 2
+    screenshot "E:/ChatGPT/Temp/rememorial-phone-controls/chat-two-messages.png"
     run Function(renpy.save, "phone-count-two")
     run SetVariable("phone_story_ami_count", 4)
     run Function(renpy.load, "phone-count-two")
@@ -112,43 +113,30 @@ testcase phone.interaction:
     pause .3
     assert eval len(phone_history("ami")) == 4
     assert not id "phone_send"
+    assert id "phone_reply_prompt"
     screenshot "E:/ChatGPT/Temp/rememorial-upper-focus/chat.png"
-    click "继续"
+    screenshot "E:/ChatGPT/Temp/rememorial-phone-fixed-reply/reply-prompt.png"
+    click "继续阅读"
     assert screen "phone_panel_background" layer "master"
     assert "独白测试。"
     pause .3
     screenshot "E:/ChatGPT/Temp/rememorial-phone-focus/monologue.png"
-    advance until screen "story_phone_reply_overlay"
-    assert id "story_phone_reply_option_0"
-    assert not id "phone_send"
-    pause .3
-    assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
-    assert eval renpy.get_screen_variable("phone_scroll", "phone_panel").value >= renpy.get_screen_variable("phone_scroll", "phone_panel").range - 8
-    screenshot "E:/ChatGPT/Temp/rememorial-upper-focus/reply.png"
     run Function(renpy.save, "phone-ready")
-    run Function(phone_send_story_ami_reply)
+    click pos (1280, 720)
+    pause until screen "phone_story_sent_wait"
+    assert not screen "story_phone_reply_overlay"
+    assert not id "story_phone_reply_option_0"
+    assert eval phone_story_ami_sent and len(phone_history("ami")) == 5
     run Function(renpy.load, "phone-ready")
     pause .3
-    assert eval phone_story_ami_reply_ready and not phone_story_ami_sent
-    assert id "story_phone_reply_option_0"
-    assert not id "phone_send"
-    # Reply choices cannot exit the story; the phone remains at CONTENT.
-    keysym "K_ESCAPE"
-    assert screen "story_phone_reply_overlay"
-    click pos (1770, 100)
-    assert screen "story_phone_reply_overlay"
-    assert id "story_phone_reply_option_0"
-    assert not id "phone_send"
-    click "谢谢你给我送的衣服，很合身。我马上出来了。"
-    pause .05
+    assert "独白测试。"
     assert eval not phone_story_ami_sent and len(phone_history("ami")) == 4
-    assert eval phone_reply_sending
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
-    # Repeated clicks at the choice position while fading cannot send twice.
     click pos (1280, 720)
-    pause .28
+    pause until screen "phone_story_sent_wait"
     assert not screen "story_phone_reply_overlay"
+    assert not id "story_phone_reply_option_0"
+    keysym "K_ESCAPE"
+    assert screen "phone_story_sent_wait"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
     assert eval renpy.get_screen_variable("phone_scroll", "phone_panel").value >= renpy.get_screen_variable("phone_scroll", "phone_panel").range - 8
@@ -158,6 +146,14 @@ testcase phone.interaction:
     assert eval phone_story_ami_sent and len(phone_history("ami")) == 5
     screenshot "E:/ChatGPT/Temp/rememorial-upper-focus/sent.png"
     pause .5
+    assert screen "phone_story_sent_wait"
+    assert screen "phone_panel"
+    assert id "phone_continue"
+    assert not "回复完成。"
+    screenshot "E:/ChatGPT/Temp/rememorial-phone-advance/sent-a.png"
+    pause .35
+    screenshot "E:/ChatGPT/Temp/rememorial-phone-advance/sent-b.png"
+    click "继续剧情"
     assert "回复完成。"
     run Function(renpy.save, "phone-sent")
     run SetVariable("phone_story_ami_sent", False)
@@ -170,7 +166,8 @@ testcase phone.interaction:
     click "返回"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "返回"
-    click id "phone_app_calculator"
+    scroll amount 100 pos (1280, 960)
+    click "计算器"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "7"
     click "*"
@@ -183,6 +180,61 @@ testcase phone.interaction:
     run SetVariable("current_time_minutes", 14 * 60 + 30)
     assert eval phone_clock_text() == "14:30"
     click id "phone_close"
+
+label rm_phone_test_wheel_scene:
+    $ _autosave = False
+    $ opening_active = False
+    $ story_hud_hidden = False
+    scene bg bathroom
+    "滚轮测试：前一条。"
+    "滚轮测试：当前行。"
+    "滚轮测试：后一条。"
+    return
+
+testcase phone.wheel_isolation:
+    run Start("rm_phone_test_wheel_scene")
+    advance until "滚轮测试：当前行。"
+    assert "滚轮测试：当前行。"
+    advance until "滚轮测试：后一条。"
+    assert "滚轮测试：后一条。"
+    run Rollback(force=True)
+    assert "滚轮测试：当前行。"
+    run Show("phone_panel")
+    pause .4
+    assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
+    screenshot "E:/ChatGPT/Temp/rememorial-phone-scroll/home.png"
+    scroll amount -3 pos (1770, 100)
+    scroll amount 3 pos (1770, 100)
+    assert screen "phone_panel"
+    assert eval _last_say_what == "滚轮测试：当前行。"
+    scroll amount 100 pos (1280, 960)
+    assert screen "phone_panel"
+    assert eval _last_say_what == "滚轮测试：当前行。"
+    screenshot "E:/ChatGPT/Temp/rememorial-phone-scroll/home-scrolled.png"
+    click "计算器"
+    assert eval renpy.get_screen_variable("phone_app", "phone_panel") == "calculator"
+    scroll amount -3 pos (1280, 960)
+    scroll amount 3 pos (1280, 960)
+    assert screen "phone_panel"
+    assert eval _last_say_what == "滚轮测试：当前行。"
+    run Function(phone_begin_story_ami)
+    python:
+        phone_chat_history["ami"] = list(phone_chats["ami"][:4]) * 4
+    run Function(phone_navigate, "messages", "ami")
+    pause .3
+    scroll amount -100 pos (1280, 960)
+    assert eval renpy.get_screen_variable("phone_scroll", "phone_panel").value < 1
+    scroll amount -3 pos (1280, 960)
+    assert screen "phone_panel"
+    assert eval _last_say_what == "滚轮测试：当前行。"
+    scroll amount 100 pos (1280, 960)
+    assert eval renpy.get_screen_variable("phone_scroll", "phone_panel").value >= renpy.get_screen_variable("phone_scroll", "phone_panel").range - 1
+    scroll amount 3 pos (1280, 960)
+    assert screen "phone_panel"
+    assert eval _last_say_what == "滚轮测试：当前行。"
+    run Hide("phone_panel")
+    scroll amount -1 pos (1770, 100)
+    assert "滚轮测试：前一条。"
 
 testcase phone.scrolling:
     run Start("rm_phone_test_scene")
@@ -221,25 +273,32 @@ testcase phone.rollback:
     click "阅读下一条消息"
     pause .2
     click "阅读下一条消息"
-    click "继续"
-    advance until screen "story_phone_reply_overlay"
-    assert eval phone_story_ami_reply_ready
+    click "继续阅读"
+    assert "独白测试。"
+    pause .3
+    click pos (1280, 720)
+    pause until screen "phone_story_sent_wait"
+    assert eval phone_story_ami_sent and len(phone_history("ami")) == 5
     run Rollback(force=True)
     pause .3
     assert "独白测试。"
     assert eval not phone_story_ami_reply_ready and not phone_story_ami_sent
-    advance until screen "story_phone_reply_overlay"
-    click "谢谢你给我送的衣服，很合身。我马上出来了。"
+    click pos (1280, 720)
+    pause until screen "phone_story_sent_wait"
     pause .8
+    assert screen "phone_story_sent_wait"
+    click pos (1770, 100)
     assert "回复完成。"
     run Rollback(force=True)
     pause .3
-    assert screen "story_phone_reply_overlay"
-    assert eval phone_story_ami_reply_ready and not phone_story_ami_sent
+    assert screen "phone_story_sent_wait"
+    run Rollback(force=True)
+    pause .3
+    assert "独白测试。"
+    assert eval not phone_story_ami_reply_ready and not phone_story_ami_sent
     assert eval len(phone_history("ami")) == 4
-    assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
-    click "谢谢你给我送的衣服，很合身。我马上出来了。"
+    click pos (1280, 720)
+    pause until screen "phone_story_sent_wait"
     pause .8
     assert eval len(phone_history("ami")) == 5
 
@@ -276,50 +335,53 @@ testcase phone.navigation:
     run Start("rm_phone_test_scene")
     run Show("phone_panel")
     pause .3
-    click id "phone_app_messages"
+    click "信息"
     click id "phone_contact_ami"
     pause .04
     click "返回"
     pause .04
     click "返回"
-    click id "phone_app_calculator"
+    scroll amount 100 pos (1280, 960)
+    click "计算器"
     pause .04
     click "返回"
     pause .04
-    click id "phone_app_notes"
+    click "笔记"
     pause .04
     click "返回"
     pause .3
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_FULL]) < 1
-    click id "phone_app_phone"
+    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
+    click "电话"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "返回"
-    click id "phone_app_weather"
+    click "天气"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "返回"
-    click id "phone_app_calendar"
+    click "日历"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "返回"
-    click id "phone_app_clock"
+    scroll amount 100 pos (1280, 960)
+    click "时钟"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "返回"
-    click id "phone_app_album"
+    scroll amount 100 pos (1280, 960)
+    click "相册"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     click "返回"
-    click id "phone_app_recorder"
+    click "录音机"
     assert eval renpy.get_screen_variable("phone_mode", "phone_panel") == PHONE_MODE_CONTENT
     pause .04
     click id "phone_close"
     run Show("phone_panel")
     pause .3
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_FULL]) < 1
-    click id "phone_app_notes"
+    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
+    click "笔记"
     pause .3
     assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
     click id "phone_close"
     run Show("phone_panel")
     pause .3
-    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_FULL]) < 1
+    assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
     click id "phone_close"
 
 label rm_phone_test_multiple:
@@ -358,6 +420,8 @@ testcase phone.multiple_replies:
     assert eval phone_reply_selection == 1 and phone_reply_sending
     assert eval not phone_story_ami_sent
     pause .75
+    assert screen "phone_story_sent_wait"
+    click pos (1770, 100)
     assert "选项测试完成。"
     assert eval phone_history("ami")[-1] == ("我", "测试回复二")
     assert eval phone_preview("ami") == "测试回复二"
@@ -372,6 +436,8 @@ testcase phone.direct_reply:
     pause .05
     assert eval not phone_story_ami_sent
     pause .75
+    assert screen "phone_story_sent_wait"
+    click pos (1770, 100)
     assert "选项测试完成。"
     assert eval phone_history("ami")[-1] == ("我", "测试回复三")
 
@@ -388,6 +454,8 @@ testcase phone.saving_during_fade:
     assert eval not phone_story_ami_sent and len(phone_history("ami")) == 4
     assert eval phone_reply_selection == 0 and phone_reply_sending
     pause .75
+    assert screen "phone_story_sent_wait"
+    click pos (1770, 100)
     assert "选项测试完成。"
     assert eval phone_history("ami")[-1] == ("我", "测试回复一")
     assert eval len(phone_history("ami")) == 5
@@ -410,6 +478,8 @@ testcase phone.reply_scrolling:
     assert eval abs(renpy.get_screen_variable("phone_scroll", "phone_panel").value - reply_scroll_before) < 1
     assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
     pause .5
+    assert screen "phone_story_sent_wait"
+    click pos (1770, 100)
     assert "选项测试完成。"
 
 label rm_phone_test_legacy_ready:
@@ -425,10 +495,11 @@ testcase phone.legacy_reply_entry:
     run Start("rm_phone_test_legacy_ready")
     pause .3
     assert eval phone_test_legacy_result == "reply_ready"
-    assert screen "story_phone_reply_overlay"
-    assert eval len(phone_history("ami")) == 4
+    assert screen "phone_story_sent_wait"
+    assert not screen "story_phone_reply_overlay"
+    assert eval phone_story_ami_sent and len(phone_history("ami")) == 5
     assert eval abs(phone_test_shell_y() - PHONE_MODE_Y[PHONE_MODE_CONTENT]) < 1
-    click "谢谢你给我送的衣服，很合身。我马上出来了。"
-    pause .8
+    assert screen "phone_story_sent_wait"
+    click pos (1770, 100)
     assert "回复完成。"
     assert eval len(phone_history("ami")) == 5

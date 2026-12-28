@@ -108,7 +108,7 @@ class PillboxTests(unittest.TestCase):
             state.mood = -100
             events = core.settle_medication_day(state)
             self.assertIn("withdrawal:alprazolam", events)
-            self.assertLess(state.mood, -100)
+            self.assertEqual(state.mood, -100)
             self.assertEqual(core.settle_medication_day(state), [])
             self.assertEqual(state.drug_dependence, day < 14)
         self.assertEqual(state.drug_free_days["alprazolam"], 7)

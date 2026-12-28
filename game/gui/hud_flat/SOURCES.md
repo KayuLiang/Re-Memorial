@@ -6,6 +6,9 @@ Retrieved 2026-09-19. Library icons are adapted to one shared HUD treatment.
   user-square, heart, star, lightning, play, clock-counter-clockwise.
   https://github.com/phosphor-icons/core/tree/main/assets/fill
   MIT, copyright (c) 2023 Phosphor Icons. Full license: source/PHOSPHOR-LICENSE.txt.
+- Opening signature, Phosphor Icons fill: `source/fingerprint-fill.svg`.
+  https://github.com/phosphor-icons/core/blob/main/assets/fill/fingerprint-fill.svg
+  Same MIT license. The original SVG is displayed with size and color treatment.
 - Dialogue controls, Phosphor Icons regular weight: article, eye-slash,
   arrows-clockwise, fast-forward, sliders-horizontal. Same MIT license; retained
   under source/. Restored as clean placeholders pending user-supplied artwork.

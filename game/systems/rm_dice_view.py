@@ -26,11 +26,15 @@ def rows(character, attribute="all", order="attribute", enchantment="all"):
     return sorted(result, key=key)
 
 def preview_indices(faces):
-    """D4/6: every physical face. Larger dice: five concrete faces + ellipsis."""
-    if len(faces) <= 6:
+    """Physical face preview with at most eight slots.
+
+    Values deliberately keep their stored physical order.  A dice face can be
+    modified independently of another face with the same value, so sorting or
+    de-duplicating here would make the visual summary misleading.
+    """
+    if len(faces) <= 8:
         return list(range(len(faces)))
-    ranked = sorted(range(len(faces)), key=lambda i: (faces[i], i))
-    return [ranked[round(i*(len(ranked)-1)/4)] for i in range(5)] + [None]
+    return list(range(7)) + [None]
 
 def distribution(faces):
     counts = Counter(faces)
@@ -61,18 +65,21 @@ def check_selection(character, spec, rng):
     advantage, disadvantage = rm_core.check_advantage_counts(character, spec, weather, dice)
     net = advantage - disadvantage
     modes = ["normal" for die in dice]
+    limits = rm_core.check_thresholds(character, spec, dice, weather)
+    weights = rm_core.check_score_weights(spec, dice)
+    if spec.energy_cost_override is not None:
+        cost = spec.energy_cost_override
     preview = dict(dice=dice, cost=cost, limit=limit,
-        target=rm_core.adjusted_requirement(spec.requirement, profile),
-        attribute_modifier=rm_core.attribute_modifier(character, spec.attribute, profile),
-        extra_modifier=spec.extra_modifier + rm_core.drowsiness_check_modifier(character, spec.attribute),
-        dice_multiplier=profile['dice_multiplier'],
-        final_multiplier=rm_core.check_final_multiplier(character, spec, len(dice), weather),
+        target=limits['normal'], hard_target=limits['hard'], raw_target=limits['raw'],
+        attribute_modifier=limits['fixed'], extra_modifier=spec.extra_modifier,
+        dice_multiplier=limits['multiplier'], final_multiplier=1.0,
+        score_weights=weights, thresholds=limits,
         modes=modes, advantage=advantage, disadvantage=disadvantage,
         bonus_choice_pending=net > len(spec.bonus_die_ids),
         remaining=character.energy-cost, success_probability=None, total_range=None, reason="")
     missing = rm_core.missing_required_dice_attribute(dice, spec.required_dice_attributes)
-    if len(dice) < spec.min_dice:
-        preview['reason'] = "至少选择 {} 颗骰子".format(spec.min_dice)
+    if len(dice) < rm_core.min_dice_for_check(spec, profile):
+        preview['reason'] = "至少选择 {} 颗骰子".format(rm_core.min_dice_for_check(spec, profile))
     elif missing:
         preview['reason'] = "还需一颗{}骰子".format(LABELS[missing])
     elif not weather['available']:
@@ -86,16 +93,13 @@ def check_selection(character, spec, rng):
             return preview
         targets = tuple(next(i for i, die in enumerate(dice) if die.id == die_id)
                         for die_id in spec.bonus_die_ids[:max(0, net)])
-        outcomes = (check_sum_distribution(tuple((tuple(die.faces), mode) for die, mode in zip(dice, modes)))
-                    if net == 0 else check_reroll_distribution(tuple((tuple(die.faces), mode) for die, mode in zip(dice, modes)), net, targets))
+        outcomes = (check_sum_distribution(tuple((tuple(die.faces), mode, w) for die, mode, w in zip(dice, modes, weights)))
+                    if net == 0 else check_reroll_distribution(tuple((tuple(die.faces), mode, w) for die, mode, w in zip(dice, modes, weights)), net, targets))
         success_weight = 0
         totals = []
-        for dice_total, weight in outcomes:
-            total = (preview['attribute_modifier'] + dice_total*preview['dice_multiplier'] + preview['extra_modifier'])*preview['final_multiplier']
-            totals.append(total)
-            rank = rm_core.result_rank(total, preview['target'], dice_total, dice, spec.big_failure_slack)
-            rank = rm_core.apply_mania_big_failure(rank, total, preview['target'], rm_core.mood_state(character))
-            if rank in (rm_core.RESULT_SUCCESS, rm_core.RESULT_HARD_SUCCESS, rm_core.RESULT_BIG_SUCCESS):
+        for score, weight in outcomes:
+            totals.append(score)
+            if score >= limits['normal']:
                 success_weight += weight
         preview['success_probability'] = success_weight / sum(weight for _, weight in outcomes)
         preview['total_range'] = (min(totals), max(totals))
@@ -106,7 +110,9 @@ def check_selection(character, spec, rng):
 def check_sum_distribution(dice_modes):
     """Exact integer weights, including repeated physical faces and rerolls."""
     sums = Counter({0: 1})
-    for faces, mode in dice_modes:
+    for entry in dice_modes:
+        faces, mode = entry[:2]
+        score_weight = entry[2] if len(entry)>2 else 1
         values = Counter(faces)
         if mode != "normal":
             choose = max if mode == "bonus" else min
@@ -114,7 +120,7 @@ def check_sum_distribution(dice_modes):
         combined = Counter()
         for total, weight in sums.items():
             for value, count in values.items():
-                combined[total+value] += weight*count
+                combined[total+value*score_weight] += weight*count
         sums = combined
     return tuple(sorted(sums.items()))
 
@@ -123,7 +129,8 @@ def check_sum_distribution(dice_modes):
 def check_reroll_distribution(dice_modes, net, targets=()):
     """Exact value distribution after each remaining source rerolls one invested die."""
     states = {(): 1.0}
-    for faces, mode in dice_modes:
+    for entry in dice_modes:
+        faces, mode = entry[:2]
         counts = check_sum_distribution(((faces, mode),))
         total = float(sum(weight for _, weight in counts))
         states = {prefix + (value,): probability * weight / total
@@ -141,7 +148,7 @@ def check_reroll_distribution(dice_modes, net, targets=()):
         states = advanced
     sums = Counter()
     for values, probability in states.items():
-        sums[sum(values)] += probability
+        sums[sum(v*(entry[2] if len(entry)>2 else 1) for v,entry in zip(values,dice_modes))] += probability
     return tuple(sorted(sums.items()))
 
 
@@ -195,16 +202,24 @@ def growth_comparison(die, card, face_index=None):
     """Only show deterministic changes; random targets stay explicitly random."""
     kind = card.get("type")
     faces = die.faces
+    if kind in rm_core.REPLACEMENT_FACE_BAND_WEIGHTS:
+        value = int(rm_core.replacement_face_value(card, die))
+        after = int(rm_core.clamp(value, 1, len(faces)))
+        note = "新骰面数值 {}".format(value)
+        if value > len(faces):
+            note += "，受 D{} 上限限制，实际替换为 {}。".format(len(faces), after)
+        if face_index is not None:
+            return "第{}面：{} → {}\n{}".format(face_index+1, faces[face_index], after, note)
+        target = "选择要替换的骰面。" if rm_core.card_needs_face_choice(card) else "随机替换一个骰面。"
+        return note + "\n" + target
     if kind == "upgrade_chosen_die_type":
         return "D{} → D{}；新增两面：{}、{}".format(len(faces), len(faces)+2, min(faces), max(faces))
     if face_index is not None:
         before = faces[face_index]
         if kind == "increase_chosen_face":
             after = min(len(faces), before + int(card.get("increase_amount", 1)))
-        elif kind == "replace_chosen_face_chosen_die":
-            after = int(rm_core.clamp(rm_core.replacement_face_value(card, die), 1, len(faces)))
         elif kind == "decrease_chosen_face":
-            after = max(1, before - 1)
+            after = max(1, before - int(card.get('decrease_amount',1)))
         else:
             return rm_core.card_description(card)
         return "第{}面：{} → {}（面值上限 {}）".format(face_index+1, before, after, len(faces))

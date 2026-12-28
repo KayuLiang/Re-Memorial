@@ -98,8 +98,8 @@ class CheckGrowthViewTests(unittest.TestCase):
                 self.assertEqual(player.energy,100)
                 result = core.perform_check(player,spec,rng)
                 self.assertEqual(preview['target'],result.requirement)
-                self.assertEqual(preview['final_multiplier'],result.final_multiplier)
-                self.assertEqual((result.dice_total*preview['dice_multiplier']+preview['attribute_modifier']+preview['extra_modifier'])*preview['final_multiplier'],result.total)
+                self.assertEqual(preview['thresholds'],result.thresholds)
+                self.assertEqual(result.dice_total,result.total)
 
     def test_preview_preserves_rng_and_matches_real_cost_and_pool(self):
         for mood in (0, -70):
