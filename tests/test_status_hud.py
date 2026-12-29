@@ -3,6 +3,22 @@ from game.systems import rm_core, rm_hud_status as hud
 
 
 class StatusHudTests(unittest.TestCase):
+    def test_growth_counters_stay_out_of_the_hud(self):
+        player = rm_core.create_initial_character()
+        for attr in rm_core.ATTRIBUTES:
+            rm_core.add_dice_growth_progress(player, attr, 2)
+            rm_core.add_growth_reward_pending(player, attr)
+            rm_core.add_degradation_progress(player, attr, 7)
+        player.training_compensation["str"] = 2
+        self.assertEqual(hud.snapshot(player, [dict(id="test_growth_str", label="训练进度", value_text="3/6")]), [])
+
+        rm_core.add_emotion(player, rm_core.EMOTION_EXCITEMENT, 2)
+        player.attribute_values["int"] = 1
+        items = {row["id"]: row["display_count"] for group in hud.snapshot(player) for row in group["items"]}
+        self.assertEqual(items, {"emotion_excitement": "2", "attr_value_int_1": "1"})
+        self.assertEqual(player.dice_growth_progress["int"], 2)
+        self.assertEqual(player.growth_reward_pending["int"], 1)
+
     def test_grouping_counts_environment_and_stable_order(self):
         rows = [dict(id="ember", label="余烬", value_text="×180"),
                 dict(id="ect_residual", label="电残留", value_text="27日"),

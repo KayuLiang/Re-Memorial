@@ -18,6 +18,10 @@ TREATMENT_NAMES = set(MANUAL_ORDER[:10])
 CURRENT_NAMES = set(MANUAL_ORDER[10:27])
 INJURY_NAMES = set(MANUAL_ORDER[27:36])
 ENVIRONMENT_CATEGORIES = {"weather", "temperature", "location", "environment"}
+# Keep progress and pending settlements in the character record.
+# degradation_ covers both progress and pending penalties.
+PROGRESS_PREFIXES = ("dice_growth_", "growth_reward_pending_", "degradation_",
+                     "training_compensation_", "test_growth_")
 MOOD_IDS = {"mood_"+state for state in rm_core.MOOD_LABELS}
 TEMPERATURE_LABELS = dict(extreme_cold="极寒", cold="寒冷", temperate="适温", hot="炎热", extreme_hot="酷热")
 LOCATIONS = dict(doctor_office="医院", nurse_station="医院", bathroom="医院",
@@ -63,7 +67,7 @@ def normalize(rows):
     for key, row in merged.items():
         if not row.get("visible_in_hud", True) or row.get("category") in ENVIRONMENT_CATEGORIES or key in ENVIRONMENT_CATEGORIES | MOOD_IDS:
             continue
-        if key.startswith("test_growth_") and row.get("value_text") == "0/6":
+        if key.startswith(PROGRESS_PREFIXES):
             continue
         name = row.get("display_name", row.get("label", ""))
         if not name:

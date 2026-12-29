@@ -64,6 +64,17 @@ testcase status_hud.flow:
     run SetVariable("story_hud_effects", [])
     pause .3
     assert not id "status_hud"
+    run Function(rm_core.add_dice_growth_progress, rm_player, "int", 2)
+    assert not id "status_hud"
+    run Function(rm_core.add_emotion, rm_player, rm_core.EMOTION_EXCITEMENT, 2)
+    assert id "status_item_emotion_excitement"
+    assert not id "status_item_dice_growth_int"
+    pause .2
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/status-excitement.png" % (status_width,status_height))
+    click id "status_item_emotion_excitement"
+    assert screen "rm_hud_details"
+    assert not "智识骰子成长进度"
+    keysym "K_ESCAPE"
     run SetVariable("rm_player", rm_status_test_player())
     pause .3
     assert id "status_expand"
