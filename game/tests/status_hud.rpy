@@ -125,6 +125,16 @@ testcase status_hud.flow:
 testcase status_hud.live_components:
     run Start("rm_hud_visual_preview")
     run Function(renpy.hide, "pal")
+    run SetField(rm_player, "mood", -4.65897)
+    pause .5
+    assert eval renpy.get_displayable("top_status", "hud_mood_value").text == ["−5"]
+    assert eval rm_status_mood_tooltip().startswith("Mood：-5（") and rm_player.mood == -4.65897
+    screenshot ("E:/ChatGPT/Temp/rememorial-hud-native-20261123/%dx%d/mood-integer.png" % (status_width,status_height))
+    run SetField(rm_player, "mood", -0.2)
+    assert eval renpy.get_displayable("top_status", "hud_mood_value").text == ["0"]
+    assert eval rm_status_mood_tooltip().startswith("Mood：0（")
+    run SetField(rm_player, "mood", 4.65897)
+    assert eval renpy.get_displayable("top_status", "hud_mood_value").text == ["+5"]
     run SetField(rm_player, "current_weather", "light_rain")
     run SetField(rm_player, "weather_overlays", ["fog", "wind", "thunder"])
     run SetField(rm_player, "day", 365)

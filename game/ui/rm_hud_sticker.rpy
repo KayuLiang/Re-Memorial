@@ -136,7 +136,8 @@ screen rm_sticker_meters(magic_locked=True):
     # Fatigue is the existing reduction in energy_max. Do not invent a fixed cap.
     $ lost = max(0, getattr(rm_ensure_player(), "fatigue_layers", 0))
     $ locked = 214 if not energy_max else min(166, 22 + 5 * (lost - 1)) if lost else 0
-    $ mood_value = ("+" if mood > 0 else "−" if mood < 0 else "") + rm_sticker_number(abs(mood))
+    $ mood_int = round(mood)
+    $ mood_value = ("+" if mood_int > 0 else "−" if mood_int < 0 else "") + str(abs(mood_int))
     $ energy_value = rm_sticker_number(energy) + " / " + rm_sticker_number(energy_max)
     for base, kind, label, ink, value in ((560, "mood", "MOOD", "#75fbe2", mood_value), (1136, "energy", "精力", "#8be459", energy_value)):
         fixed:

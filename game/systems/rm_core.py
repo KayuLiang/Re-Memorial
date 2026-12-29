@@ -873,8 +873,8 @@ def mood_tooltip(character):
     summary = character_summary(character)
     mood = summary["mood"]
     disease = summary["disease"]
-    return "Mood：{value:.1f}（{label}）；病程：{disease}".format(
-        value=mood["value"],
+    return "Mood：{value}（{label}）；病程：{disease}".format(
+        value=round(mood["value"]),
         label=mood["label"],
         disease=disease["label"],
     )
